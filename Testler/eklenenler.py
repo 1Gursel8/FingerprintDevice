@@ -1,4 +1,4 @@
-"""eklenenler.py — Sürüm 2 (dal donanımsızV2) eklemelerinin test ve görsel raporu.
+"""eklenenler.py — Sürüm 2 (dal donanımsızV2) ve Sürüm 3 (dal donanımsızV3) eklemelerinin test ve görsel raporu.
 Çalıştırma (proje kökünde): .venv/bin/python Testler/eklenenler.py
 1) Tüm C++ birim testleri + pytest → her eklemenin testleri ve sonuçları (madde tablosu)
 2) Test sayıları önce/sonra, bellek tahmini (madde 3), yeni hata modeli sonuçları (madde 14)
@@ -60,7 +60,7 @@ MADDELER = [
      "veri.cpp, api.cpp, app.py", ["test_ortak_kayit_gorunumu", "test_ikinci_ders_ortak_sablon"]),
     ("9", "Ders öncesi okutmaya sınır yoktu", "Yoklama başlangıçtan en erken 15 dk önce açılır", "ders_yoklama.cpp",
      ["test_erken_okutma_siniri", "test_erken_okutma_ve_tekrar_yoklama"]),
-    ("10", "Salon küçükse uyarı yoktu", "Sitede anlık uyarı + sınav başlatma cevabında uyarı",
+    ("10", "Salon küçükse uyarı yoktu", "Sitede anlık uyarı; V3: koltuk yetmezse sınav BAŞLAMAZ, düğme pasif",
      "sinav.cpp, cihaz.cpp, app.py", ["test_uyari_ve_tekrar", "test_sinav_koltuk_yetersiz_uyarisi"]),
     ("11", "Aynı oturum iki kez → devamsızlık iki kez", "Aynı ders + başlangıçla ikinci yoklama/sınav reddedilir",
      "cihaz.cpp", ["test_ayni_yoklama_tekrar", "test_uyari_ve_tekrar", "test_erken_okutma_ve_tekrar_yoklama"]),
@@ -136,7 +136,7 @@ shutil.rmtree(SIMK, ignore_errors=True)
 PROG = str(rapor.FIRMWARE / ".pio/build/sim/program")
 SP, SP2, WP = 8097, 8098, 8513
 sim = subprocess.Popen([PROG, "--port", str(SP), "--klasor", str(SIMK / "a"), "--hazir", str(VERI), "--saat",
-                        "2026-12-04 12:25"], stdout=subprocess.DEVNULL)
+                        "2026-12-04 12:35"], stdout=subprocess.DEVNULL)
 sim2 = subprocess.Popen([PROG, "--port", str(SP2), "--klasor", str(SIMK / "b"), "--hazir", str(VERI), "--saat",
                          "2000-01-01 00:03"], stdout=subprocess.DEVNULL)
 web = subprocess.Popen([str(rapor.KOK / ".venv/bin/streamlit"), "run", str(rapor.KOK / "Kodlar/site/app.py"),
@@ -184,14 +184,14 @@ try:
     # Madde 2: saat geçersiz (ikinci sanal cihaz 2000 yılında)
     ekran_kaydet(c2, "oled_saat_gecersiz.png", "Madde 2 — saat geçersiz (bekleme ekranı)")
     goruntu("e_saat_uyarisi.png", "Genel bakış", "saati geçersiz", 700, adres=f"http://127.0.0.1:{SP2}")
-    # Madde 9: yoklama 13:00, saat 12:25 → 35 dk önce okutma
+    # Madde 9: yoklama 13:00, saat 12:35 → 25 dk önce okutma (başlatma en fazla 30 dk önceden)
     c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
     time.sleep(1)
     ekran_kaydet(c, "oled_yoklama_acilis.png", "Madde 9 — yoklama bekleme ekranı (açılış saati)")
     c.sahte_okut("99011004")
     time.sleep(1.4)
-    ekran_kaydet(c, "oled_henuz_acilmadi.png", "Madde 9 — 35 dk önce okutma")
-    c.zaman_ilerlet(30 * 60)   # 12:55 → GELDİ
+    ekran_kaydet(c, "oled_henuz_acilmadi.png", "Madde 9 — 25 dk önce okutma")
+    c.zaman_ilerlet(30 * 60)   # 13:05 → GELDİ
     for nmr in ["99011001", "99011002", "99011003"]:
         c.sahte_okut(nmr)
         time.sleep(1.3)
@@ -232,12 +232,44 @@ try:
         k2.fill("5"); k2.press("Enter")
         sayfa.wait_for_selector("text=Koltuk yetersiz", timeout=20000)
     goruntu("e_sinav_uyari.png", "Sınav", "Sınavı başlat", 800, hazirla=koltuk)
-    sinav = c.sinav_baslat("BLM4021", "2026-12-04 14:00", 4, 5)
+    simdi_dt = __import__("datetime").datetime.strptime(c.durum()["saat"], "%Y-%m-%d %H:%M:%S")
+    dk = lambda m: (simdi_dt + __import__("datetime").timedelta(minutes=m)).strftime("%Y-%m-%d %H:%M")  # noqa: E731
+    sinav = c.sinav_baslat("BLM4021", dk(15), 4, 5)
+
+    # ---------- V3 ----------
+    v3_cevap = []
+    for ad, f in [("Yoklama: ertesi gün aynı saat", lambda: c.yoklama_baslat("BLM4021", dk(24 * 60))),
+                  ("Yoklama: 31 dk sonrası", lambda: c.yoklama_baslat("BLM4021", dk(32))),
+                  ("Yoklama: 31 dk önce başlamış", lambda: c.yoklama_baslat("BLM4021", dk(-31))),
+                  ("Sınav: ertesi gün", lambda: c.sinav_baslat("BLM4021", dk(24 * 60), 6, 8)),
+                  ("Sınav: 6 dk önce başlamış (giriş +5 dk'da kapanır)", lambda: c.sinav_baslat("BLM4021", dk(-6), 6, 8)),
+                  ("Sınav: 30 öğrenci, 4×5 = 20 koltuk", lambda: c.sinav_baslat("BLM4021", dk(15), 4, 5))]:
+        r = f()
+        v3_cevap.append([ad, "BAŞLADI" if r["ok"] else "REDDEDİLDİ", r["mesaj"]])
+        if r["ok"]:
+            c.oturum_bitir()
+    # aynı başlangıçla ikinci yoklama: site formundaki varsayılan saat (sonraki 5 dk) önce API ile kullanılır
+    s0 = simdi_dt
+    varsayilan = (s0 + __import__("datetime").timedelta(minutes=5 - s0.minute % 5)).strftime("%Y-%m-%d %H:%M")
+    c.yoklama_baslat("BLM4021", varsayilan)
+    c.oturum_bitir()
+    def ret_tikla():
+        sayfa.get_by_role("button", name="Yoklamayı başlat").click()
+        sayfa.wait_for_selector("text=zaten alınmış", timeout=20000)
+    goruntu("v3_yoklama_ret.png", "Ders Yoklama", "Yoklamayı başlat", 900, hazirla=ret_tikla)
+    r = c.yoklama_baslat("BLM4021", varsayilan)
+    v3_cevap.append(["Yoklama: aynı ders + aynı başlangıç (ikinci kez)", "BAŞLADI" if r["ok"] else "REDDEDİLDİ",
+                     r["mesaj"]])
+    # geri sayım: 25 dk sonrası için başlat
+    c.yoklama_baslat("BLM4021", dk(25))
+    goruntu("v3_yoklama_geri_sayim.png", "Ders Yoklama", "sonra açılacak", 700)
+    ekran_kaydet(c, "oled_v3_acilis.png", "V3 — yoklama açılışını bekleyen cihaz ekranı")
+    c.oturum_bitir()
     # 5: sensörü temizle
     sil = c.ogrenci_sil("AAA100", "99019001")["mesaj"]
     temizle = c.sensor_temizle()["mesaj"]
     adimlar = [["Madde 11: aynı yoklama ikinci kez", tekrar],
-               ["Madde 10: 30 öğrenci, 4×5 salonla sınav", sinav["mesaj"]],
+               ["Madde 10 (V3): 30 öğrenci, 4×5 salonla sınav", sinav["mesaj"]],
                ["Madde 7: AAA100'den 99019001 silindi", sil],
                ["Madde 5: sensörü temizle (EVET)", temizle],
                ["Sensördeki şablon sayısı (temizlik sonrası)", str(c.durum()["sablon"])]]
@@ -253,7 +285,51 @@ for e in ekranlar:
 md_adim = rapor.tablo_kaydet(adimlar, ["Canlı deneme (sanal cihaz)", "Cihazın cevabı"], K / "canli_deneme.csv")
 shutil.copy(rapor.KOK / "Kodlar/dokuman/sekiller/zaman.png", K / "zaman_kurallari.png")
 
-rapor.rapor_yaz(K, "Eklenenler — Sürüm 2 (dal donanımsızV2)", [
+# ---------------- V3 tabloları ve şekil
+V3 = [("V3-1", "İkinci yoklama \"açılmıyor\", eski tablo kalıyor",
+       "Ret sebebi (ör. aynı başlangıç) sayfa yenilendikten sonra da gösterilir; kapanmış tablo \"Son yoklama\"",
+       ["test_yoklama_ret_mesaji_gorunur"]),
+      ("V3-2", "Koltuk yetmezse sınav yine de başlıyordu", "Cihaz reddeder; sitede düğme pasif",
+       ["test_salon_dolu", "test_baslatma_sinirlari", "test_sinav_koltuk_yetersiz_uyarisi"]),
+      ("V3-3", "Ertesi güne başlatılabiliyordu (dev sayaç)", "Başlangıç en fazla 30 dk sonrası; süresi dolmuşsa reddedilir",
+       ["test_baslatma_zaman_siniri", "test_uyari_ve_tekrar", "test_baslatma_sinirlari",
+        "test_yoklama_ret_mesaji_gorunur"]),
+      ("V3-4", "Yoklamada \"X dk sonra açılacak\" yoktu", "Geri sayım + açılış saati; çubuk −15 dk'dan başlar",
+       ["test_yoklama_acilis_geri_sayimi"])]
+v3_tablo = []
+for no, sorun, yapilan, testler in V3:
+    d = [sonuc.get(t, "YOK") for t in testler]
+    v3_tablo.append([no, sorun, yapilan, ", ".join(testler), "GEÇTİ" if all(x == "GEÇTİ" for x in d) else "KALDI"])
+md_v3 = rapor.tablo_kaydet(v3_tablo, ["#", "Sorun", "Yapılan", "Testler", "Durum"], K / "v3_tablosu.csv")
+rapor.tablo_png([[t[0], t[1], t[2], t[4]] for t in v3_tablo], ["#", "Sorun", "Yapılan", "Durum"],
+                K / "v3_tablosu.png", "Sürüm 3 düzeltmeleri ve testleri", durum_sutunu=3,
+                genislikler=[0.6, 3.8, 6.0, 0.9])
+md_v3c = rapor.tablo_kaydet(v3_cevap, ["Denenen başlatma", "Sonuç", "Cihazın mesajı"], K / "v3_cihaz_cevaplari.csv")
+rapor.tablo_png(v3_cevap, ["Denenen başlatma", "Sonuç", "Cihazın mesajı"], K / "v3_cihaz_cevaplari.png",
+                "V3 — sınır dışı başlatmalar cihazda reddedilir (sanal cihaz)", genislikler=[3.6, 1.2, 6.4])
+fig, ax = plt.subplots(figsize=(10, 2.6))
+for y, (ad, a, b) in enumerate([("Sınav başlatılabilir", -5, 30), ("Yoklama başlatılabilir", -30, 30)]):
+    ax.barh(y, b - a, left=a, color=rapor.DURUM["iyi"], height=0.5, edgecolor="white")
+    ax.barh(y, a + 60, left=-60, color="#dddddd", height=0.5, edgecolor="white")
+    ax.barh(y, 60 - b, left=b, color="#dddddd", height=0.5, edgecolor="white")
+    ax.text((a + b) / 2, y, f"başlar ({a:+d} … {b:+d} dk)", ha="center", va="center", fontsize=8.5)
+    ax.text(-45, y, "reddedilir", ha="center", va="center", fontsize=8, color=rapor.IKINCIL)
+    ax.text(45, y, "reddedilir", ha="center", va="center", fontsize=8, color=rapor.IKINCIL)
+ax.axvline(0, color=rapor.MUREKKEP, lw=1)
+ax.set_yticks([0, 1]); ax.set_yticklabels(["Sınav", "Ders yoklaması"])
+ax.set_xlim(-60, 60); ax.grid(False)
+ax.set_xlabel("girilen başlangıç saati − cihaz saati (dakika)   ·   0 = şimdi")
+ax.set_title("V3 — hangi başlangıç saatleri kabul edilir? (+30 dk'dan ileri ve süresi dolmuş başlangıç reddedilir)",
+             loc="left", fontsize=10)
+fig.savefig(K / "v3_baslatma_araligi.png")
+plt.close(fig)
+
+rapor.rapor_yaz(K, "Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)", [
+    f"# Sürüm 3 (dal donanımsızV3)\n{md_v3}\n![v3](v3_tablosu.png)\n\n![aralık](v3_baslatma_araligi.png)\n\n"
+    f"### Cihazın cevapları (canlı deneme)\n{md_v3c}\n![cevaplar](v3_cihaz_cevaplari.png)\n\n"
+    "### V3-1 — reddedilen ikinci yoklamanın sebebi artık görünüyor; eski tablo \"Son yoklama\"\n"
+    "![](v3_yoklama_ret.png)\n### V3-4 — yoklama açılış geri sayımı\n![](v3_yoklama_geri_sayim.png)\n"
+    "### V3-2 — koltuk yetmezse düğme pasif\n![](e_sinav_uyari.png)\n\n---\n# Sürüm 2 (dal donanımsızV2)",
     "Kontrol sırasında bulunan sorunlar ve kullanıcının onayladığı değişiklikler. Bırakılanlar: 12 (canlı veri "
     "çekmeli kaldı), 13 (dosya adında ders kodu), 17 (Wi-Fi şifresi şimdilik aynı).",
     f"## Maddeler ve testleri\n{md_tablo}\n![tablo](eklenenler_tablosu.png)",

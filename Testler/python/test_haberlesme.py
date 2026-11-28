@@ -147,10 +147,21 @@ def test_ortak_ve_silme(sanal_cihaz):
 
 def test_erken_okutma_ve_tekrar_yoklama(sanal_cihaz):
     c = sanal_cihaz
-    c.yoklama_baslat("BLM4021", "2026-12-04 13:30")      # saat 12:50 → 40 dk önce
+    assert c.yoklama_baslat("BLM4021", "2026-12-04 13:15")["ok"]   # saat 12:50 → 25 dk önce (≤ 30 dk)
     son = c.durum()["son_olay"]
     o = okut_ve_bekle(c, "99011001", son)
     assert o[0]["durum"] == "HENUZ_ACILMADI"
     c.oturum_bitir()
-    r = c.yoklama_baslat("BLM4021", "2026-12-04 13:30")
+    r = c.yoklama_baslat("BLM4021", "2026-12-04 13:15")
     assert r["ok"] is False and "zaten" in r["mesaj"]
+
+
+def test_baslatma_sinirlari(sanal_cihaz):
+    c = sanal_cihaz   # saat 12:50
+    r = c.yoklama_baslat("BLM4021", "2026-12-05 13:00")
+    assert r["ok"] is False and "en fazla 30 dk" in r["mesaj"]
+    r = c.sinav_baslat("BLM4021", "2026-12-05 13:00", 6, 8)
+    assert r["ok"] is False and "en fazla 30 dk" in r["mesaj"]
+    r = c.sinav_baslat("BLM4021", "2026-12-04 13:00", 4, 5)        # 30 öğrenci, 20 koltuk
+    assert r["ok"] is False and "Koltuk yetersiz" in r["mesaj"]
+    assert c.durum()["mod"] == "BEKLEME"

@@ -111,6 +111,7 @@ def test_sinav_koltuk_yetersiz_uyarisi(sanal_cihaz):
     at.number_input(key="sin_sutun").set_value(5).run()       # 20 koltuk < 30 öğrenci
     hatasiz(at)
     assert any("Koltuk yetersiz" in w.value for w in at.warning)
+    assert at.button(key="sin_baslat").disabled                # yetersizken başlatılamaz
 
 
 def test_saat_gecersiz_uyarisi(saati_bozuk_cihaz):
@@ -153,3 +154,27 @@ def test_koyu_temada_tablo_yazisi_koyu():
     html = st.to_html()
     assert "color: #111111" in html.replace(":#", ": #") or "color:#111111" in html
     assert "0,5" in html
+
+
+def test_yoklama_ret_mesaji_gorunur(sanal_cihaz):
+    """Reddedilen başlatmanın mesajı sayfa yenilendikten sonra da görünür (eski tablo yanıltmasın)."""
+    sanal_cihaz.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    sanal_cihaz.oturum_bitir()
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    at.time_input(key="yok_s").set_value(__import__("datetime").time(13, 0))
+    at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 4))
+    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    hatasiz(at)
+    assert any("zaten alınmış" in e.value for e in at.error)
+    assert any("Son yoklama" in h.value for h in at.subheader)
+    # ertesi gün → reddedilir, mesaj görünür
+    at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 5))
+    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    assert any("en fazla 30 dk" in e.value for e in at.error)
+
+
+def test_yoklama_acilis_geri_sayimi(sanal_cihaz):
+    sanal_cihaz.yoklama_baslat("BLM4021", "2026-12-04 13:15")   # saat 12:50 → açılış 13:00
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    hatasiz(at)
+    assert any("sonra açılacak" in i.value and "13:00" in i.value for i in at.info)

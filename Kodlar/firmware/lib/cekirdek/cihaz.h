@@ -58,7 +58,9 @@ public:
     uint32_t acilis() const { return acilis_; }
     // Saat makul mü? (RTC pili yoksa elektrik kesintisinde saat 2000'e döner → yoklama kararları yanlış olur)
     static bool saatGecerli(int64_t simdi) { return simdi >= SAAT_ALT_SINIR; }
-    static constexpr int64_t SAAT_ALT_SINIR = 1735689600;   // 2025-01-01 00:00   // "DERS", "SINAV" ya da "" (site son tabloyu gösterir)
+    static constexpr int64_t SAAT_ALT_SINIR = 1735689600;   // 2025-01-01 00:00
+    // Oturum en fazla bu kadar dakika sonrası için başlatılabilir (ertesi güne yanlışlıkla başlatmayı önler)
+    static constexpr int ILERI_BASLATMA_DK = 30;   // "DERS", "SINAV" ya da "" (site son tabloyu gösterir)
     // Sınav planı için rastgele tohum kaynağı (ESP32: esp_random; varsayılan: saat)
     void tohumKaynagi(std::function<uint32_t()> f) { tohum_ = f; }
     ISensor& sensor() { return sensor_; }

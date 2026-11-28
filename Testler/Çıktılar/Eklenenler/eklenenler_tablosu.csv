@@ -9,7 +9,7 @@ K2;"Kayıt Modu ""hemen bitiyor"" görünümü";"Kayıtsız öğrenci sayısı +
 7;Öğrenci / ders silme yoktu;"ogrenci_sil, ders_sil; başka dersi yoksa parmak da silinir";veri.cpp, cihaz.cpp, app.py;test_silme_ve_temizleme, test_ortak_ve_silme, test_ders_ekle_isim_uyarisi_ve_silme;GEÇTİ
 8;"Ortak öğrenci ""kayıtsız"" görünüyordu";"Ders eklenirken eşlenir; API/site ""kayıtlı (ortak)""";veri.cpp, api.cpp, app.py;test_ortak_kayit_gorunumu, test_ikinci_ders_ortak_sablon;GEÇTİ
 9;Ders öncesi okutmaya sınır yoktu;Yoklama başlangıçtan en erken 15 dk önce açılır;ders_yoklama.cpp;test_erken_okutma_siniri, test_erken_okutma_ve_tekrar_yoklama;GEÇTİ
-10;Salon küçükse uyarı yoktu;Sitede anlık uyarı + sınav başlatma cevabında uyarı;sinav.cpp, cihaz.cpp, app.py;test_uyari_ve_tekrar, test_sinav_koltuk_yetersiz_uyarisi;GEÇTİ
+10;Salon küçükse uyarı yoktu;"Sitede anlık uyarı; V3: koltuk yetmezse sınav BAŞLAMAZ, düğme pasif";sinav.cpp, cihaz.cpp, app.py;test_uyari_ve_tekrar, test_sinav_koltuk_yetersiz_uyarisi;GEÇTİ
 11;Aynı oturum iki kez → devamsızlık iki kez;Aynı ders + başlangıçla ikinci yoklama/sınav reddedilir;cihaz.cpp;test_ayni_yoklama_tekrar, test_uyari_ve_tekrar, test_erken_okutma_ve_tekrar_yoklama;GEÇTİ
 14;"Sahte sensörde ""yanlış kişi"" yoktu";"Yanlış eşleşme kayıtlı parmaklarda da; Adım 4 yeniden çalıştı";sahte_sensor.cpp;test_yanlis_kisi_modeli;GEÇTİ
 15;Olay no yeniden başlatmada sıfırlanıyor;"/api/durum → acilis; istemcide yeni_olaylar()";cihaz.cpp, api.cpp, cihaz_istemci.py;test_yeni_olaylar_ve_acilis, test_durum;GEÇTİ

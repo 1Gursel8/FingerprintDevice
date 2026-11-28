@@ -391,8 +391,13 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
         if (!saatGecerli(simdi)) return cevap(false, "Cihaz saati geçersiz: önce saati eşitleyin");
         Ders dd;
         if (!veri_.dersBul(ders, dd)) return cevap(false, "Ders bulunamadı: " + ders);
+        if (bas - simdi > ILERI_BASLATMA_DK * 60)
+            return cevap(false, "Başlangıç en fazla " + std::to_string(ILERI_BASLATMA_DK) + " dk sonrası olabilir (cihaz saati " +
+                                    saatMetni(simdi) + ")");
+        if (simdi - bas >= GEC_SINIRI_DK * 60)
+            return cevap(false, "Bu başlangıç için yoklama süresi (30 dk) dolmuş (cihaz saati " + saatMetni(simdi) + ")");
         if (depo_.var("/" + ders + "/yoklama_" + dosyaDamgasi(bas) + ".csv"))
-            return cevap(false, "Bu ders için bu başlangıç saatiyle yoklama zaten alınmış");
+            return cevap(false, "Bu ders için " + saatMetni(bas) + " başlangıçlı yoklama zaten alınmış; başka bir saat seçin");
         if (!yoklama_.baslat(ders, bas)) return cevap(false, "Ders bulunamadı: " + ders);
         mod_ = Mod::DERS;
         son_oturum_ = "DERS";
@@ -415,8 +420,17 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
         if (!saatGecerli(simdi)) return cevap(false, "Cihaz saati geçersiz: önce saati eşitleyin");
         Ders dd;
         if (!veri_.dersBul(ders, dd)) return cevap(false, "Ders bulunamadı: " + ders);
+        if (bas - simdi > ILERI_BASLATMA_DK * 60)
+            return cevap(false, "Başlangıç en fazla " + std::to_string(ILERI_BASLATMA_DK) + " dk sonrası olabilir (cihaz saati " +
+                                    saatMetni(simdi) + ")");
+        if (simdi - bas >= SINAV_SONRA_DK * 60)
+            return cevap(false, "Bu başlangıç için sınav girişi (+5 dk) dolmuş (cihaz saati " + saatMetni(simdi) + ")");
         if (depo_.var("/" + ders + "/sinav_" + dosyaDamgasi(bas) + ".csv"))
-            return cevap(false, "Bu ders için bu başlangıç saatiyle sınav zaten yapılmış");
+            return cevap(false, "Bu ders için " + saatMetni(bas) + " başlangıçlı sınav zaten yapılmış; başka bir saat seçin");
+        int ogrenci = (int)veri_.ogrenciler(ders).size();
+        if (ogrenci > salon.koltukSayisi())
+            return cevap(false, "Koltuk yetersiz: " + std::to_string(ogrenci) + " öğrenci, " +
+                                    std::to_string(salon.koltukSayisi()) + " koltuk. Salonu büyütün");
         uint32_t tohum = tohum_ ? tohum_() : (uint32_t)(simdi ^ (ms * 2654435761u));
         if (!sinav_.baslat(ders, bas, salon, tohum)) return cevap(false, "Ders bulunamadı: " + ders);
         mod_ = Mod::SINAV;
@@ -427,10 +441,8 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
                   tarihSaatMetni(bas) + "; salon " + std::to_string(salon.satir) + "x" + std::to_string(salon.sutun) +
                       "; plan çakışması " + std::to_string(sinav_.planCakismasi())}, simdi);
         goster(beklemeEkrani(simdi), ms);
-        std::string ek = sinav_.plandisi() > 0 ? " — UYARI: koltuk yetersiz, " + std::to_string(sinav_.plandisi()) +
-                                                     " öğrenci plana sığmadı" : "";
         return cevap(true, "Sınav: " + ders + " " + tarihSaatMetni(bas).substr(0, 16) + ", plan çakışması " +
-                               std::to_string(sinav_.planCakismasi()) + ek);
+                               std::to_string(sinav_.planCakismasi()));
     }
     if (k == "oturum_bitir") {
         if (mod_ != Mod::DERS && mod_ != Mod::SINAV) return cevap(false, "Açık ders/sınav oturumu yok");

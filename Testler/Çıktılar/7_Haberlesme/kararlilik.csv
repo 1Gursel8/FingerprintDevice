@@ -1,3 +1,3 @@
 ﻿Ölçüt;Sonuç;Ayrıntı;Durum (hedef ≤ 3 sn)
-2000 ardışık GET /api/durum;0 hata;1664 istek/sn;GEÇTİ
-Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm);ort 809 ms;en çok 1296 ms;GEÇTİ
+2000 ardışık GET /api/durum;0 hata;1584 istek/sn;GEÇTİ
+Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm);ort 859 ms;en çok 1345 ms;GEÇTİ

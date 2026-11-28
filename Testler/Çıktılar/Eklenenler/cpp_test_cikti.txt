@@ -13,7 +13,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:146: test_butonlar	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:147: test_saat_ayarla	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:148: test_gecersiz_saat_uyarisi	[PASSED]
------------ native:test_04_geri_bildirim [PASSED] Took 0.98 seconds -----------
+----------- native:test_04_geri_bildirim [PASSED] Took 0.65 seconds -----------
 
 Processing test_01_okuma in native environment
 --------------------------------------------------------------------------------
@@ -27,7 +27,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:119: test_bir_kotu_sonra_iyi	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:120: test_sensor_hatasi	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:121: test_ardisik_okutmalar	[PASSED]
---------------- native:test_01_okuma [PASSED] Took 0.65 seconds ---------------
+--------------- native:test_01_okuma [PASSED] Took 0.62 seconds ---------------
 
 Processing test_06_oturma in native environment
 --------------------------------------------------------------------------------
@@ -47,7 +47,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:230: test_plan_tam_dolu_salon	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:231: test_plan_cozumsuz	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:232: test_plan_matris_esdeger	[PASSED]
---------------- native:test_06_oturma [PASSED] Took 3.36 seconds ---------------
+--------------- native:test_06_oturma [PASSED] Took 3.25 seconds ---------------
 
 Processing test_00_iskelet in native environment
 --------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:113: test_bellek_depo	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:114: test_rastgele	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:115: test_sahte_sensor_temel	[PASSED]
--------------- native:test_00_iskelet [PASSED] Took 0.78 seconds --------------
+-------------- native:test_00_iskelet [PASSED] Took 0.75 seconds --------------
 
 Processing test_07_sinav in native environment
 --------------------------------------------------------------------------------
@@ -73,22 +73,23 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:189: test_yeniden_baslatma	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:190: test_salon_dolu	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:191: test_uyari_ve_tekrar	[PASSED]
---------------- native:test_07_sinav [PASSED] Took 9.62 seconds ---------------
+--------------- native:test_07_sinav [PASSED] Took 9.70 seconds ---------------
 
 Processing test_05_yoklama in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:200: test_kural_sinirlari	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:201: test_baslat_dosya	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:202: test_ders_senaryosu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:203: test_geldi_ekran	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:204: test_devamsizlik_birikir	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:205: test_yeniden_baslatma	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:206: test_mod_kurallari	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:207: test_erken_okutma_siniri	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:208: test_ayni_yoklama_tekrar	[PASSED]
--------------- native:test_05_yoklama [PASSED] Took 0.81 seconds --------------
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:215: test_kural_sinirlari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:216: test_baslat_dosya	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:217: test_ders_senaryosu	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:218: test_geldi_ekran	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:219: test_devamsizlik_birikir	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:220: test_yeniden_baslatma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:221: test_mod_kurallari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:222: test_erken_okutma_siniri	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:223: test_ayni_yoklama_tekrar	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:224: test_baslatma_zaman_siniri	[PASSED]
+-------------- native:test_05_yoklama [PASSED] Took 0.98 seconds --------------
 
 Processing test_02_kayit in native environment
 --------------------------------------------------------------------------------
@@ -107,7 +108,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:262: test_sahipsiz_sablon_uzerine_yazilir	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:263: test_isim_uyarisi	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:264: test_silme_ve_temizleme	[PASSED]
---------------- native:test_02_kayit [PASSED] Took 0.64 seconds ---------------
+--------------- native:test_02_kayit [PASSED] Took 0.80 seconds ---------------
 
 Processing test_03_tanima in native environment
 --------------------------------------------------------------------------------
@@ -121,7 +122,7 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:166: test_toplu_dogruluk	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:167: test_cihaz_bekleme_tanima	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:168: test_yanlis_kisi_modeli	[PASSED]
---------------- native:test_03_tanima [PASSED] Took 0.67 seconds ---------------
+--------------- native:test_03_tanima [PASSED] Took 0.71 seconds ---------------
 
 Processing test_08_api in native environment
 --------------------------------------------------------------------------------
@@ -134,18 +135,18 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:163: test_dosyalar	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:164: test_hatalar	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:165: test_ortak_kayit_gorunumu	[PASSED]
----------------- native:test_08_api [PASSED] Took 0.64 seconds ----------------
+---------------- native:test_08_api [PASSED] Took 0.70 seconds ----------------
 
 =================================== SUMMARY ===================================
 Environment    Test                   Status    Duration
 -------------  ---------------------  --------  ------------
-native         test_04_geri_bildirim  PASSED    00:00:00.985
-native         test_01_okuma          PASSED    00:00:00.649
-native         test_06_oturma         PASSED    00:00:03.363
-native         test_00_iskelet        PASSED    00:00:00.783
-native         test_07_sinav          PASSED    00:00:09.623
-native         test_05_yoklama        PASSED    00:00:00.813
-native         test_02_kayit          PASSED    00:00:00.637
-native         test_03_tanima         PASSED    00:00:00.668
-native         test_08_api            PASSED    00:00:00.638
-================= 81 test cases: 81 succeeded in 00:00:18.159 =================
+native         test_04_geri_bildirim  PASSED    00:00:00.653
+native         test_01_okuma          PASSED    00:00:00.616
+native         test_06_oturma         PASSED    00:00:03.249
+native         test_00_iskelet        PASSED    00:00:00.754
+native         test_07_sinav          PASSED    00:00:09.699
+native         test_05_yoklama        PASSED    00:00:00.978
+native         test_02_kayit          PASSED    00:00:00.802
+native         test_03_tanima         PASSED    00:00:00.709
+native         test_08_api            PASSED    00:00:00.700
+================= 82 test cases: 82 succeeded in 00:00:18.160 =================

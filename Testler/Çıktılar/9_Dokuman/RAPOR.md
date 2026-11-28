@@ -10,12 +10,12 @@
 ## Denetim
 | Kontrol | Durum | Ayrıntı |
 |---|---|---|
-| PDF üretildi | GEÇTİ | 1774 KB, 17 sayfa |
+| PDF üretildi | GEÇTİ | 1797 KB, 17 sayfa |
 | Tüm ana bölümler var | GEÇTİ | 9 bölüm |
 | Türkçe harfler doğru (ç ğ ı İ ö ş ü Ş) | GEÇTİ |  |
 | Görseller gömülü | GEÇTİ | 15 görsel |
 | İçindekiler sayfa numaraları dolu | GEÇTİ |  |
-| Belgedeki C++ test sayısı güncel | GEÇTİ | 81/81 |
+| Belgedeki C++ test sayısı güncel | GEÇTİ | 82/82 |
 
 ![kontroller](kontroller.png)
 

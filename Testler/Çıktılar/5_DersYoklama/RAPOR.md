@@ -18,7 +18,7 @@
 ![ekranlar](ekranlar.png)
 
 ## Birim testleri
-**9/9 test geçti**
+**10/10 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -31,6 +31,7 @@
 | test_mod_kurallari | GEÇTİ |  |
 | test_erken_okutma_siniri | GEÇTİ |  |
 | test_ayni_yoklama_tekrar | GEÇTİ |  |
+| test_baslatma_zaman_siniri | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 

@@ -37,7 +37,9 @@
 | R1b | Ortak öğrenci (V2) | Derse eklenirken başka derste parmağı kayıtlı öğrenci hemen aynı şablonla eşlenir; sitede "kayıtlı (ortak)". Aynı numara farklı isimle gelirse uyarı (eşleşme numarayla) |
 | R1c | Sahipsiz şablon (V2) | Kayıtta sensörde bulunan ama tabloda sahibi olmayan şablon engellemez; yeni kayıt o numaranın üzerine yazılır. "Sensörü temizle" komutu (onay: EVET) tüm şablonları ve tabloyu siler |
 | R1d | Silme (V2) | `ogrenci_sil`, `ders_sil` (yalnız BEKLEME modunda). Başka dersi kalmayan öğrencinin şablonu sensörden de silinir; ders silinince yoklama/sınav dosyaları korunur |
-| R4b | Tekrar oturum (V2) | Aynı ders + aynı başlangıç saatiyle ikinci yoklama/sınav reddedilir (devamsızlık iki kez sayılmasın). Koltuk < öğrenci ise sınav başlarken ve sitede uyarı |
+| R4b | Tekrar oturum (V2) | Aynı ders + aynı başlangıç saatiyle ikinci yoklama/sınav reddedilir (devamsızlık iki kez sayılmasın) |
+| R4c | Başlatma aralığı (V3) | Başlangıç en fazla **30 dk sonrası** olabilir (ertesi güne yanlış başlatma yok). Süresi dolmuş başlangıç reddedilir: yoklamada başlangıçtan 30 dk, sınavda 5 dk geçmişse. Site ret sebebini sayfa yenilense de gösterir; yoklamada "X dk sonra açılacak" geri sayımı |
+| R5b | Koltuk yetersiz (V3) | Dersteki öğrenci sayısı > satır × sütun ise sınav **başlamaz** (cihaz reddeder, sitede düğme pasif) |
 | R7 | Mod/dosya | Her dersin hem Ders Yoklama hem Sınav modu var; dosyalar ders adına göre |
 | R8 | Saat | Otomatik oturum yok; oturumu site başlatır (başlangıç saati elle girilir) |
 | R9 | Kapsam | Okul projesi: temel akış sağlam; uç durum dallanmaları yok |

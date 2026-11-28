@@ -8,3 +8,4 @@ test_yeniden_baslatma;GEÇTİ;
 test_mod_kurallari;GEÇTİ;
 test_erken_okutma_siniri;GEÇTİ;
 test_ayni_yoklama_tekrar;GEÇTİ;
+test_baslatma_zaman_siniri;GEÇTİ;

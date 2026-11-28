@@ -130,6 +130,7 @@ void test_devamsizlik_birikir() {
     d.saateGit(T13 + 20 * 60);
     d.okut(1001);                                   // GEÇ
     d.komut(R"({"komut":"oturum_bitir"})");
+    d.saateGit(T13 + 2 * 3600 - 5 * 60);   // 14:55: ikinci ders yaklaşınca başlatılır
     d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 15:00"})");
     d.saateGit(T13 + 2 * 3600 + 20 * 60);
     d.okut(1001);                                   // GEÇ
@@ -175,7 +176,7 @@ void test_mod_kurallari() {
 // Başlangıçtan 15 dk'dan daha önce okutma: "henüz açılmadı", kayıt yazılmaz; 15 dk önce: GELDİ
 void test_erken_okutma_siniri() {
     Duzenek d;
-    d.simdi = T13 - 40 * 60;
+    d.simdi = T13 - 25 * 60;   // en fazla 30 dk öncesinden başlatılabilir
     d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
     d.okut(1001);
     TEST_ASSERT_EQUAL_STRING("HENUZ_ACILMADI", d.sonDurum().c_str());
@@ -195,6 +196,20 @@ void test_ayni_yoklama_tekrar() {
     TEST_ASSERT_EQUAL_STRING("1", d.satir("/BLM4021/devamsizlik.csv", "99011001")[4].c_str());   // 1 oturum
 }
 
+// Başlangıç 30 dk'dan ileride ya da yoklama süresi (30 dk) dolmuşsa oturum başlamaz
+void test_baslatma_zaman_siniri() {
+    Duzenek d;   // cihaz saati 12:58
+    std::string r = d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-05 13:00"})");
+    TEST_ASSERT_TRUE(r.find("en fazla 30 dk") != std::string::npos);   // ertesi gün
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:29"})")
+                         .find("false") != std::string::npos);            // 31 dk sonra
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 12:28"})")
+                         .find("dolmuş") != std::string::npos);          // 30 dk önce başlamış
+    TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:28"})")
+                         .find("true") != std::string::npos);            // tam 30 dk sonra: kabul
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_kural_sinirlari);
@@ -206,5 +221,6 @@ int main() {
     RUN_TEST(test_mod_kurallari);
     RUN_TEST(test_erken_okutma_siniri);
     RUN_TEST(test_ayni_yoklama_tekrar);
+    RUN_TEST(test_baslatma_zaman_siniri);
     return UNITY_END();
 }

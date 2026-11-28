@@ -155,29 +155,29 @@ void test_yeniden_baslatma() {
     TEST_ASSERT_EQUAL_STRING(beklenen.c_str(), koltukAdi(s.koltuk, c2.sinav().salon()).c_str());
 }
 
-// Öğrenci sayısı koltuktan fazla: plana girmeyen öğrenci "salon dolu"
+// Öğrenci sayısı koltuktan fazlaysa sınav BAŞLAMAZ
 void test_salon_dolu() {
     Duzenek d(8);
-    d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":2,"sutun":3})");
-    d.saateGit(T10 - 10 * 60);
-    int dolu = 0, girdi = 0;
-    for (int i = 1; i <= 8; i++) {
-        d.okut(1000 + i);
-        dolu += d.son().durum == "SALON_DOLU";
-        girdi += d.son().durum == "GIRDI";
-    }
-    TEST_ASSERT_EQUAL_INT(6, girdi);
-    TEST_ASSERT_EQUAL_INT(2, dolu);
+    std::string r = d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":2,"sutun":3})");
+    TEST_ASSERT_TRUE(r.find("Koltuk yetersiz: 8 öğrenci, 6 koltuk") != std::string::npos);
+    TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
+    TEST_ASSERT_FALSE(d.depo.var("/BLM4021/sinav_20261204_1000.csv"));
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":2,"sutun":4})")
+                         .find("true") != std::string::npos);   // 8 koltuk: tam sığar
 }
 
-// Koltuk yetersizse başlatma cevabında uyarı; aynı başlangıçla ikinci sınav reddedilir
+// Aynı başlangıçla ikinci sınav reddedilir; 30 dk'dan ileri ya da giriş süresi dolmuş başlangıç reddedilir
 void test_uyari_ve_tekrar() {
-    Duzenek d(8);
-    std::string r = d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":2,"sutun":3})");
-    TEST_ASSERT_TRUE(r.find("2 öğrenci plana sığmadı") != std::string::npos);
+    Duzenek d(8);   // cihaz saati 09:30
+    d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":3,"sutun":3})");
     d.komut(R"({"komut":"oturum_bitir"})");
     std::string r2 = d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":3,"sutun":3})");
     TEST_ASSERT_TRUE(r2.find("zaten yapılmış") != std::string::npos);
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-05 10:00","satir":3,"sutun":3})")
+                         .find("en fazla 30 dk") != std::string::npos);
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 09:25","satir":3,"sutun":3})")
+                         .find("dolmuş") != std::string::npos);
+    TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
 }
 
 int main() {

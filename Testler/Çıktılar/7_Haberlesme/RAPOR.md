@@ -39,7 +39,7 @@
 ![birim](birim_testleri.png)
 
 ## Python ↔ sanal cihaz (gerçek HTTP)
-**23/23 test geçti**
+**26/26 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -55,6 +55,7 @@
 | test_saat_gecersiz | GEÇTİ |  |
 | test_ortak_ve_silme | GEÇTİ |  |
 | test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |  |
+| test_baslatma_sinirlari | GEÇTİ |  |
 | test_cihaz_yokken_cokmez | GEÇTİ |  |
 | test_ders_ekle_formu | GEÇTİ |  |
 | test_kayit_modu_baslat | GEÇTİ |  |
@@ -66,26 +67,28 @@
 | test_ders_ekle_isim_uyarisi_ve_silme | GEÇTİ |  |
 | test_sensor_temizle_onayli | GEÇTİ |  |
 | test_koyu_temada_tablo_yazisi_koyu | GEÇTİ |  |
+| test_yoklama_ret_mesaji_gorunur | GEÇTİ |  |
+| test_yoklama_acilis_geri_sayimi | GEÇTİ |  |
 
 ![pytest](pytest.png)
 
 ## Ölçümler
 | Uç | İstek | Ort. ms | p95 ms | En çok ms | Cevap KB |
 |---|---|---|---|---|---|
-| GET /api/durum | 200 | 0.90 | 1.77 | 4.5 | 0.5 |
-| GET /api/olaylar?sonra=0 | 200 | 1.09 | 1.24 | 1.4 | 6.8 |
-| GET /api/dersler | 200 | 0.99 | 1.15 | 1.8 | 0.2 |
-| GET /api/ogrenciler?ders=BLM4021 | 200 | 1.04 | 1.19 | 1.3 | 3.7 |
-| GET /api/tablo | 200 | 0.81 | 0.91 | 1.0 | 3.4 |
-| GET /api/dosya (yoklama CSV) | 200 | 1.36 | 1.53 | 2.0 | 1.2 |
-| POST /api/komut (hatalı komut) | 200 | 0.49 | 0.54 | 0.6 | 0.0 |
+| GET /api/durum | 200 | 0.78 | 1.34 | 2.9 | 0.5 |
+| GET /api/olaylar?sonra=0 | 200 | 0.67 | 0.75 | 0.9 | 2.4 |
+| GET /api/dersler | 200 | 0.96 | 1.07 | 1.4 | 0.2 |
+| GET /api/ogrenciler?ders=BLM4021 | 200 | 1.02 | 1.09 | 1.5 | 3.7 |
+| GET /api/tablo | 200 | 0.75 | 0.81 | 1.0 | 3.1 |
+| GET /api/dosya (yoklama CSV) | 200 | 1.33 | 1.52 | 4.1 | 1.1 |
+| POST /api/komut (hatalı komut) | 200 | 0.50 | 0.58 | 0.9 | 0.0 |
 
 ![uçlar](uc_olcumleri.png)
 
 | Ölçüt | Sonuç | Ayrıntı | Durum (hedef ≤ 3 sn) |
 |---|---|---|---|
-| 2000 ardışık GET /api/durum | 0 hata | 1664 istek/sn | GEÇTİ |
-| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 809 ms | en çok 1296 ms | GEÇTİ |
+| 2000 ardışık GET /api/durum | 0 hata | 1584 istek/sn | GEÇTİ |
+| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 859 ms | en çok 1345 ms | GEÇTİ |
 
 
 ![canlı](canli_akis_gecikmesi.png)

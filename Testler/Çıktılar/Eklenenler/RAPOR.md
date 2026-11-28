@@ -1,4 +1,39 @@
-# Eklenenler — Sürüm 2 (dal donanımsızV2)
+# Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)
+
+# Sürüm 3 (dal donanımsızV3)
+| # | Sorun | Yapılan | Testler | Durum |
+|---|---|---|---|---|
+| V3-1 | İkinci yoklama "açılmıyor", eski tablo kalıyor | Ret sebebi (ör. aynı başlangıç) sayfa yenilendikten sonra da gösterilir; kapanmış tablo "Son yoklama" | test_yoklama_ret_mesaji_gorunur | GEÇTİ |
+| V3-2 | Koltuk yetmezse sınav yine de başlıyordu | Cihaz reddeder; sitede düğme pasif | test_salon_dolu, test_baslatma_sinirlari, test_sinav_koltuk_yetersiz_uyarisi | GEÇTİ |
+| V3-3 | Ertesi güne başlatılabiliyordu (dev sayaç) | Başlangıç en fazla 30 dk sonrası; süresi dolmuşsa reddedilir | test_baslatma_zaman_siniri, test_uyari_ve_tekrar, test_baslatma_sinirlari, test_yoklama_ret_mesaji_gorunur | GEÇTİ |
+| V3-4 | Yoklamada "X dk sonra açılacak" yoktu | Geri sayım + açılış saati; çubuk −15 dk'dan başlar | test_yoklama_acilis_geri_sayimi | GEÇTİ |
+
+![v3](v3_tablosu.png)
+
+![aralık](v3_baslatma_araligi.png)
+
+### Cihazın cevapları (canlı deneme)
+| Denenen başlatma | Sonuç | Cihazın mesajı |
+|---|---|---|
+| Yoklama: ertesi gün aynı saat | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
+| Yoklama: 31 dk sonrası | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
+| Yoklama: 31 dk önce başlamış | REDDEDİLDİ | Bu başlangıç için yoklama süresi (30 dk) dolmuş (cihaz saati 13:25) |
+| Sınav: ertesi gün | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
+| Sınav: 6 dk önce başlamış (giriş +5 dk'da kapanır) | REDDEDİLDİ | Bu başlangıç için sınav girişi (+5 dk) dolmuş (cihaz saati 13:25) |
+| Sınav: 30 öğrenci, 4×5 = 20 koltuk | REDDEDİLDİ | Koltuk yetersiz: 30 öğrenci, 20 koltuk. Salonu büyütün |
+| Yoklama: aynı ders + aynı başlangıç (ikinci kez) | REDDEDİLDİ | Bu ders için 13:30 başlangıçlı yoklama zaten alınmış; başka bir saat seçin |
+
+![cevaplar](v3_cihaz_cevaplari.png)
+
+### V3-1 — reddedilen ikinci yoklamanın sebebi artık görünüyor; eski tablo "Son yoklama"
+![](v3_yoklama_ret.png)
+### V3-4 — yoklama açılış geri sayımı
+![](v3_yoklama_geri_sayim.png)
+### V3-2 — koltuk yetmezse düğme pasif
+![](e_sinav_uyari.png)
+
+---
+# Sürüm 2 (dal donanımsızV2)
 
 Kontrol sırasında bulunan sorunlar ve kullanıcının onayladığı değişiklikler. Bırakılanlar: 12 (canlı veri çekmeli kaldı), 13 (dosya adında ders kodu), 17 (Wi-Fi şifresi şimdilik aynı).
 
@@ -15,7 +50,7 @@ Kontrol sırasında bulunan sorunlar ve kullanıcının onayladığı değişikl
 | 7 | Öğrenci / ders silme yoktu | ogrenci_sil, ders_sil; başka dersi yoksa parmak da silinir | veri.cpp, cihaz.cpp, app.py | test_silme_ve_temizleme, test_ortak_ve_silme, test_ders_ekle_isim_uyarisi_ve_silme | GEÇTİ |
 | 8 | Ortak öğrenci "kayıtsız" görünüyordu | Ders eklenirken eşlenir; API/site "kayıtlı (ortak)" | veri.cpp, api.cpp, app.py | test_ortak_kayit_gorunumu, test_ikinci_ders_ortak_sablon | GEÇTİ |
 | 9 | Ders öncesi okutmaya sınır yoktu | Yoklama başlangıçtan en erken 15 dk önce açılır | ders_yoklama.cpp | test_erken_okutma_siniri, test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |
-| 10 | Salon küçükse uyarı yoktu | Sitede anlık uyarı + sınav başlatma cevabında uyarı | sinav.cpp, cihaz.cpp, app.py | test_uyari_ve_tekrar, test_sinav_koltuk_yetersiz_uyarisi | GEÇTİ |
+| 10 | Salon küçükse uyarı yoktu | Sitede anlık uyarı; V3: koltuk yetmezse sınav BAŞLAMAZ, düğme pasif | sinav.cpp, cihaz.cpp, app.py | test_uyari_ve_tekrar, test_sinav_koltuk_yetersiz_uyarisi | GEÇTİ |
 | 11 | Aynı oturum iki kez → devamsızlık iki kez | Aynı ders + başlangıçla ikinci yoklama/sınav reddedilir | cihaz.cpp | test_ayni_yoklama_tekrar, test_uyari_ve_tekrar, test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |
 | 14 | Sahte sensörde "yanlış kişi" yoktu | Yanlış eşleşme kayıtlı parmaklarda da; Adım 4 yeniden çalıştı | sahte_sensor.cpp | test_yanlis_kisi_modeli | GEÇTİ |
 | 15 | Olay no yeniden başlatmada sıfırlanıyor | /api/durum → acilis; istemcide yeni_olaylar() | cihaz.cpp, api.cpp, cihaz_istemci.py | test_yeni_olaylar_ve_acilis, test_durum | GEÇTİ |
@@ -30,11 +65,11 @@ Kontrol sırasında bulunan sorunlar ve kullanıcının onayladığı değişikl
 ## Canlı deneme (sanal cihaz)
 | Canlı deneme (sanal cihaz) | Cihazın cevabı |
 |---|---|
-| Madde 11: aynı yoklama ikinci kez | Bu ders için bu başlangıç saatiyle yoklama zaten alınmış |
-| Madde 10: 30 öğrenci, 4×5 salonla sınav | Sınav: BLM4021 2026-12-04 14:00, plan çakışması 0 — UYARI: koltuk yetersiz, 10 öğrenci plana sığmadı |
-| Madde 7: AAA100'den 99019001 silindi | Önce açık modu bitirin: SINAV |
-| Madde 5: sensörü temizle (EVET) | Önce açık modu bitirin: SINAV |
-| Sensördeki şablon sayısı (temizlik sonrası) | 40 |
+| Madde 11: aynı yoklama ikinci kez | Bu ders için 13:00 başlangıçlı yoklama zaten alınmış; başka bir saat seçin |
+| Madde 10 (V3): 30 öğrenci, 4×5 salonla sınav | Koltuk yetersiz: 30 öğrenci, 20 koltuk. Salonu büyütün |
+| Madde 7: AAA100'den 99019001 silindi | 99019001 AAA100 dersinden çıkarıldı |
+| Madde 5: sensörü temizle (EVET) | Sensördeki tüm parmak izleri silindi |
+| Sensördeki şablon sayısı (temizlik sonrası) | 0 |
 
 
 ## Cihaz ekranı: yeni durumlar

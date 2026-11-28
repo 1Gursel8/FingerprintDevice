@@ -288,7 +288,7 @@ p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
 p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
-p(f"Sürüm 2 (dal donanımsızV2): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + kontrol düzeltmeleri; "
+p(f"Sürüm 3 (dal donanımsızV3): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + kontrol düzeltmeleri; "
   "donanım testleri (Adım 10) kartlar gelince.", "kapak2")
 p(f"Otomatik testler: C++ birim {C_GECEN}/{C_TOPLAM} · Python (site + haberleşme) {PY[0]}/{PY[1]}", "kapak2")
 hikaye.append(PageBreak())
@@ -408,7 +408,7 @@ maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'
           "Elektrik kesilirse aynı plan ve girenler dosyalardan geri yüklenir."])
 gorsel(CIK / "6b_SinavModu" / "sinav_duzenleri.png", 16.5,
        "Şekil 9 — Simülasyon: 4 ardışık sınavın gerçek oturma düzenleri (hiçbirinde çakışma yok)")
-h2("3.6 Yönetim ve güvenlik (sürüm 2)")
+h2("3.6 Yönetim ve güvenlik (sürüm 2–3)")
 tablo([["Konu", "Davranış"],
        ["Saat güvenliği", "Saat 2025'ten eskiyse (RTC pilsiz + elektrik kesintisi) OLED'de \"SAATİ EŞİTLEYİN\" ve sarı LED, "
                           "sitede uyarı; saat eşitlenmeden yoklama/sınav başlatılamaz."],
@@ -418,7 +418,10 @@ tablo([["Konu", "Davranış"],
                  "de silinir; yoklama ve sınav dosyaları korunur."],
        ["Sensörü temizle", "Onaylı (EVET) komut: tüm parmak izleri ve şablon tablosu silinir. Kayıtta sahibi olmayan "
                            "şablon artık engel değildir, üzerine yazılır."],
-       ["Tekrar oturum", "Aynı ders ve başlangıç saatiyle ikinci yoklama/sınav reddedilir; koltuk öğrenciden azsa uyarı."],
+       ["Tekrar oturum", "Aynı ders ve başlangıç saatiyle ikinci yoklama/sınav reddedilir."],
+       ["Başlatma aralığı (V3)", "Başlangıç en fazla 30 dk sonrası olabilir; süresi dolmuş başlangıç (yoklamada +30, "
+                                 "sınavda +5 dk) reddedilir. Sitede ret sebebi görünür, yoklamada açılış geri sayımı."],
+       ["Koltuk yetersiz (V3)", "Öğrenci sayısı koltuk sayısından fazlaysa sınav başlamaz; sitede düğme pasif."],
        ["Bellek", "Olay günlüğü en çok 120 olay; sınav geçmişi satır satır okunup N×N bayt matrisine yazılır."]],
       [3.4, 13.1])
 hikaye.append(PageBreak())
