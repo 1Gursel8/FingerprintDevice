@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/gurseluyanik/Desktop/gomuluProjeAsil/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/gurseluyanik/Desktop/gomuluProjeAsil
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+Testler/python/test_haberlesme.py::test_baglanti_ve_durum PASSED         [ 12%]
+Testler/python/test_haberlesme.py::test_dersler_ve_ogrenciler PASSED     [ 25%]
+Testler/python/test_haberlesme.py::test_yoklama_canli_akis PASSED        [ 37%]
+Testler/python/test_haberlesme.py::test_otomatik_kapanis_ve_devamsizlik PASSED [ 50%]
+Testler/python/test_haberlesme.py::test_sinav_koltuk PASSED              [ 62%]
+Testler/python/test_haberlesme.py::test_komut_hatalari PASSED            [ 75%]
+Testler/python/test_haberlesme.py::test_olay_sayfalama PASSED            [ 87%]
+Testler/python/test_haberlesme.py::test_cihaz_yokken_hata_firlatir PASSED [100%]
+
+============================== 8 passed in 3.60s ===============================

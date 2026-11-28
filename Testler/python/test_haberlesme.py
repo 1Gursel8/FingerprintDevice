@@ -1,0 +1,105 @@
+"""test_haberlesme.py — Adım 7: Mac ↔ cihaz haberleşmesi (sanal cihaz, gerçek HTTP).
+Çalıştırma: .venv/bin/python -m pytest Testler/python -v"""
+import time
+
+import pytest
+from cihaz_istemci import BaglantiHatasi, CihazIstemci
+
+
+def okut_ve_bekle(c, numara, son):
+    """Okutur, olay görünene kadar (en çok 3 sn) çeker. Döner: yeni olaylar"""
+    c.sahte_okut(numara=numara)
+    for _ in range(60):
+        yeni = [o for o in c.olaylar(son) if o["numara"] == numara]
+        if yeni:
+            return yeni
+        time.sleep(0.05)
+    return []
+
+
+def test_baglanti_ve_durum(sanal_cihaz):
+    d = sanal_cihaz.durum()
+    assert d["mod"] == "BEKLEME" and d["sensor"] is True and d["sablon"] == 40
+    assert d["saat"].startswith("2026-12-04 12:50")
+    assert sanal_cihaz.sanal_mi()
+
+
+def test_dersler_ve_ogrenciler(sanal_cihaz):
+    dersler = {d["kod"]: d for d in sanal_cihaz.dersler()}
+    assert dersler["BLM4021"]["ogrenci"] == 30 and dersler["BLM4021"]["kayitli"] == 30
+    assert dersler["BLM3011"]["ad"] == "Mikroişlemciler"
+    ogr = sanal_cihaz.ogrenciler("BLM4021")
+    assert ogr[3]["soyad"] == "Şahin"   # Türkçe harfler bozulmadan
+    assert sanal_cihaz.ogrenciler("YOK") == []
+
+
+def test_yoklama_canli_akis(sanal_cihaz):
+    c = sanal_cihaz
+    assert c.yoklama_baslat("BLM4021", "2026-12-04 13:00")["ok"]
+    son = c.durum()["son_olay"]
+    o = okut_ve_bekle(c, "99011001", son)
+    assert o and o[0]["durum"] == "GELDI" and o[0]["ad_soyad"] == "Ahmet Yılmaz"
+    son = o[-1]["no"]
+    c.zaman_ilerlet(30 * 60)   # 12:50 + 30 dk = 13:20 → geç aralığı (13:15–13:30)
+    o = okut_ve_bekle(c, "99011002", son)
+    assert o[0]["durum"] == "GEC_GELDI"
+    t = c.tablo()
+    durum = {s["numara"]: s for s in t["satirlar"]}
+    assert durum["99011001"]["durum"] == "GELDI" and durum["99011002"]["devamsizlik"] == 0.5
+    # dosya cihazdan indirilebilir ve tabloyla aynı
+    csv = c.dosya(t["dosya"])
+    assert "99011002;Ayşe;Demir;GEC_GELDI" in csv
+
+
+def test_otomatik_kapanis_ve_devamsizlik(sanal_cihaz):
+    c = sanal_cihaz
+    c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    c.zaman_ilerlet(45 * 60)   # 13:35 → yoklama kapanmış olmalı
+    for _ in range(40):
+        if c.durum()["mod"] == "BEKLEME":
+            break
+        time.sleep(0.05)
+    assert c.durum()["mod"] == "BEKLEME"
+    assert "devamsizlik.csv" in c.dosyalar("BLM4021")
+    dv = c.dosya("/BLM4021/devamsizlik.csv")
+    assert dv.count(";1;1;0;0;1") == 30   # herkes gelmedi: toplam 1, 1 oturum, 0 geldi, 0 geç, 1 gelmedi
+
+
+def test_sinav_koltuk(sanal_cihaz):
+    c = sanal_cihaz
+    assert c.sinav_baslat("BLM4021", "2026-12-04 13:00", 5, 7)["ok"]
+    d = c.durum()
+    assert d["mod"] == "SINAV" and d["oturum"]["satir"] == 5 and d["oturum"]["plan_cakisma"] == 0
+    son = d["son_olay"]
+    o = okut_ve_bekle(c, "99011010", son)
+    assert o[0]["durum"] == "GIRDI" and len(o[0]["koltuk"]) >= 2
+    assert c.durum()["ekran"]["buyuk"] == o[0]["koltuk"]   # OLED'de büyük punto koltuk
+    t = c.tablo()
+    assert t["tur"] == "SINAV" and t["sutun"] == 7
+
+
+def test_komut_hatalari(sanal_cihaz):
+    c = sanal_cihaz
+    assert c.yoklama_baslat("YOK", "2026-12-04 13:00")["ok"] is False
+    assert c.sinav_baslat("BLM4021", "2026-12-04 13:00", 0, 7)["ok"] is False
+    assert c.komut("bilinmeyen")["ok"] is False
+    assert c.oturum_bitir()["ok"] is False
+
+
+def test_olay_sayfalama(sanal_cihaz):
+    c = sanal_cihaz
+    c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    son = c.durum()["son_olay"]
+    for n in ["99011003", "99011004", "99011005"]:
+        okut_ve_bekle(c, n, son)
+    hepsi = c.olaylar(son)
+    assert [o["numara"] for o in hepsi] == ["99011003", "99011004", "99011005"]
+    assert c.olaylar(hepsi[-1]["no"]) == []
+    assert [o["no"] for o in hepsi] == sorted(o["no"] for o in hepsi)
+
+
+def test_cihaz_yokken_hata_firlatir():
+    c = CihazIstemci("http://127.0.0.1:9", zaman_asimi=0.3)
+    assert c.bagli_mi() is False
+    with pytest.raises(BaglantiHatasi):
+        c.durum()

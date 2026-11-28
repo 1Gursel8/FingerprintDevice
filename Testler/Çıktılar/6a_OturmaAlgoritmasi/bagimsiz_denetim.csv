@@ -1,0 +1,13 @@
+﻿Senaryo;Yöntem;Sınav 1..8 çakışan çift (Python);C++ ile aynı mı
+6×8 salon, 30 öğrenci (%62 dolu);Kuralsız rastgele;0 3 2 7 8 8 12 10;GEÇTİ
+6×8 salon, 30 öğrenci (%62 dolu);Anlık (okutma anında);0 0 0 0 0 0 0 0;GEÇTİ
+6×8 salon, 30 öğrenci (%62 dolu);Plan (sınav başında) — cihaz;0 0 0 0 0 0 0 0;GEÇTİ
+6×8 salon, 40 öğrenci (%83 dolu);Kuralsız rastgele;0 5 10 14 16 22 21 28;GEÇTİ
+6×8 salon, 40 öğrenci (%83 dolu);Anlık (okutma anında);0 0 0 0 0 1 0 2;GEÇTİ
+6×8 salon, 40 öğrenci (%83 dolu);Plan (sınav başında) — cihaz;0 0 0 0 0 0 0 0;GEÇTİ
+6×8 salon, 48 öğrenci (tam dolu);Kuralsız rastgele;0 3 13 12 24 29 25 29;GEÇTİ
+6×8 salon, 48 öğrenci (tam dolu);Anlık (okutma anında);0 0 2 2 3 4 7 12;GEÇTİ
+6×8 salon, 48 öğrenci (tam dolu);Plan (sınav başında) — cihaz;0 0 0 0 0 0 0 0;GEÇTİ
+5×6 salon, 30 öğrenci (tam dolu, küçük);Kuralsız rastgele;0 4 14 17 15 24 25 25;GEÇTİ
+5×6 salon, 30 öğrenci (tam dolu, küçük);Anlık (okutma anında);0 0 1 2 4 9 16 21;GEÇTİ
+5×6 salon, 30 öğrenci (tam dolu, küçük);Plan (sınav başında) — cihaz;0 0 0 0 0 0 2 10;GEÇTİ

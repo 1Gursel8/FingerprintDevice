@@ -1,0 +1,8 @@
+﻿Senaryo adımı;Durum;Ayrıntı
+Dersler sayfası: 2 ders listelenir;GEÇTİ;
+Kayıt Modu: 1. öğrenci kaydedildi, 2. öğrenci 2. okutmayı bekliyor;GEÇTİ;sıra 2/4, adım OKUT2
+Ders Yoklama: 15 geldi + 6 geç, tablo canlı;GEÇTİ;{'GELDI': 15, 'GEC_GELDI': 6, 'BEKLENIYOR': 9}
+30. dakikada otomatik kapanış;GEÇTİ;BEKLEME
+Sınav başlatıldı (plan çakışması 0);GEÇTİ;Sınav: BLM4021 2026-12-04 10:10, plan çakışması 0
+Sınav: 22 öğrenci, 22 farklı koltuk;GEÇTİ;22 koltuk
+Sitede çalışma hatası yok (Streamlit hata kutusu);GEÇTİ;

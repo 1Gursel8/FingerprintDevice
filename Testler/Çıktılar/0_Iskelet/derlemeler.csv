@@ -1,0 +1,12 @@
+﻿Ortam;Derleme;RAM %;Flash %
+esp32dev;GEÇTİ;6.6;8.9
+esp32_sahte;GEÇTİ;6.6;8.9
+sim;GEÇTİ;-;-
+ornek_01_blink;GEÇTİ;6.6;8.6
+ornek_02_i2c_tarama;GEÇTİ;6.7;9.0
+ornek_03_oled;GEÇTİ;7.0;9.6
+ornek_04_rgb_led;GEÇTİ;6.6;8.7
+ornek_05_buzzer;GEÇTİ;6.6;8.6
+ornek_06_butonlar;GEÇTİ;6.6;8.6
+ornek_07_rtc;GEÇTİ;6.7;10.1
+ornek_08_as608;GEÇTİ;6.6;8.7

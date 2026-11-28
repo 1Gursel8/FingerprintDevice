@@ -1,0 +1,14 @@
+﻿Test;Durum;Ayrıntı
+test_koltuk_adlari;GEÇTİ;
+test_komsular;GEÇTİ;
+test_cift_ve_cakisma;GEÇTİ;
+test_salon_dolu;GEÇTİ;
+test_tek_uygun_koltuk;GEÇTİ;
+test_en_az_cakisma;GEÇTİ;
+test_tekrarlanabilir_ve_rastgele;GEÇTİ;
+test_komsu_ciftleri;GEÇTİ;
+test_coklu_sinav_istatistik;GEÇTİ;
+test_plan_gecerli;GEÇTİ;
+test_plan_ilk_sinav_rastgele;GEÇTİ;
+test_plan_tam_dolu_salon;GEÇTİ;
+test_plan_cozumsuz;GEÇTİ;

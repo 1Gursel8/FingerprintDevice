@@ -1,0 +1,20 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 8 tests
+
+Processing test_07_sinav in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:175: test_pencere	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:176: test_baslat	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:177: test_sinav_senaryosu	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:178: test_ardisik_sinavlar_cakismasiz	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:179: test_yeniden_baslatma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:180: test_salon_dolu	[PASSED]
+--------------- native:test_07_sinav [PASSED] Took 9.48 seconds ---------------
+
+=================================== SUMMARY ===================================
+Environment    Test           Status    Duration
+-------------  -------------  --------  ------------
+native         test_07_sinav  PASSED    00:00:09.481
+================== 6 test cases: 6 succeeded in 00:00:09.481 ==================

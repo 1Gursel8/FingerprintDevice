@@ -1,0 +1,27 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 7 tests
+
+Processing test_06_oturma in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:199: test_koltuk_adlari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:200: test_komsular	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:201: test_cift_ve_cakisma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:202: test_salon_dolu	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:203: test_tek_uygun_koltuk	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:204: test_en_az_cakisma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:205: test_tekrarlanabilir_ve_rastgele	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:206: test_komsu_ciftleri	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:207: test_coklu_sinav_istatistik	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:208: test_plan_gecerli	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:209: test_plan_ilk_sinav_rastgele	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:210: test_plan_tam_dolu_salon	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:211: test_plan_cozumsuz	[PASSED]
+--------------- native:test_06_oturma [PASSED] Took 3.41 seconds ---------------
+
+=================================== SUMMARY ===================================
+Environment    Test            Status    Duration
+-------------  --------------  --------  ------------
+native         test_06_oturma  PASSED    00:00:03.408
+================= 13 test cases: 13 succeeded in 00:00:03.408 =================

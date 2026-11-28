@@ -1,0 +1,24 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 3 tests
+
+Processing test_02_kayit in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:193: test_ders_dosyalari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:194: test_ders_kodu_addan	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:195: test_sirali_kayit	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:196: test_uyusmayan_okutma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:197: test_ayni_parmak_iki_ogrenci	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:198: test_atla_ve_devam	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:199: test_ikinci_ders_ortak_sablon	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:200: test_mod_kurallari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:201: test_olaylar	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:202: test_kapasite_dolu	[PASSED]
+--------------- native:test_02_kayit [PASSED] Took 2.57 seconds ---------------
+
+=================================== SUMMARY ===================================
+Environment    Test           Status    Duration
+-------------  -------------  --------  ------------
+native         test_02_kayit  PASSED    00:00:02.573
+================= 10 test cases: 10 succeeded in 00:00:02.573 =================

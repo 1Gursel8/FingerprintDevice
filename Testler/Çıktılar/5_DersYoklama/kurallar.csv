@@ -1,0 +1,6 @@
+﻿Okutma zamanı;Karar;Devamsızlık;Geri bildirim
+başlangıçtan önce – 15:00;GELDİ;0;Yeşil
+15:00 – 30:00;GEÇ GELDİ;0,5;Sarı + iki kısa bip
+30:00 (otomatik kapanış);okutmayanlar GELMEDİ;1;—
+ikinci okutma;Zaten kayıtlı (değişmez);—;Sarı
+derse kayıtlı değil / eşleşme yok;kayıt yok;—;Kırmızı yanıp söner + alarm

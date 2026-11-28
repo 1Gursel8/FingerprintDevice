@@ -1,0 +1,21 @@
+﻿Test;Durum;Ayrıntı
+test_haberlesme::test_baglanti_ve_durum;GEÇTİ;
+test_haberlesme::test_dersler_ve_ogrenciler;GEÇTİ;
+test_haberlesme::test_yoklama_canli_akis;GEÇTİ;
+test_haberlesme::test_otomatik_kapanis_ve_devamsizlik;GEÇTİ;
+test_haberlesme::test_sinav_koltuk;GEÇTİ;
+test_haberlesme::test_komut_hatalari;GEÇTİ;
+test_haberlesme::test_olay_sayfalama;GEÇTİ;
+test_haberlesme::test_cihaz_yokken_hata_firlatir;GEÇTİ;
+test_site::test_her_sayfa_acilir[Genel bakış];GEÇTİ;
+test_site::test_her_sayfa_acilir[Dersler];GEÇTİ;
+test_site::test_her_sayfa_acilir[Kayıt Modu];GEÇTİ;
+test_site::test_her_sayfa_acilir[Ders Yoklama];GEÇTİ;
+test_site::test_her_sayfa_acilir[Sınav];GEÇTİ;
+test_site::test_her_sayfa_acilir[Dosyalar ve raporlar];GEÇTİ;
+test_site::test_cihaz_yokken_cokmez;GEÇTİ;
+test_site::test_ders_ekle_formu;GEÇTİ;
+test_site::test_kayit_modu_baslat;GEÇTİ;
+test_site::test_yoklama_baslat_ve_canli_tablo;GEÇTİ;
+test_site::test_sinav_baslat_ve_salon;GEÇTİ;
+test_site::test_dosyalar_indirme;GEÇTİ;

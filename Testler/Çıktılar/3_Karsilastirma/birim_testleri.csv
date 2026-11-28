@@ -1,0 +1,8 @@
+﻿Test;Durum;Ayrıntı
+test_kayitli_parmak_taninir;GEÇTİ;
+test_kayitsiz_parmak;GEÇTİ;
+test_sahipsiz_sablon;GEÇTİ;
+test_sensor_hatasi;GEÇTİ;
+test_derse_kayitli;GEÇTİ;
+test_toplu_dogruluk;GEÇTİ;
+test_cihaz_bekleme_tanima;GEÇTİ;

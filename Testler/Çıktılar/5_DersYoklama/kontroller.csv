@@ -1,0 +1,9 @@
+﻿Kontrol;Durum;Ayrıntı
+K1 Her GELDİ/GEÇ kararı kurala uyuyor (okutma saniyesine göre);GEÇTİ;128 karar
+K2 30. dakikadan sonra yoklama kaydı yok (oturum kapanmış);GEÇTİ;kapanış 30:00–30:02
+K3 İkinci okutma → ZATEN_VAR (yeni kayıt yok);GEÇTİ;12 tekrar
+K4 Başka dersin öğrencisi → DERSTE_YOK;GEÇTİ;10 okutma
+K5 Kayıtsız parmak → TANINMADI;GEÇTİ;5 okutma
+K6 Yoklama dosyaları: her öğrencinin durumu ve devamsızlığı beklenenle aynı;GEÇTİ;5 dosya × 30 öğrenci, 0 hata
+K7 Dosya adları ders koduyla ve başlangıç saatiyle;GEÇTİ;yoklama_20261201_1300.csv, yoklama_20261208_1300.csv …
+K8 devamsizlik.csv toplamları = 5 oturumun toplamı;GEÇTİ;30 öğrenci

@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# PlatformIO derleme çıktıları
+Kodlar/firmware/.pio/
+Kodlar/firmware/.vscode/
+
+# Sanal cihazın çalışma klasörleri
+sim_cihaz/
+Kodlar/firmware/sim_cihaz/
+Testler/Çıktılar/*/_sim_cihaz/
+Testler/Çıktılar/*/_tmp/
+
+# macOS / editör
+.DS_Store
+.vscode/
+.idea/

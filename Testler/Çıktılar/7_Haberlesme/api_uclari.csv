@@ -1,0 +1,10 @@
+﻿Yöntem;Uç;İçerik
+GET;/api/durum;saat, mod, sensör, ekran (OLED aynası), kayıt ilerlemesi, açık oturum sayaçları
+GET;/api/olaylar?sonra=N;N'den sonraki en çok 100 olay — canlı akış
+GET;/api/dersler;dersler + öğrenci / kayıtlı parmak sayısı
+GET;/api/ogrenciler?ders=KOD;dersin öğrencileri ve şablon numaraları
+GET;/api/tablo;açık ya da son yoklama / sınav tablosu (sınavda salon ve koltuklar)
+GET;/api/dosyalar?ders=KOD;ders klasöründeki dosyalar
+GET;/api/dosya?yol=/KOD/x.csv;dosyanın kendisi (CSV) — Excel/CSV indirme için
+POST;/api/komut;ders_ekle, kayit_baslat/atla/bitir, yoklama_baslat, sinav_baslat, oturum_bitir, saat_ayarla
+POST;/api/komut (yalnız sanal);sahte_okut, zaman_ilerlet, hiz, sim_bilgi

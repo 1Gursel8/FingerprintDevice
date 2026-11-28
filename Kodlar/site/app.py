@@ -1,0 +1,366 @@
+"""app.py — Parmak İzi Yoklama Sistemi: hocanın Mac'te açtığı Streamlit sitesi (Adım 8).
+
+Çalıştırma (proje kökünde):
+    .venv/bin/streamlit run Kodlar/site/app.py
+Cihaz adresi (yan panel): gerçek cihaz http://192.168.4.1 (Mac "Yoklama-D1" ağına bağlı) · sanal cihaz http://127.0.0.1:8080
+
+Sayfalar: Genel bakış (canlı ekran + olay akışı) · Dersler · Kayıt Modu · Ders Yoklama · Sınav · Dosyalar ve raporlar.
+Canlı bölümler st.fragment(run_every=1) ile her saniye yalnız kendini yeniler.
+"""
+import datetime as dt
+import os
+import sys
+
+import pandas as pd
+import streamlit as st
+
+sys.path.insert(0, os.path.dirname(__file__))
+import gorunum as g  # noqa: E402
+from cihaz_istemci import BaglantiHatasi, CihazIstemci  # noqa: E402
+
+st.set_page_config(page_title="Parmak İzi Yoklama", page_icon="🖐️", layout="wide")
+st.markdown(g.CSS, unsafe_allow_html=True)
+
+SAYFALAR = ["Genel bakış", "Dersler", "Kayıt Modu", "Ders Yoklama", "Sınav", "Dosyalar ve raporlar"]
+VARSAYILAN_ADRES = os.environ.get("CIHAZ_ADRES", "http://127.0.0.1:8080")
+
+
+def istemci():
+    return CihazIstemci(st.session_state.get("adres", VARSAYILAN_ADRES), zaman_asimi=2.0)
+
+
+def guvenli(f, *a, **k):
+    """Cihaz isteği; bağlantı yoksa None döner (sayfa çökmez)."""
+    try:
+        return f(*a, **k)
+    except BaglantiHatasi:
+        return None
+
+
+def komut_sonucu(sonuc):
+    if sonuc is None:
+        st.error("Cihaza ulaşılamadı.")
+    elif sonuc.get("ok"):
+        st.success(sonuc.get("mesaj", "Tamam"))
+    else:
+        st.error(sonuc.get("mesaj", "Hata"))
+
+
+def cihaz_saati(durum):
+    try:
+        return dt.datetime.strptime(durum["saat"], "%Y-%m-%d %H:%M:%S")
+    except (TypeError, KeyError, ValueError):
+        return dt.datetime.now()
+
+
+def ders_secimi(anahtar):
+    dersler = guvenli(istemci().dersler) or []
+    if not dersler:
+        st.info("Cihazda ders yok. Önce **Dersler** sayfasından ders ve öğrenci listesi ekleyin.")
+        return None
+    secenek = {f"{d['kod']} — {d['ad']} ({d['ogrenci']} öğrenci)": d["kod"] for d in dersler}
+    return secenek[st.selectbox("Ders", list(secenek), key=anahtar)]
+
+
+def baslangic_secimi(anahtar, durum):
+    """Başlangıç tarih + saati (varsayılan: cihaz saatinin bir sonraki 5 dakikası)."""
+    s = cihaz_saati(durum)
+    s = (s + dt.timedelta(minutes=5 - s.minute % 5)).replace(second=0)
+    a, b = st.columns(2)
+    tarih = a.date_input("Tarih", s.date(), key=anahtar + "_t")
+    saat = b.time_input("Başlangıç saati", s.time(), step=300, key=anahtar + "_s")
+    return f"{tarih:%Y-%m-%d} {saat:%H:%M}"
+
+
+# ------------------------------------------------------------------ yan panel
+with st.sidebar:
+    st.title("🖐️ Parmak İzi Yoklama")
+    st.text_input("Cihaz adresi", value=VARSAYILAN_ADRES, key="adres",
+                  help="Gerçek cihaz: http://192.168.4.1 · Sanal cihaz: http://127.0.0.1:8080")
+
+    @st.fragment(run_every=1.0)
+    def kenar_durum():
+        d = guvenli(istemci().durum)
+        if d is None:
+            st.error("● Cihaza bağlı değil")
+            return
+        st.success(f"● Bağlı — {d['saat'][11:16]}")
+        st.caption(f"Mod: **{d['mod']}** · sensör: {'tamam' if d['sensor'] else 'YOK'} · şablon: {d['sablon']}")
+
+    kenar_durum()
+    # adres çubuğundan sayfa seçilebilir: ?sayfa=Sınav (yer imi için)
+    ilk = st.query_params.get("sayfa", SAYFALAR[0])
+    sayfa = st.radio("Sayfa", SAYFALAR, index=SAYFALAR.index(ilk) if ilk in SAYFALAR else 0, key="sayfa")
+    c1, c2 = st.columns(2)
+    if c1.button("Saati eşitle", help="Cihaz saatini bu bilgisayarın saatine ayarlar"):
+        komut_sonucu(guvenli(istemci().saat_ayarla, dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    if c2.button("Oturumu bitir", help="Açık ders yoklamasını / sınavı hemen kapatır"):
+        komut_sonucu(guvenli(istemci().oturum_bitir))
+
+    if guvenli(istemci().sanal_mi):
+        with st.expander("🧪 Sanal cihaz (test)", expanded=True):
+            ogr = {}
+            for d in guvenli(istemci().dersler) or []:
+                for o in guvenli(istemci().ogrenciler, d["kod"]) or []:
+                    ogr[f"{o['numara']} {o['ad']} {o['soyad']}"] = o["numara"]
+            secim = st.selectbox("Parmak", ["Kayıtsız parmak"] + sorted(ogr), key="sahte_ogr")
+            if st.button("Parmağı okut", key="sahte_okut", type="primary"):
+                c = istemci()
+                guvenli(c.sahte_okut, parmak=99999) if secim == "Kayıtsız parmak" else guvenli(c.sahte_okut, ogr[secim])
+            z1, z2, z3 = st.columns(3)
+            for kol, dk in [(z1, 1), (z2, 5), (z3, 15)]:
+                if kol.button(f"+{dk} dk", key=f"ileri{dk}"):
+                    guvenli(istemci().zaman_ilerlet, dk * 60)
+
+
+# ------------------------------------------------------------------ sayfalar
+def sayfa_genel():
+    st.header("Genel bakış")
+
+    @st.fragment(run_every=1.0)
+    def canli():
+        c = istemci()
+        d = guvenli(c.durum)
+        if d is None:
+            st.warning("Cihaza bağlı değil. Adresi kontrol edin (gerçek cihazda Mac 'Yoklama-D1' ağına bağlı olmalı).")
+            return
+        sol, sag = st.columns([1, 1])
+        with sol:
+            st.subheader("Cihaz ekranı (canlı)")
+            st.markdown(g.oled_html(d["ekran"]), unsafe_allow_html=True)
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Mod", d["mod"])
+            m2.metric("Kayıtlı parmak", d["sablon"])
+            m3.metric("Saat", d["saat"][11:19])
+            if d.get("oturum"):
+                o = d["oturum"]
+                st.info(f"Açık oturum: **{o['tur']} {o['ders']}** · başlangıç {o['baslangic'][11:16]}")
+        with sag:
+            st.subheader("Canlı olay akışı")
+            olay = guvenli(c.olaylar, max(0, d["son_olay"] - 25)) or []
+            if olay:
+                df = pd.DataFrame(olay)[::-1]
+                df["durum"] = df["durum"].map(lambda x: g.OLAY_ETIKET.get(x, x))
+                df["saat"] = df["zaman"].str[11:19]
+                st.dataframe(df[["saat", "durum", "ad_soyad", "numara", "koltuk", "tur"]],
+                             hide_index=True, width="stretch", height=420)
+
+    canli()
+
+
+def sayfa_dersler():
+    st.header("Dersler")
+    c = istemci()
+    dersler = guvenli(c.dersler) or []
+    if dersler:
+        st.dataframe(pd.DataFrame(dersler).rename(columns={"kod": "Kod", "ad": "Ders", "ogrenci": "Öğrenci",
+                                                           "kayitli": "Parmağı kayıtlı"}), hide_index=True)
+    st.subheader("Ders ekle / öğrenci listesi yükle")
+    st.caption("Ders kodu dosya adlarında kullanılır (ör. BLM4021 → /BLM4021/yoklama_….csv). Liste: her satırda "
+               "`numara;ad;soyad`. Var olan derse yüklenirse yeni öğrenciler eklenir, kayıtlı parmaklar korunur.")
+    with st.form("ders_ekle"):
+        a, b = st.columns([1, 2])
+        kod = a.text_input("Ders kodu", placeholder="BLM4021")
+        ad = b.text_input("Ders adı", placeholder="Gömülü Sistemler")
+        dosya = st.file_uploader("Öğrenci listesi (CSV)", type=["csv", "txt"])
+        metin = st.text_area("…ya da buraya yapıştırın", placeholder="99011001;Ahmet;Yılmaz\n99011002;Ayşe;Demir")
+        if st.form_submit_button("Dersi kaydet", type="primary"):
+            icerik = dosya.getvalue().decode("utf-8-sig") if dosya else metin
+            ogr = g.ogrenci_listesi_coz(icerik)
+            if not (kod or ad):
+                st.error("Ders kodu ya da adı gerekli.")
+            else:
+                komut_sonucu(guvenli(c.ders_ekle, kod, ad, ogr))
+    if dersler:
+        st.subheader("Öğrenciler")
+        kod = ders_secimi("ders_liste")
+        ogr = guvenli(c.ogrenciler, kod) or []
+        if ogr:
+            df = pd.DataFrame(ogr)
+            df["parmak"] = df["sablon_id"].map(lambda x: f"✓ şablon {x}" if x else "✗ kayıtsız")
+            st.dataframe(df[["numara", "ad", "soyad", "parmak"]], hide_index=True, width="stretch")
+
+
+def sayfa_kayit():
+    st.header("Kayıt Modu")
+    st.caption("Seçilen dersin listesi sırayla dolaşılır: cihaz ekranında sıradaki öğrenci görünür, öğrenci aynı parmağı "
+               "iki kez okutur. Başka derste parmağı kayıtlı öğrenci okutma yapmadan eşlenir.")
+    c = istemci()
+    d = guvenli(c.durum) or {}
+    if d.get("mod") != "KAYIT":
+        kod = ders_secimi("kayit_ders")
+        if kod:
+            ogr = guvenli(c.ogrenciler, kod) or []
+            kayitsiz = sum(1 for o in ogr if not o["sablon_id"])
+            if kayitsiz:
+                st.caption(f"Bu derste parmağı henüz kayıtlı olmayan **{kayitsiz}** öğrenci var "
+                           f"(toplam {len(ogr)}).")
+            else:
+                st.info("Bu dersin tüm öğrencilerinin parmağı zaten kayıtlı; kayıt modu başlatılırsa hemen "
+                        "tamamlanır. Yeni öğrenci eklemek için **Dersler** sayfasını kullanın.")
+        if kod and st.button("Kayıt modunu başlat", type="primary"):
+            komut_sonucu(guvenli(c.kayit_baslat, kod))
+            st.rerun()
+        return
+    a, b, _ = st.columns([1, 1, 3])
+    if a.button("Sıradakini atla"):
+        komut_sonucu(guvenli(c.komut, "kayit_atla"))
+    if b.button("Kaydı bitir"):
+        komut_sonucu(guvenli(c.komut, "kayit_bitir"))
+        st.rerun()
+
+    @st.fragment(run_every=1.0)
+    def canli():
+        d = guvenli(istemci().durum) or {}
+        k = d.get("kayit")
+        if not k:
+            st.info("Kayıt modu kapalı.")
+            return
+        st.markdown(g.oled_html(d["ekran"]), unsafe_allow_html=True)
+        tamam = k["adim"] == "BITTI"
+        st.progress(min(1.0, (k["sira"] - (0 if tamam else 1)) / max(1, k["toplam"])),
+                    text=f"{k['ders']}: {min(k['sira'], k['toplam'])}/{k['toplam']}")
+        m = st.columns(4)
+        m[0].metric("Sıradaki", "—" if tamam else k["ad_soyad"])
+        m[1].metric("Yeni kayıt", k["kaydedilen"])
+        m[2].metric("Ortak (okutmasız)", k["ortak"])
+        m[3].metric("Atlanan", k["atlanan"])
+        adim = {"OKUT1": "1. okutma bekleniyor", "KALDIR": "parmağı kaldırın", "OKUT2": "2. okutma bekleniyor",
+                "BITTI": "✓ liste tamamlandı"}
+        st.caption(f"Adım: **{adim.get(k['adim'], k['adim'])}**")
+        if tamam and k["kaydedilen"] == 0 and k["atlanan"] == 0:
+            st.info(f"Kaydedilecek öğrenci yoktu: hepsinin parmağı zaten kayıtlıydı "
+                    f"({k['ortak']} öğrenci başka dersteki kaydıyla eşlendi). \"Kaydı bitir\" ile çıkabilirsiniz.")
+
+    canli()
+
+
+def sayfa_yoklama():
+    st.header("Ders Yoklama")
+    st.caption("İlk 15 dk **Geldi** (0 devamsızlık) · 15–30 dk **Geç geldi** (0,5) · 30. dakikada yoklama kendiliğinden "
+               "kapanır, okutmayanlar **Gelmedi** (1).")
+    c = istemci()
+    d = guvenli(c.durum) or {}
+    if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
+        with st.form("yoklama"):
+            kod = ders_secimi("yok_ders")
+            bas = baslangic_secimi("yok", d)
+            if st.form_submit_button("Yoklamayı başlat", type="primary") and kod:
+                komut_sonucu(guvenli(c.yoklama_baslat, kod, bas))
+                st.rerun()
+    elif d.get("mod") != "DERS":
+        st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
+
+    @st.fragment(run_every=1.0)
+    def canli():
+        c = istemci()
+        d = guvenli(c.durum) or {}
+        t = guvenli(c.tablo) or {}
+        if t.get("tur") != "DERS":
+            return
+        o = d.get("oturum") if d.get("mod") == "DERS" else None
+        satir = t["satirlar"]
+        say = pd.Series([s["durum"] for s in satir]).value_counts()
+        st.subheader(f"{t['ders']} — {t['baslangic'][:16]} " + ("(açık)" if o else "(kapandı)"))
+        if o:
+            gecen = o["gecen_sn"]
+            asama = "Geldi süresi" if gecen < 900 else "Geç geldi süresi"
+            kalan = (900 - gecen) if gecen < 900 else (1800 - gecen)
+            st.progress(min(1.0, max(0.0, gecen / 1800)),
+                        text=f"{asama}: {max(0, kalan) // 60} dk {max(0, kalan) % 60} sn kaldı (kapanış 30. dk)")
+        m = st.columns(4)
+        m[0].metric("Geldi", int(say.get("GELDI", 0)))
+        m[1].metric("Geç geldi", int(say.get("GEC_GELDI", 0)))
+        m[2].metric("Bekleniyor" if o else "Gelmedi", int(say.get("BEKLENIYOR", 0) + say.get("GELMEDI", 0)))
+        m[3].metric("Toplam devamsızlık", f"{sum(s.get('devamsizlik', 0) for s in satir):g}")
+        st.dataframe(g.durum_tablosu(satir, ["numara", "ad", "soyad", "durum", "saat", "devamsizlik"]),
+                     hide_index=True, width="stretch", height=min(38 * len(satir) + 40, 640))
+
+    canli()
+
+
+def sayfa_sinav():
+    st.header("Sınav")
+    st.caption("Giriş penceresi: başlangıçtan **15 dk önce → 5 dk sonra**. Okutma hem yoklama alır hem koltuk verir; "
+               "koltuklar, öğrencilerin o dersin önceki sınavlarındaki sağ/sol/ön/arka komşularıyla yine komşu "
+               "olmayacağı şekilde sınav başında planlanır.")
+    c = istemci()
+    d = guvenli(c.durum) or {}
+    if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
+        with st.form("sinav"):
+            kod = ders_secimi("sin_ders")
+            bas = baslangic_secimi("sin", d)
+            a, b = st.columns(2)
+            satir = a.number_input("Sıra sayısı (satır)", 1, 26, 6)
+            sutun = b.number_input("Sıradaki koltuk (sütun)", 1, 30, 8)
+            if st.form_submit_button("Sınavı başlat", type="primary") and kod:
+                komut_sonucu(guvenli(c.sinav_baslat, kod, bas, int(satir), int(sutun)))
+                st.rerun()
+    elif d.get("mod") != "SINAV":
+        st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
+
+    @st.fragment(run_every=1.0)
+    def canli():
+        c = istemci()
+        d = guvenli(c.durum) or {}
+        t = guvenli(c.tablo) or {}
+        if t.get("tur") != "SINAV":
+            return
+        o = d.get("oturum") if d.get("mod") == "SINAV" else None
+        satirlar = t["satirlar"]
+        koltuk = {s["koltuk"]: s["numara"] for s in satirlar if s.get("koltuk")}
+        son = max((s for s in satirlar if s.get("saat")), key=lambda s: s["saat"], default=None)
+        st.subheader(f"{t['ders']} — {t['baslangic'][:16]} " + ("(giriş açık)" if o else "(giriş kapandı)"))
+        if o:
+            gecen = o["gecen_sn"]
+            if gecen < -900:
+                st.info(f"Giriş {(-900 - gecen) // 60 + 1} dk sonra açılacak.")
+            else:
+                st.progress(min(1.0, (gecen + 900) / 1200), text=f"Girişin kapanmasına {max(0, 300 - gecen) // 60} dk "
+                                                                  f"{max(0, 300 - gecen) % 60} sn")
+        m = st.columns(3)
+        m[0].metric("Giren", len(koltuk))
+        m[1].metric("Toplam öğrenci", len(satirlar))
+        m[2].metric("Salon", f"{t['satir']} × {t['sutun']}")
+        sol, sag = st.columns([3, 2])
+        with sol:
+            st.markdown(g.salon_html(t["satir"], t["sutun"], koltuk, son["koltuk"] if son else None),
+                        unsafe_allow_html=True)
+        with sag:
+            st.dataframe(g.durum_tablosu(satirlar, ["numara", "ad", "soyad", "durum", "koltuk", "saat"]),
+                         hide_index=True, width="stretch", height=480)
+
+    canli()
+
+
+def sayfa_dosyalar():
+    st.header("Dosyalar ve raporlar")
+    c = istemci()
+    kod = ders_secimi("dos_ders")
+    if not kod:
+        return
+    dosyalar = sorted(guvenli(c.dosyalar, kod) or [], reverse=True)
+    if not dosyalar:
+        st.info("Bu derste dosya yok.")
+        return
+    ad = st.selectbox("Dosya", dosyalar)
+    metin = guvenli(c.dosya, f"/{kod}/{ad}")
+    if not metin:
+        st.error("Dosya okunamadı.")
+        return
+    df = g.csv_oku(metin)
+    st.dataframe(g.durum_tablosu(df.to_dict("records"), list(df.columns)) if "durum" in df else df,
+                 hide_index=True, width="stretch")
+    a, b = st.columns(2)
+    taban = f"{kod}_{ad.rsplit('.', 1)[0]}"
+    a.download_button("⬇ CSV indir", df.to_csv(index=False, sep=";").encode("utf-8-sig"), f"{taban}.csv", "text/csv")
+    b.download_button("⬇ Excel indir", g.excel_bayt(df), f"{taban}.xlsx",
+                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if ad == "devamsizlik.csv":
+        df["toplam_devamsizlik"] = df["toplam_devamsizlik"].astype(float)
+        st.subheader("Toplam devamsızlık")
+        st.bar_chart(df.set_index("numara")["toplam_devamsizlik"])
+
+
+{"Genel bakış": sayfa_genel, "Dersler": sayfa_dersler, "Kayıt Modu": sayfa_kayit, "Ders Yoklama": sayfa_yoklama,
+ "Sınav": sayfa_sinav, "Dosyalar ve raporlar": sayfa_dosyalar}[sayfa]()

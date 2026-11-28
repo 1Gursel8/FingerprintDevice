@@ -1,0 +1,9 @@
+﻿Test;Durum;Ayrıntı
+test_baglanti_ve_durum;GEÇTİ;
+test_dersler_ve_ogrenciler;GEÇTİ;
+test_yoklama_canli_akis;GEÇTİ;
+test_otomatik_kapanis_ve_devamsizlik;GEÇTİ;
+test_sinav_koltuk;GEÇTİ;
+test_komut_hatalari;GEÇTİ;
+test_olay_sayfalama;GEÇTİ;
+test_cihaz_yokken_hata_firlatir;GEÇTİ;

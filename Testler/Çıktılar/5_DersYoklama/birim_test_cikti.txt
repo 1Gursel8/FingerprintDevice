@@ -1,0 +1,21 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 6 tests
+
+Processing test_05_yoklama in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:177: test_kural_sinirlari	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:178: test_baslat_dosya	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:179: test_ders_senaryosu	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:180: test_geldi_ekran	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:181: test_devamsizlik_birikir	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:182: test_yeniden_baslatma	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_05_yoklama/test_main.cpp:183: test_mod_kurallari	[PASSED]
+-------------- native:test_05_yoklama [PASSED] Took 0.71 seconds --------------
+
+=================================== SUMMARY ===================================
+Environment    Test             Status    Duration
+-------------  ---------------  --------  ------------
+native         test_05_yoklama  PASSED    00:00:00.712
+================== 7 test cases: 7 succeeded in 00:00:00.712 ==================

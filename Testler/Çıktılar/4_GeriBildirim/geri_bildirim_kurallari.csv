@@ -1,0 +1,5 @@
+﻿Durum;Ekran;LED;Buzzer;Süre
+Eşleşme var;Ad Soyad / Numara / EŞLEŞME VAR / saat;Yeşil, sabit;Sessiz;2,5 sn
+Eşleşme yok;EŞLEŞME YOK / Parmak izi / tanınmadı / saat;Kırmızı, 250 ms yanıp söner;Alarm: 200 ms öt / 200 ms sus;2,5 sn
+Görüntü alınamadı (3 deneme);Görüntü alınamadı / tekrar okutun;Sarı, sabit;İki kısa bip;1,5 sn
+Bekleme;HAZIR / mod / Parmak okutun / saat;Sönük mavi;Sessiz;süresiz

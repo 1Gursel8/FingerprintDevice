@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/gurseluyanik/Desktop/gomuluProjeAsil/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/gurseluyanik/Desktop/gomuluProjeAsil
+plugins: anyio-4.16.0
+collecting ... collected 20 items
+
+Testler/python/test_haberlesme.py::test_baglanti_ve_durum PASSED         [  5%]
+Testler/python/test_haberlesme.py::test_dersler_ve_ogrenciler PASSED     [ 10%]
+Testler/python/test_haberlesme.py::test_yoklama_canli_akis PASSED        [ 15%]
+Testler/python/test_haberlesme.py::test_otomatik_kapanis_ve_devamsizlik PASSED [ 20%]
+Testler/python/test_haberlesme.py::test_sinav_koltuk PASSED              [ 25%]
+Testler/python/test_haberlesme.py::test_komut_hatalari PASSED            [ 30%]
+Testler/python/test_haberlesme.py::test_olay_sayfalama PASSED            [ 35%]
+Testler/python/test_haberlesme.py::test_cihaz_yokken_hata_firlatir PASSED [ 40%]
+Testler/python/test_site.py::test_her_sayfa_acilir[Genel bak\u0131\u015f] PASSED [ 45%]
+Testler/python/test_site.py::test_her_sayfa_acilir[Dersler] PASSED       [ 50%]
+Testler/python/test_site.py::test_her_sayfa_acilir[Kay\u0131t Modu] PASSED [ 55%]
+Testler/python/test_site.py::test_her_sayfa_acilir[Ders Yoklama] PASSED  [ 60%]
+Testler/python/test_site.py::test_her_sayfa_acilir[S\u0131nav] PASSED    [ 65%]
+Testler/python/test_site.py::test_her_sayfa_acilir[Dosyalar ve raporlar] PASSED [ 70%]
+Testler/python/test_site.py::test_cihaz_yokken_cokmez PASSED             [ 75%]
+Testler/python/test_site.py::test_ders_ekle_formu PASSED                 [ 80%]
+Testler/python/test_site.py::test_kayit_modu_baslat PASSED               [ 85%]
+Testler/python/test_site.py::test_yoklama_baslat_ve_canli_tablo PASSED   [ 90%]
+Testler/python/test_site.py::test_sinav_baslat_ve_salon PASSED           [ 95%]
+Testler/python/test_site.py::test_dosyalar_indirme PASSED                [100%]
+
+============================= 20 passed in 10.33s ==============================

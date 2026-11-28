@@ -1,0 +1,9 @@
+﻿Test;Durum;Ayrıntı
+test_parmak_yok;GEÇTİ;
+test_tek_okutma_tek_olay;GEÇTİ;
+test_tampon_secimi;GEÇTİ;
+test_yoklama_araligi;GEÇTİ;
+test_kotu_goruntu;GEÇTİ;
+test_bir_kotu_sonra_iyi;GEÇTİ;
+test_sensor_hatasi;GEÇTİ;
+test_ardisik_okutmalar;GEÇTİ;

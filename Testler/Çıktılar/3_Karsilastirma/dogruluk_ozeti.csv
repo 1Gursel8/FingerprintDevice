@@ -1,0 +1,7 @@
+﻿Ölçüt;Okutma;Sonuç;Oran;Durum
+Kayıtlı öğrenci okutması;150;150 doğru kişi;%100.0;GEÇTİ
+Kayıtlı → yanlış kişi;150;0;%0.0;GEÇTİ
+Kayıtsız öğrenci okutması;50;50 'Eşleşme yok';%100.0;GEÇTİ
+Kayıtsız → yanlış kabul;50;0;%0.0;GEÇTİ
+Ekran: tanınan → ad soyad + numara;150;150;;GEÇTİ
+Parmak → ekran gecikmesi (sanal);200;ort 504 ms;en çok 550 ms;GEÇTİ

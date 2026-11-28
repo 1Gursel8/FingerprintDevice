@@ -1,0 +1,21 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 5 tests
+
+Processing test_04_geri_bildirim in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:123: test_eslesme_yesil	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:124: test_eslesme_yok_kirmizi_alarm	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:125: test_bip_desenleri	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:126: test_kisalt	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:127: test_mesaj_sonra_bekleme	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:128: test_butonlar	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_04_geri_bildirim/test_main.cpp:129: test_saat_ayarla	[PASSED]
+----------- native:test_04_geri_bildirim [PASSED] Took 0.79 seconds -----------
+
+=================================== SUMMARY ===================================
+Environment    Test                   Status    Duration
+-------------  ---------------------  --------  ------------
+native         test_04_geri_bildirim  PASSED    00:00:00.787
+================== 7 test cases: 7 succeeded in 00:00:00.787 ==================

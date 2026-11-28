@@ -1,0 +1,9 @@
+﻿Kontrol;Durum;Ayrıntı
+C1 dersler.csv: 2 ders, doğru adlar;GEÇTİ;BLM4021, BLM3011
+C2 /<DERS>/ogrenciler.csv: öğrenciler aynı sırada;GEÇTİ;BLM4021: 30 / BLM3011: 20
+C3 Kaydedilenin şablonu > 0, atlananın 0;GEÇTİ;39 kayıt, 1 atlanan
+C4 sablonlar.csv: şablon no ve numara tekil;GEÇTİ;39 şablon
+C5 Ortak öğrenci iki derste aynı şablon (okutmasız);GEÇTİ;10/10 ortak öğrenci
+C6 Sensördeki şablon = doğru öğrencinin parmağı;GEÇTİ;sensör tablosu ↔ sablonlar.csv
+C7 Sensör şablon sayısı = sablonlar.csv satır sayısı;GEÇTİ;39 = 39
+C8 Yanlış parmak (uyuşmayan okutma) hiç kaydedilmedi;GEÇTİ;3 hatalı okutma reddedildi

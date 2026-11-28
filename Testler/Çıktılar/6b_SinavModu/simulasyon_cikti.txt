@@ -1,0 +1,4 @@
+sinav 1: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-02 10:00, plan çakışması 0"} | girdi=26 gelmedi=4 plan_cakisma=0 plan_adim=0
+sinav 2: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-16 10:00, plan çakışması 0"} | girdi=26 gelmedi=4 plan_cakisma=0 plan_adim=2
+sinav 3: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-30 10:00, plan çakışması 0"} | girdi=27 gelmedi=3 plan_cakisma=0 plan_adim=4
+sinav 4: {"ok":true,"mesaj":"Sınav: BLM4021 2027-01-13 10:00, plan çakışması 0"} | girdi=29 gelmedi=1 plan_cakisma=0 plan_adim=6

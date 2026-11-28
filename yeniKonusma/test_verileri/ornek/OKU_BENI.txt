@@ -1,0 +1,12 @@
+SENTETİK TEST VERİSİ (gerçek kişi değildir)
+
+ogrenciler.csv : 25 öğrenci, 99011001–99011025; 1–23 TEST101 ve DEMO'ya, 24–25 yalnız BASKA101'e kayıtlı
+                 sablon_id 1–25 sensörde gerçek parmağa karşılık gelmez; yalnız sensörsüz testler
+                 (seri port 'okut <id>') içindir.
+gruplar        : P1={01, 05, 09}, P2={12, 16, 20}, P3={03, 14, 22}
+yanyana.csv    : önceki sınav eşleri {02, 07}, {04, 11}, {06, 13}, {08, 15}, {10, 19}
+dersler.csv    : TEST101 (100 dk), DEMO (20 dk), BASKA101 (100 dk)
+ayarlar.json   : cihaz D1, Wi-Fi ağı Yoklama-D1, şifre yoklama123 (sahte)
+
+Yükleme: dosyaları firmware/data/ klasörüne kopyala, sonra 'pio run -t uploadfs'.
+UYARI: uploadfs cihazdaki tüm dosyaları (öğrenciler, kayıtlar, eski eşler) siler.
