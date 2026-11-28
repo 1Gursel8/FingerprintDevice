@@ -52,6 +52,26 @@ Bir sayfayı doğrudan açmak için: `http://localhost:8501/?sayfa=Sınav`.
 
 Kapatmak için iki terminalde de `Ctrl+C`.
 
+## Gerçek ESP32 ile bağlantı
+
+- Devreyi `yeniKonusma/DEVRE_YAPISI.md` §3'teki pinlere göre kurun; **tüm modüller 3V3'ten** beslenir (5 V yok).
+- ESP32'yi USB ile takın; port görünmeli (`ls /dev/cu.*`). Görünmezse USB çipine göre sürücü: CP2102 → Silicon Labs,
+  CH340/CH9102 → WCH. Kablonun veri kablosu olduğundan emin olun.
+- İsterseniz önce modülleri tek tek deneyin: `pio run -e ornek_02_i2c_tarama -t upload` … (`examples/01–08`,
+  ayrıntı `Planlama/DONANIM_ICIN.md`).
+- Sensörde TOUCH pini yoksa ya da bağlı değilse `Kodlar/firmware/src/config.h`'de `FP_TOUCH_VAR 0` yapın.
+- Yazılımı yükleyin (seri monitör kapalıyken): `cd Kodlar/firmware && pio run -e esp32dev -t upload`.
+  Dosya sistemi ilk açılışta kendiliğinden hazırlanır; ayrıca `uploadfs` gerekmez.
+- Seri monitör: `pio device monitor` → açılışta `Wi-Fi: Yoklama-D1 -> http://192.168.4.1/api/durum` görünmeli.
+- Bilgisayarı **`Yoklama-D1`** Wi-Fi ağına bağlayın (şifre `config.h` içindeki `WIFI_SIFRE`, şu an `yoklama123`).
+  Bu ağdayken bilgisayar internete çıkamaz; bu normaldir.
+- macOS "Yerel Ağ" izni sorarsa **İzin ver** (yanlışlıkla reddedilirse: Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ).
+- Siteyi açın (`.venv/bin/streamlit run Kodlar/site/app.py`), yan paneldeki adresi **`http://192.168.4.1`** yapın.
+  Sanal cihazı çalıştırmanıza gerek yoktur.
+- Yan panelden **Saati eşitle** (saat eşitlenmeden yoklama/sınav başlatılamaz).
+- **Dersler** sayfasından ders + öğrenci listesi ekleyin → **Kayıt Modu** ile parmakları kaydedin → yoklama/sınav.
+- Sensörsüz denemek için: `pio run -e esp32_sahte -t upload`; seri monitörden `parmak <n>` / `kaldir`.
+
 ## Testler
 
 ```bash
