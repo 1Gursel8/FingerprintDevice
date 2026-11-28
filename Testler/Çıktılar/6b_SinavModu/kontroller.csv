@@ -1,11 +1,11 @@
 ﻿Kontrol;Durum;Ayrıntı
-S1 GİRDİ yalnız pencere içinde (−15:00 ≤ t < +5:00);GEÇTİ;108 giriş, en erken -884 sn, en geç 232 sn
-S2 Açılmadan önce okutma → HENUZ_ACILMADI;GEÇTİ;5 okutma
+S1 GİRDİ yalnız pencere içinde (−15:00 ≤ t < +5:00);GEÇTİ;108 giriş, en erken -877 sn, en geç 224 sn
+S2 Açılmadan önce okutma → HENUZ_ACILMADI;GEÇTİ;8 okutma
 "S3 +5 dk'da kapanış; geç gelen sınava alınmaz";GEÇTİ;6 geç okutma reddedildi
-S4 Tekrar okutmada aynı koltuk gösterilir;GEÇTİ;10 tekrar
+S4 Tekrar okutmada aynı koltuk gösterilir;GEÇTİ;9 tekrar
 S5 Her girenin koltuğu = sınav başında hazırlanan plandaki koltuğu;GEÇTİ;
 S6 Aynı koltuğa iki öğrenci yok;GEÇTİ;
 S7 Gelmeyenin koltuğu tabloya yazılmaz;GEÇTİ;
 S8 Oturanlar arasında önceki sınav komşusu yok (her sınav, bağımsız hesap);GEÇTİ;sınav 1: 0 / sınav 2: 0 / sınav 3: 0 / sınav 4: 0
-S9 sinav_gecmisi.csv = oturanların tüm komşu çiftleri;GEÇTİ;136 çift
+S9 sinav_gecmisi.csv = oturanların tüm komşu çiftleri;GEÇTİ;141 çift
 S10 Başka ders / kayıtsız parmak reddedildi;GEÇTİ;

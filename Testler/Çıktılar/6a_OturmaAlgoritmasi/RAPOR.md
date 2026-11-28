@@ -15,7 +15,7 @@ Salon siteden **satır × sütun** tek kişilik koltuk olarak girilir; koltuk ad
 **Karşılaştırma**: aynı geliş sırasıyla kuralsız rastgele yerleşim.
 
 ## Birim testleri
-**13/13 test geçti**
+**14/14 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -32,6 +32,7 @@ Salon siteden **satır × sütun** tek kişilik koltuk olarak girilir; koltuk ad
 | test_plan_ilk_sinav_rastgele | GEÇTİ |  |
 | test_plan_tam_dolu_salon | GEÇTİ |  |
 | test_plan_cozumsuz | GEÇTİ |  |
+| test_plan_matris_esdeger | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 
@@ -45,17 +46,17 @@ Her sınavda öğrencilerin geliş sırası rastgeledir; her yöntem kendi geçm
 |  | 6 | 9.99 | 0.00 | 0.00 | %100 | 0.7 / 1 |
 |  | 8 | 12.66 | 0.03 | 0.00 | %100 | 0.8 / 1 |
 | 6×8 salon, 40 öğrenci (%83 dolu) | 2 | 4.10 | 0.00 | 0.00 | %100 | 0.8 / 1 |
-|  | 4 | 11.13 | 0.00 | 0.00 | %100 | 1.1 / 1 |
-|  | 6 | 17.74 | 0.29 | 0.00 | %100 | 1.3 / 1 |
+|  | 4 | 11.13 | 0.00 | 0.00 | %100 | 1.1 / 2 |
+|  | 6 | 17.74 | 0.29 | 0.00 | %100 | 1.3 / 2 |
 |  | 8 | 22.88 | 1.90 | 0.00 | %100 | 1.5 / 2 |
 | 6×8 salon, 48 öğrenci (tam dolu) | 2 | 5.71 | 0.22 | 0.00 | %100 | 1.2 / 1 |
-|  | 4 | 16.65 | 1.56 | 0.00 | %100 | 1.6 / 2 |
-|  | 6 | 25.75 | 4.60 | 0.00 | %100 | 1.9 / 2 |
-|  | 8 | 33.46 | 9.44 | 0.00 | %100 | 2.4 / 3 |
+|  | 4 | 16.65 | 1.56 | 0.00 | %100 | 1.7 / 2 |
+|  | 6 | 25.75 | 4.60 | 0.00 | %100 | 2.0 / 2 |
+|  | 8 | 33.46 | 9.44 | 0.00 | %100 | 2.5 / 3 |
 | 5×6 salon, 30 öğrenci (tam dolu, küçük) | 2 | 4.91 | 0.45 | 0.00 | %100 | 0.5 / 1 |
 |  | 4 | 14.87 | 3.35 | 0.00 | %100 | 0.7 / 1 |
 |  | 6 | 21.85 | 10.04 | 0.00 | %100 | 1.7 / 4 |
-|  | 8 | 27.37 | 18.88 | 9.02 | %0 | 40.2 / 42 |
+|  | 8 | 27.37 | 18.88 | 9.02 | %0 | 41.0 / 56 |
 
 ![özet](senaryo_ozeti.png)
 

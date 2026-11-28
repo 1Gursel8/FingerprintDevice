@@ -53,14 +53,20 @@ public:
     KayitModu& kayit() { return kayit_; }
     DersYoklama& yoklama() { return yoklama_; }
     SinavModu& sinav() { return sinav_; }
-    const std::string& sonOturum() const { return son_oturum_; }   // "DERS", "SINAV" ya da "" (site son tabloyu gösterir)
+    const std::string& sonOturum() const { return son_oturum_; }
+    // Her açılışta değişen kimlik: olay numaraları yeniden başlatmada 1'den başlar, istemci bunu bununla anlar
+    uint32_t acilis() const { return acilis_; }
+    // Saat makul mü? (RTC pili yoksa elektrik kesintisinde saat 2000'e döner → yoklama kararları yanlış olur)
+    static bool saatGecerli(int64_t simdi) { return simdi >= SAAT_ALT_SINIR; }
+    static constexpr int64_t SAAT_ALT_SINIR = 1735689600;   // 2025-01-01 00:00   // "DERS", "SINAV" ya da "" (site son tabloyu gösterir)
     // Sınav planı için rastgele tohum kaynağı (ESP32: esp_random; varsayılan: saat)
     void tohumKaynagi(std::function<uint32_t()> f) { tohum_ = f; }
     ISensor& sensor() { return sensor_; }
 
 private:
     void goster(const Mesaj& m, uint32_t ms);
-    Mesaj beklemeEkrani(int64_t simdi);
+    Mesaj beklemeEkrani(int64_t simdi);       // saat geçersizse uyarı ekler
+    Mesaj beklemeEkraniModu(int64_t simdi);   // moda göre bekleme ekranı
     void olayEkle(Olay o, int64_t simdi);
     void okumaOlayi(OkumaOlayi e, uint32_t ms, int64_t simdi);
     void dersOkutmasi(const TanimaSonucu& t, uint32_t ms, int64_t simdi);
@@ -78,6 +84,7 @@ private:
     SinavModu sinav_;
     std::function<uint32_t()> tohum_;
     std::string son_oturum_;
+    uint32_t acilis_ = 0;
     Mod mod_ = Mod::BEKLEME;
     bool sensor_ok_ = false;
     Mesaj ekran_;

@@ -27,18 +27,32 @@ def sanal_cihazi_derle():
     subprocess.run(["pio", "run", "-e", "sim"], cwd=KOK / "Kodlar" / "firmware", check=True, capture_output=True)
 
 
-@pytest.fixture
-def sanal_cihaz(tmp_path):
-    """Hazır (dersler + kayıtlı parmaklar) sanal cihaz; saat 2026-12-04 12:50. Döner: CihazIstemci"""
+def _cihaz_baslat(klasor, saat):
     from cihaz_istemci import CihazIstemci
     port = bos_port()
-    p = subprocess.Popen([str(PROGRAM), "--port", str(port), "--klasor", str(tmp_path / "cihaz"), "--hazir", str(VERI),
-                          "--saat", "2026-12-04 12:50"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p = subprocess.Popen([str(PROGRAM), "--port", str(port), "--klasor", str(klasor), "--hazir", str(VERI),
+                          "--saat", saat], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     istemci = CihazIstemci(f"http://127.0.0.1:{port}")
     for _ in range(50):
         if istemci.bagli_mi():
             break
         time.sleep(0.05)
+    return p, istemci
+
+
+@pytest.fixture
+def sanal_cihaz(tmp_path):
+    """Hazır (dersler + kayıtlı parmaklar) sanal cihaz; saat 2026-12-04 12:50. Döner: CihazIstemci"""
+    p, istemci = _cihaz_baslat(tmp_path / "cihaz", "2026-12-04 12:50")
+    yield istemci
+    p.terminate()
+    p.wait()
+
+
+@pytest.fixture
+def saati_bozuk_cihaz(tmp_path):
+    """Saati geçersiz (2000-01-01: RTC pili yokken elektrik kesilmiş gibi) sanal cihaz."""
+    p, istemci = _cihaz_baslat(tmp_path / "cihaz", "2000-01-01 00:05")
     yield istemci
     p.terminate()
     p.wait()

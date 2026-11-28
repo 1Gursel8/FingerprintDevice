@@ -172,6 +172,29 @@ void test_mod_kurallari() {
     TEST_ASSERT_TRUE(d.komut(R"({"komut":"oturum_bitir"})").find("false") != std::string::npos);
 }
 
+// Başlangıçtan 15 dk'dan daha önce okutma: "henüz açılmadı", kayıt yazılmaz; 15 dk önce: GELDİ
+void test_erken_okutma_siniri() {
+    Duzenek d;
+    d.simdi = T13 - 40 * 60;
+    d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("HENUZ_ACILMADI", d.sonDurum().c_str());
+    TEST_ASSERT_EQUAL_STRING("BEKLENIYOR", d.satir(d.cihaz.yoklama().dosya(), "99011001")[3].c_str());
+    d.saateGit(T13 - 15 * 60);
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("GELDI", d.sonDurum().c_str());
+}
+
+// Aynı ders + aynı başlangıçla ikinci yoklama reddedilir (devamsızlık iki kez sayılmasın)
+void test_ayni_yoklama_tekrar() {
+    Duzenek d;
+    d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
+    d.komut(R"({"komut":"oturum_bitir"})");
+    std::string r = d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
+    TEST_ASSERT_TRUE(r.find("zaten alınmış") != std::string::npos);
+    TEST_ASSERT_EQUAL_STRING("1", d.satir("/BLM4021/devamsizlik.csv", "99011001")[4].c_str());   // 1 oturum
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_kural_sinirlari);
@@ -181,5 +204,7 @@ int main() {
     RUN_TEST(test_devamsizlik_birikir);
     RUN_TEST(test_yeniden_baslatma);
     RUN_TEST(test_mod_kurallari);
+    RUN_TEST(test_erken_okutma_siniri);
+    RUN_TEST(test_ayni_yoklama_tekrar);
     return UNITY_END();
 }

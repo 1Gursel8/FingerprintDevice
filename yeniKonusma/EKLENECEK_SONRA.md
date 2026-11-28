@@ -1,3 +1,5 @@
+> ⚠ GEÇERSİZ — ESKİ PLAN. Güncel kararlar `Planlama/KARARLAR.md`; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # EKLENECEK SONRA
 
 > ⚠ **Bu listedeki özellikler şu an yapılmayacak.** Çekirdek sistem (`PROJE.md` §5.1) bitip test edildikten sonra, ekip isterse eklenebilir (hedef 7).

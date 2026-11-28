@@ -16,6 +16,7 @@ public:
     cekirdek::SensorKod modelOlustur() override;
     cekirdek::SensorKod modelKaydet(int id) override;
     cekirdek::SensorKod sablonSil(int id) override;
+    cekirdek::SensorKod tumunuSil() override;
 
 private:
     Adafruit_Fingerprint parmak_;

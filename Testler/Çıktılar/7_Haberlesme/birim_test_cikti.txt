@@ -5,16 +5,17 @@ Processing test_08_api in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:141: test_durum	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:142: test_dersler_ogrenciler	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:143: test_yoklama_akisi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:144: test_sinav_tablo	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:145: test_dosyalar	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:146: test_hatalar	[PASSED]
----------------- native:test_08_api [PASSED] Took 0.59 seconds ----------------
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:159: test_durum	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:160: test_dersler_ogrenciler	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:161: test_yoklama_akisi	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:162: test_sinav_tablo	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:163: test_dosyalar	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:164: test_hatalar	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_08_api/test_main.cpp:165: test_ortak_kayit_gorunumu	[PASSED]
+---------------- native:test_08_api [PASSED] Took 0.66 seconds ----------------
 
 =================================== SUMMARY ===================================
 Environment    Test         Status    Duration
 -------------  -----------  --------  ------------
-native         test_08_api  PASSED    00:00:00.589
-================== 6 test cases: 6 succeeded in 00:00:00.589 ==================
+native         test_08_api  PASSED    00:00:00.660
+================== 7 test cases: 7 succeeded in 00:00:00.660 ==================

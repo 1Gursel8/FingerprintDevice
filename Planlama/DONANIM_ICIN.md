@@ -25,6 +25,15 @@
 
 Ölçümler `yeniKonusma/DEVRE_YAPISI.md` §8 tablosuna yazılır; config.h'den farklıysa config.h güncellenir.
 
+> ⚠ **TOUCH pini:** Ana program parmağı varsayılan olarak AS608'in TOUCH/WAK çıkışından (GPIO27) algılar (`config.h`:
+> `FP_TOUCH_VAR 1`). Sensörde TOUCH pini **yoksa** ya da bağlanmadıysa cihaz parmağı **hiç algılamaz**. Bu durumda
+> `config.h`'de `#define FP_TOUCH_VAR 0` yapılır (100 ms'de bir görüntü denemesiyle algılanır). `ornek_08_as608`'de
+> `t` komutu parmak koyup kaldırırken TOUCH'ın 1/0 değiştiğini göstermelidir; göstermiyorsa 0 yapın. Ters çalışıyorsa
+> (parmak yokken 1) `FP_TOUCH_AKTIF_SEVIYE`'yi `LOW` yapın.
+> ⚠ **Saat:** RTC'ye pil takılmadıysa her elektrik kesintisinde saat 2000'e döner; cihaz ve site "Saati eşitle" uyarısı
+> verir, eşitlenmeden yoklama/sınav başlatılamaz.
+> Bellek: seri porttan `durum` komutu `bos_bellek` yazar; Wi-Fi açık, sınav sırasında 60 KB'ın altına düşmemeli.
+
 ## 2) Ana firmware
 - `pio run -e esp32_sahte -t upload`: sensörsüz deneme. Seri monitörden (`pio device monitor`):
   `{"komut":"ders_ekle","kod":"DEMO","ad":"Demo","ogrenciler":[{"numara":"99011001","ad":"Ahmet","soyad":"Yılmaz"}]}`,

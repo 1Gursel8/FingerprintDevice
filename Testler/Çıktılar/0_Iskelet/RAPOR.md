@@ -28,8 +28,8 @@
 
 | Ortam | Derleme | RAM % | Flash % |
 |---|---|---|---|
-| esp32dev | GEÇTİ | 6.6 | 8.9 |
-| esp32_sahte | GEÇTİ | 6.6 | 8.9 |
+| esp32dev | GEÇTİ | 14.6 | 32.3 |
+| esp32_sahte | GEÇTİ | 14.6 | 32.3 |
 | sim | GEÇTİ | - | - |
 | ornek_01_blink | GEÇTİ | 6.6 | 8.6 |
 | ornek_02_i2c_tarama | GEÇTİ | 6.7 | 9.0 |
@@ -44,5 +44,5 @@
 
 ## Sanal cihaz
 ```
-Sanal cihaz iskeleti: sensor=ok kapasite=162 saat=2026-12-04 13:00:00
+
 ```

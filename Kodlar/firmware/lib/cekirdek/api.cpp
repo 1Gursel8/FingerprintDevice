@@ -41,6 +41,8 @@ static std::string sorguDegeri(const std::map<std::string, std::string>& s, cons
 static ApiYanit durum(Cihaz& c, uint32_t ms, int64_t simdi) {
     JsonDocument d;
     d["saat"] = tarihSaatMetni(simdi);
+    d["saat_gecerli"] = Cihaz::saatGecerli(simdi);
+    d["acilis"] = c.acilis();
     d["mod"] = modAdi(c.mod());
     d["sensor"] = c.sensorOk();
     d["sablon"] = (int)c.veri().sablonlar().size();
@@ -125,8 +127,13 @@ static ApiYanit dersler(Cihaz& c) {
     JsonArray a = d.to<JsonArray>();
     for (auto& ders : c.veri().dersler()) {
         auto ogr = c.veri().ogrenciler(ders.kod);
+        auto genel = c.veri().sablonlar();
         int kayitli = 0;
-        for (auto& o : ogr) kayitli += o.sablon_id > 0;
+        for (auto& o : ogr) {
+            bool var = o.sablon_id > 0;
+            for (auto& g : genel) var |= g.numara == o.numara;   // başka dersteki kaydıyla da tanınır
+            kayitli += var;
+        }
         JsonObject x = a.add<JsonObject>();
         x["kod"] = ders.kod;
         x["ad"] = ders.ad;
@@ -141,9 +148,15 @@ static ApiYanit ogrenciler(Cihaz& c, const std::string& ders) {
     if (!c.veri().dersBul(ders, dd)) return hata(404, "Ders yok: " + ders);
     JsonDocument d;
     JsonArray a = d.to<JsonArray>();
+    auto genel = c.veri().sablonlar();
     for (auto& o : c.veri().ogrenciler(ders)) {
         JsonObject x = a.add<JsonObject>();
         x["numara"] = o.numara; x["ad"] = o.ad; x["soyad"] = o.soyad; x["sablon_id"] = o.sablon_id;
+        int g = 0;
+        for (auto& s : genel) if (s.numara == o.numara) g = s.sablon_id;
+        x["kayitli"] = g > 0;                     // parmağı sensörde var (bu ya da başka ders)
+        x["ortak"] = g > 0 && o.sablon_id == 0;   // başka dersteki kaydıyla tanınıyor
+        x["sablon_genel"] = g;
     }
     return jsonYanit(d);
 }

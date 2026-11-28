@@ -7,7 +7,7 @@ namespace saat {
 
 static RTC_DS3231 rtc;
 static bool rtc_var = false;
-static int64_t yedek_fark = 1767225600LL;   // 2026-01-01 00:00
+static int64_t yedek_fark = 946684800LL;   // 2000-01-01: RTC yoksa saat eşitlenene kadar "geçersiz" görünür
 
 bool baslat() {
     rtc_var = rtc.begin();

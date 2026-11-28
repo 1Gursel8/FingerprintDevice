@@ -103,3 +103,54 @@ def test_cihaz_yokken_hata_firlatir():
     assert c.bagli_mi() is False
     with pytest.raises(BaglantiHatasi):
         c.durum()
+
+
+def test_yeni_olaylar_ve_acilis(sanal_cihaz):
+    c = sanal_cihaz
+    d = c.durum()
+    assert isinstance(d["acilis"], int) and d["saat_gecerli"] is True
+    ilk = c.yeni_olaylar(d)
+    assert ilk and ilk[0]["no"] == 1
+    assert c.yeni_olaylar(c.durum()) == []
+    c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    yeni = c.yeni_olaylar(c.durum())
+    assert [o["durum"] for o in yeni] == ["YOKLAMA_BASLADI"]
+    # cihaz "yeniden başladı" (acilis değişti) → baştan alınır
+    assert c.yeni_olaylar({"acilis": -1})[0]["no"] == 1
+
+
+def test_saat_gecersiz(saati_bozuk_cihaz):
+    c = saati_bozuk_cihaz
+    d = c.durum()
+    assert d["saat_gecerli"] is False and d["ekran"]["satirlar"][3] == "SAATİ EŞİTLEYİN"
+    r = c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    assert r["ok"] is False and "saati eşitleyin" in r["mesaj"]
+    assert c.saat_ayarla("2026-12-04 12:50")["ok"]
+    assert c.durum()["saat_gecerli"] is True
+    assert c.yoklama_baslat("BLM4021", "2026-12-04 13:00")["ok"]
+
+
+def test_ortak_ve_silme(sanal_cihaz):
+    c = sanal_cihaz
+    r = c.ders_ekle("YENI", "Yeni", [{"numara": "99011001", "ad": "Ahmet", "soyad": "Yilmaz"},
+                                    {"numara": "99019999", "ad": "Yeni", "soyad": "Kişi"}])
+    assert any("Ahmet Yılmaz" in u for u in r["uyarilar"])
+    o = {x["numara"]: x for x in c.ogrenciler("YENI")}
+    assert o["99011001"]["kayitli"] and not o["99019999"]["kayitli"]
+    sablon_once = c.durum()["sablon"]
+    assert c.ogrenci_sil("YENI", "99011001")["ok"]          # başka derslerde var → parmak korunur
+    assert c.durum()["sablon"] == sablon_once
+    assert c.ders_sil("BLM3011")["ok"]                       # 31–40 yalnız bu dersteydi → 10 parmak silinir
+    assert c.durum()["sablon"] == sablon_once - 10
+    assert c.sensor_temizle()["ok"] and c.durum()["sablon"] == 0
+
+
+def test_erken_okutma_ve_tekrar_yoklama(sanal_cihaz):
+    c = sanal_cihaz
+    c.yoklama_baslat("BLM4021", "2026-12-04 13:30")      # saat 12:50 → 40 dk önce
+    son = c.durum()["son_olay"]
+    o = okut_ve_bekle(c, "99011001", son)
+    assert o[0]["durum"] == "HENUZ_ACILMADI"
+    c.oturum_bitir()
+    r = c.yoklama_baslat("BLM4021", "2026-12-04 13:30")
+    assert r["ok"] is False and "zaten" in r["mesaj"]

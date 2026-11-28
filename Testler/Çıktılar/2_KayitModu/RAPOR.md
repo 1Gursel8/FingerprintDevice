@@ -7,7 +7,7 @@
 - Sanal cihaz: `DiskDepo` (cihaz dosyalarını Mac'te bir klasöre yazar), sentetik veri (`Testler/veri/sentetik_ogrenciler.csv`: 40 öğrenci, BLM4021: 1–30, BLM3011: 21–40).
 
 ## Birim testleri
-**10/10 test geçti**
+**13/13 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -21,6 +21,9 @@
 | test_mod_kurallari | GEÇTİ |  |
 | test_olaylar | GEÇTİ |  |
 | test_kapasite_dolu | GEÇTİ |  |
+| test_sahipsiz_sablon_uzerine_yazilir | GEÇTİ |  |
+| test_isim_uyarisi | GEÇTİ |  |
+| test_silme_ve_temizleme | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 

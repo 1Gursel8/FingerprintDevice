@@ -3,7 +3,9 @@
 Gerçek cihaz : CihazIstemci("http://192.168.4.1")   (Mac, cihazın Wi-Fi ağı "Yoklama-D1"e bağlı olmalı)
 Sanal cihaz  : CihazIstemci("http://127.0.0.1:8080")
 
-Canlı akış: site son olay numarasını saklar ve her saniye olaylar(sonra=son_no) ile yalnız yenilerini çeker.
+Canlı akış: son olay numarası saklanır ve olaylar(sonra=son_no) ile yalnız yeniler çekilir. Olay numaraları cihaz
+yeniden başlayınca 1'den başlar; bunu durum()["acilis"] değerinin değişmesinden anlayıp son_no'yu 0 yapın
+(yeni_olaylar() bunu kendisi yapar).
 """
 import requests
 
@@ -46,6 +48,15 @@ class CihazIstemci:
     def olaylar(self, sonra=0):
         return self._get("/api/olaylar", sonra=sonra) or []
 
+    def yeni_olaylar(self, durum_bilgisi):
+        """Son çağrıdan bu yana gelen olaylar; cihaz yeniden başladıysa (acilis değişti) baştan alır."""
+        if durum_bilgisi.get("acilis") != getattr(self, "_acilis", None):
+            self._acilis, self._son_no = durum_bilgisi.get("acilis"), 0
+        yeni = self.olaylar(getattr(self, "_son_no", 0))
+        if yeni:
+            self._son_no = yeni[-1]["no"]
+        return yeni
+
     def dersler(self):
         return self._get("/api/dersler") or []
 
@@ -72,6 +83,16 @@ class CihazIstemci:
     def ders_ekle(self, kod, ad, ogrenciler):
         """ogrenciler: [{"numara", "ad", "soyad"}, ...]"""
         return self.komut("ders_ekle", kod=kod, ad=ad, ogrenciler=ogrenciler)
+
+    def ogrenci_sil(self, ders, numara):
+        return self.komut("ogrenci_sil", ders=ders, numara=numara)
+
+    def ders_sil(self, ders):
+        return self.komut("ders_sil", ders=ders)
+
+    def sensor_temizle(self):
+        """Sensördeki TÜM parmak izlerini siler (geri alınamaz)."""
+        return self.komut("sensor_temizle", onay="EVET")
 
     def kayit_baslat(self, ders):
         return self.komut("kayit_baslat", ders=ders)

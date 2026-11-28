@@ -80,12 +80,13 @@ void test_mesaj_sonra_bekleme() {
     SahteSensor s; BellekDepo d; SahteGeriBildirim gb;
     Cihaz c(s, gb, d);
     uint32_t ms = 0;
-    c.baslat(ms, 0);
+    const int64_t T = 1796389200;
+    c.baslat(ms, T);
     s.parmakKoy(77);   // kayıtsız parmak
-    for (int i = 0; i < 40; i++) c.adim(ms += 10, 0);
+    for (int i = 0; i < 40; i++) c.adim(ms += 10, T);
     s.parmakKaldir();
     TEST_ASSERT_EQUAL_STRING("EŞLEŞME YOK", c.ekran().satir[0].c_str());
-    for (int i = 0; i < 300; i++) c.adim(ms += 10, 0);   // 3 sn
+    for (int i = 0; i < 300; i++) c.adim(ms += 10, T);   // 3 sn
     TEST_ASSERT_EQUAL_STRING("HAZIR", c.ekran().satir[0].c_str());
     CikisDurumu cd = desenDurumu(c.ekran(), 100);
     TEST_ASSERT_EQUAL_UINT8(30, cd.b);
@@ -118,6 +119,23 @@ void test_saat_ayarla() {
     TEST_ASSERT_TRUE(c.komut(R"({"komut":"saat_ayarla","zaman":"dün"})", 0, 0).find("false") != std::string::npos);
 }
 
+// Saat geçersizse (RTC pilsiz, elektrik kesildi → 2000 yılı) bekleme ekranında uyarı; oturum başlatılamaz
+void test_gecersiz_saat_uyarisi() {
+    SahteSensor s; BellekDepo d; SahteGeriBildirim gb;
+    Cihaz c(s, gb, d);
+    const int64_t Y2000 = 946684800;
+    c.baslat(0, Y2000);
+    c.adim(10, Y2000);
+    TEST_ASSERT_EQUAL_STRING("SAATİ EŞİTLEYİN", c.ekran().satir[3].c_str());
+    TEST_ASSERT_EQUAL(Renk::SARI, c.ekran().renk);
+    c.komut(R"({"komut":"ders_ekle","kod":"D1","ad":"D","ogrenciler":[{"numara":"1","ad":"A","soyad":"B"}]})", 20, Y2000);
+    TEST_ASSERT_TRUE(c.komut(R"({"komut":"yoklama_baslat","ders":"D1","baslangic":"2026-12-04 13:00"})", 30, Y2000)
+                         .find("saati eşitleyin") != std::string::npos);
+    TEST_ASSERT_TRUE(c.komut(R"({"komut":"sinav_baslat","ders":"D1","satir":2,"sutun":2})", 30, Y2000)
+                         .find("false") != std::string::npos);
+    TEST_ASSERT_TRUE(Cihaz::saatGecerli(1796389200));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_eslesme_yesil);
@@ -127,5 +145,6 @@ int main() {
     RUN_TEST(test_mesaj_sonra_bekleme);
     RUN_TEST(test_butonlar);
     RUN_TEST(test_saat_ayarla);
+    RUN_TEST(test_gecersiz_saat_uyarisi);
     return UNITY_END();
 }

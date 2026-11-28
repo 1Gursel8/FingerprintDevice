@@ -1,3 +1,5 @@
+> ⚠ GEÇERSİZ — ESKİ PLAN. Güncel kararlar `Planlama/KARARLAR.md`; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # SİSTEM MİMARİSİ: Parmak İzi Yoklama ve Sınav Oturma Sistemi
 
 > Bu dosya **kodun nasıl yazılacağının tek doğru kaynağıdır.** Donanım ve pinler `DEVRE_YAPISI.md`'de, hedefler ve plan `PROJE.md`'de, testler `TESTLER.md`'dedir.

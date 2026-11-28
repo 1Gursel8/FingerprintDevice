@@ -24,7 +24,7 @@
 
 
 ## Birim testleri (C++)
-**6/6 test geçti**
+**7/7 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -34,11 +34,12 @@
 | test_sinav_tablo | GEÇTİ |  |
 | test_dosyalar | GEÇTİ |  |
 | test_hatalar | GEÇTİ |  |
+| test_ortak_kayit_gorunumu | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 
 ## Python ↔ sanal cihaz (gerçek HTTP)
-**8/8 test geçti**
+**23/23 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -50,26 +51,41 @@
 | test_komut_hatalari | GEÇTİ |  |
 | test_olay_sayfalama | GEÇTİ |  |
 | test_cihaz_yokken_hata_firlatir | GEÇTİ |  |
+| test_yeni_olaylar_ve_acilis | GEÇTİ |  |
+| test_saat_gecersiz | GEÇTİ |  |
+| test_ortak_ve_silme | GEÇTİ |  |
+| test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |  |
+| test_cihaz_yokken_cokmez | GEÇTİ |  |
+| test_ders_ekle_formu | GEÇTİ |  |
+| test_kayit_modu_baslat | GEÇTİ |  |
+| test_yoklama_baslat_ve_canli_tablo | GEÇTİ |  |
+| test_sinav_baslat_ve_salon | GEÇTİ |  |
+| test_dosyalar_indirme | GEÇTİ |  |
+| test_sinav_koltuk_yetersiz_uyarisi | GEÇTİ |  |
+| test_saat_gecersiz_uyarisi | GEÇTİ |  |
+| test_ders_ekle_isim_uyarisi_ve_silme | GEÇTİ |  |
+| test_sensor_temizle_onayli | GEÇTİ |  |
+| test_koyu_temada_tablo_yazisi_koyu | GEÇTİ |  |
 
 ![pytest](pytest.png)
 
 ## Ölçümler
 | Uç | İstek | Ort. ms | p95 ms | En çok ms | Cevap KB |
 |---|---|---|---|---|---|
-| GET /api/durum | 200 | 0.83 | 1.54 | 3.3 | 0.4 |
-| GET /api/olaylar?sonra=0 | 200 | 0.65 | 0.71 | 0.8 | 2.4 |
-| GET /api/dersler | 200 | 0.68 | 0.76 | 1.3 | 0.2 |
-| GET /api/ogrenciler?ders=BLM4021 | 200 | 0.79 | 0.86 | 0.9 | 2.2 |
-| GET /api/tablo | 200 | 0.76 | 0.85 | 1.0 | 3.1 |
-| GET /api/dosya (yoklama CSV) | 200 | 1.31 | 1.50 | 4.4 | 1.1 |
+| GET /api/durum | 200 | 0.90 | 1.77 | 4.5 | 0.5 |
+| GET /api/olaylar?sonra=0 | 200 | 1.09 | 1.24 | 1.4 | 6.8 |
+| GET /api/dersler | 200 | 0.99 | 1.15 | 1.8 | 0.2 |
+| GET /api/ogrenciler?ders=BLM4021 | 200 | 1.04 | 1.19 | 1.3 | 3.7 |
+| GET /api/tablo | 200 | 0.81 | 0.91 | 1.0 | 3.4 |
+| GET /api/dosya (yoklama CSV) | 200 | 1.36 | 1.53 | 2.0 | 1.2 |
 | POST /api/komut (hatalı komut) | 200 | 0.49 | 0.54 | 0.6 | 0.0 |
 
 ![uçlar](uc_olcumleri.png)
 
 | Ölçüt | Sonuç | Ayrıntı | Durum (hedef ≤ 3 sn) |
 |---|---|---|---|
-| 2000 ardışık GET /api/durum | 0 hata | 1588 istek/sn | GEÇTİ |
-| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 862 ms | en çok 1387 ms | GEÇTİ |
+| 2000 ardışık GET /api/durum | 0 hata | 1664 istek/sn | GEÇTİ |
+| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 809 ms | en çok 1296 ms | GEÇTİ |
 
 
 ![canlı](canli_akis_gecikmesi.png)

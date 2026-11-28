@@ -60,6 +60,24 @@ void test_durum() {
     TEST_ASSERT_EQUAL_INT(2, j["sablon"].as<int>());
     TEST_ASSERT_EQUAL_STRING("HAZIR", j["ekran"]["satirlar"][0]);
     TEST_ASSERT_TRUE(j["oturum"].isNull());
+    TEST_ASSERT_TRUE(j["saat_gecerli"].as<bool>());
+    TEST_ASSERT_TRUE(j["acilis"].is<uint32_t>());
+}
+
+// Başka dersteki kaydıyla tanınan öğrenci "kayıtlı (ortak)" görünür
+void test_ortak_kayit_gorunumu() {
+    Duzenek d;
+    d.post(R"({"komut":"ders_ekle","kod":"BLM3011","ad":"M","ogrenciler":[{"numara":"99011002","ad":"A","soyad":"B"},{"numara":"99011099","ad":"C","soyad":"D"}]})");
+    // BLM4021 dosyasında şablon 0 ama genel tabloda var → ortak
+    JsonDocument o = coz(d.get("/api/ogrenciler", {{"ders", "BLM4021"}}));
+    TEST_ASSERT_TRUE(o[0]["kayitli"].as<bool>());
+    TEST_ASSERT_TRUE(o[0]["ortak"].as<bool>());
+    JsonDocument o2 = coz(d.get("/api/ogrenciler", {{"ders", "BLM3011"}}));
+    TEST_ASSERT_EQUAL_INT(2, o2[0]["sablon_id"].as<int>());   // ders eklenirken eşlendi
+    TEST_ASSERT_FALSE(o2[1]["kayitli"].as<bool>());
+    JsonDocument ders = coz(d.get("/api/dersler"));
+    TEST_ASSERT_EQUAL_INT(2, ders[0]["kayitli"].as<int>());
+    TEST_ASSERT_EQUAL_INT(1, ders[1]["kayitli"].as<int>());
 }
 
 void test_dersler_ogrenciler() {
@@ -144,5 +162,6 @@ int main() {
     RUN_TEST(test_sinav_tablo);
     RUN_TEST(test_dosyalar);
     RUN_TEST(test_hatalar);
+    RUN_TEST(test_ortak_kayit_gorunumu);
     return UNITY_END();
 }

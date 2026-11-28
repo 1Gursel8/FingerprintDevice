@@ -21,7 +21,7 @@
 ![desen](led_buzzer_cizelgesi.png)
 
 ## Birim testleri
-**7/7 test geçti**
+**8/8 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -32,6 +32,7 @@
 | test_mesaj_sonra_bekleme | GEÇTİ |  |
 | test_butonlar | GEÇTİ |  |
 | test_saat_ayarla | GEÇTİ |  |
+| test_gecersiz_saat_uyarisi | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 
@@ -41,9 +42,9 @@
 | Gürültü | Kötü gör. / FRR / FAR | Okutma | Doğru kişi (kayıtlı) | Yanlış red | Yanlış kişi | Doğru red (kayıtsız) | Yanlış kabul | Okunamadı |
 |---|---|---|---|---|---|---|---|---|
 | Gürültüsüz | %0 / %0 / %0 | 400 | %100.0 | %0.0 | %0.0 | %100.0 | %0.0 | %0.0 |
-| Düşük | %5 / %1 / %0.5 | 400 | %99.0 | %1.0 | %0.0 | %100.0 | %0.0 | %0.0 |
-| Orta | %15 / %3 / %1 | 400 | %95.3 | %4.3 | %0.0 | %99.0 | %0.0 | %0.5 |
-| Yüksek | %30 / %8 / %3 | 400 | %86.3 | %9.0 | %0.0 | %94.0 | %6.0 | %3.5 |
+| Düşük | %5 / %1 / %0.5 | 400 | %97.7 | %1.7 | %0.7 | %98.0 | %2.0 | %0.0 |
+| Orta | %15 / %3 / %1 | 400 | %95.0 | %3.7 | %1.0 | %98.0 | %2.0 | %0.2 |
+| Yüksek | %30 / %8 / %3 | 400 | %83.0 | %8.3 | %4.7 | %92.0 | %4.0 | %4.0 |
 
 ![özet](tanima_ozeti.png)
 

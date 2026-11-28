@@ -256,7 +256,8 @@ def sekil_akis():
 def sekil_zaman():
     fig, axes = plt.subplots(2, 1, figsize=(11, 2.9), sharex=True)
     for ax, (baslik, dilim) in zip(axes, [
-        ("Ders yoklaması", [(-10, 15, "#0aac23", "GELDİ (0)"), (15, 30, "#fbb315", "GEÇ GELDİ (0,5)"),
+        ("Ders yoklaması", [(-25, -15, "#dddddd", "henüz açılmadı"), (-15, 15, "#0aac23", "GELDİ (0)"),
+                            (15, 30, "#fbb315", "GEÇ GELDİ (0,5)"),
                             (30, 40, "#bbbbbb", "kapalı → okutmayan GELMEDİ (1)")]),
         ("Sınav", [(-25, -15, "#dddddd", "henüz açılmadı"), (-15, 5, "#0aac23", "GİRDİ + plandaki koltuk"),
                    (5, 40, "#bbbbbb", "kapalı → girmeyen GELMEDİ")])]):
@@ -287,8 +288,8 @@ p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
 p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
-p(f"Sürüm: {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–8 tamamlandı; donanım testleri (Adım 10) kartlar gelince.",
-  "kapak2")
+p(f"Sürüm 2 (dal donanımsızV2): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + kontrol düzeltmeleri; "
+  "donanım testleri (Adım 10) kartlar gelince.", "kapak2")
 p(f"Otomatik testler: C++ birim {C_GECEN}/{C_TOPLAM} · Python (site + haberleşme) {PY[0]}/{PY[1]}", "kapak2")
 hikaye.append(PageBreak())
 
@@ -311,7 +312,7 @@ tablo([["Mod", "Ne yapar"],
                       "şablon sensöre, eşleme dosyaya yazılır. Dosyalar ders koduyla adlandırılır."],
        ["Tanıma (bekleme)", "Mod seçilmemişken okutma: eşleşme varsa ekranda öğrenci bilgileri + yeşil LED; yoksa hata "
                             "mesajı + kırmızı LED yanıp söner + buzzer öter."],
-       ["Ders Yoklama", "Başlangıçtan itibaren ilk 15 dk GELDİ (0 devamsızlık), sonraki 15 dk GEÇ GELDİ (0,5); "
+       ["Ders Yoklama", "Başlangıçtan 15 dk önce açılır; ilk 15 dk GELDİ (0 devamsızlık), sonraki 15 dk GEÇ GELDİ (0,5); "
                         "30. dakikada kapanır, okutmayan GELMEDİ (1). Tablo cihazda ve sitede canlı güncellenir."],
        ["Sınav", "Salon (satır × sütun) siteden girilir. Başlangıçtan 15 dk önce ile 5 dk sonra arası okutma = "
                  "yoklama + koltuk. Önceki sınavlarda sağ/sol/ön/arka komşu olanlar yine komşu olmaz."]],
@@ -389,7 +390,7 @@ hikaye.append(PageBreak())
 h2("3.4 Ders Yoklama Modu (Adım 5)")
 gorsel(SEK / "zaman.png", 16.5, "Şekil 7 — Ders ve sınav zaman kuralları")
 maddeler(["Site: ders + <b>başlangıç saati</b> (<font name='Mono'>yoklama_baslat</font>). Oturum o saate göre işler; "
-          "başlangıçtan önceki okutma da GELDİ sayılır.",
+          "yoklama başlangıçtan <b>en erken 15 dk önce</b> açılır (daha önceki okutma \"henüz açılmadı\").",
           "Her okutmada <font name='Mono'>/&lt;DERS&gt;/yoklama_YYYYMMDD_HHMM.csv</font> yeniden yazılır "
           "(numara;ad;soyad;durum;saat;devamsizlik).",
           "30. dakikada otomatik kapanış: BEKLENİYOR olanlar GELMEDİ (1); <font name='Mono'>/&lt;DERS&gt;/devamsizlik.csv"
@@ -407,6 +408,19 @@ maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'
           "Elektrik kesilirse aynı plan ve girenler dosyalardan geri yüklenir."])
 gorsel(CIK / "6b_SinavModu" / "sinav_duzenleri.png", 16.5,
        "Şekil 9 — Simülasyon: 4 ardışık sınavın gerçek oturma düzenleri (hiçbirinde çakışma yok)")
+h2("3.6 Yönetim ve güvenlik (sürüm 2)")
+tablo([["Konu", "Davranış"],
+       ["Saat güvenliği", "Saat 2025'ten eskiyse (RTC pilsiz + elektrik kesintisi) OLED'de \"SAATİ EŞİTLEYİN\" ve sarı LED, "
+                          "sitede uyarı; saat eşitlenmeden yoklama/sınav başlatılamaz."],
+       ["Ortak öğrenci", "Derse eklenirken başka derste parmağı kayıtlı öğrenci hemen eşlenir (\"kayıtlı, ortak\"). Aynı "
+                         "numara farklı isimle gelirse uyarı verilir (eşleşme numarayla yapılır)."],
+       ["Silme", "Öğrenciyi dersten / dersi silme (yalnız bekleme modunda). Başka dersi kalmayanın parmak izi sensörden "
+                 "de silinir; yoklama ve sınav dosyaları korunur."],
+       ["Sensörü temizle", "Onaylı (EVET) komut: tüm parmak izleri ve şablon tablosu silinir. Kayıtta sahibi olmayan "
+                           "şablon artık engel değildir, üzerine yazılır."],
+       ["Tekrar oturum", "Aynı ders ve başlangıç saatiyle ikinci yoklama/sınav reddedilir; koltuk öğrenciden azsa uyarı."],
+       ["Bellek", "Olay günlüğü en çok 120 olay; sınav geçmişi satır satır okunup N×N bayt matrisine yazılır."]],
+      [3.4, 13.1])
 hikaye.append(PageBreak())
 
 # 4 -------------------------------------------------------------------------
@@ -530,12 +544,13 @@ tablo([["Dosya", "Biçim (';' ayırıcı, UTF-8)", "Ne zaman yazılır"],
 
 h2("5.6 HTTP API")
 tablo([["Uç", "İçerik"],
-       ["GET /api/durum", "saat, mod, sensör, ekran (OLED aynası + LED/buzzer), kayıt ilerlemesi, açık oturum sayaçları"],
+       ["GET /api/durum", "saat, saat_gecerli, acilis, mod, sensör, ekran (OLED aynası), kayıt ilerlemesi, oturum sayaçları"],
        ["GET /api/olaylar?sonra=N", "N'den sonraki en çok 100 olay — canlı akış (site son no'yu saklar)"],
        ["GET /api/dersler · /api/ogrenciler?ders=", "ders listesi; dersin öğrencileri ve şablon numaraları"],
        ["GET /api/tablo", "açık ya da son ders yoklaması / sınav tablosu (sınavda salon ve koltuklar)"],
        ["GET /api/dosyalar?ders= · /api/dosya?yol=", "ders klasörü; dosyanın kendisi (CSV/Excel indirme)"],
-       ["POST /api/komut", "ders_ekle, kayit_baslat/atla/bitir, yoklama_baslat, sinav_baslat, oturum_bitir, saat_ayarla"],
+       ["POST /api/komut", "ders_ekle (uyarılarla), kayit_baslat/atla/bitir, yoklama_baslat, sinav_baslat, oturum_bitir, "
+                           "saat_ayarla, ogrenci_sil, ders_sil, sensor_temizle"],
        ["POST /api/komut (yalnız sanal)", "sahte_okut, zaman_ilerlet, hiz, sim_bilgi"]],
       [5.6, 10.9])
 kod("""POST /api/komut

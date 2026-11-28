@@ -1,3 +1,5 @@
+> ⚠ DONANIM İÇİN GEÇERLİ (pinler, bağlantılar, güvenlik). Yazılım/iş kuralları için `Planlama/KARARLAR.md` esastır; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # DEVRE YAPISI: Parmak İzi Yoklama Cihazı
 
 > **Bu dosya devrenin TEK DOĞRU KAYNAĞIDIR.** `DEVRE.png` bu dosyanın çizimidir (`araclar/devre_ciz.py` ile üretilir). Kodda pinler yalnızca `firmware/src/config.h` içinde tanımlanır ve bu dosyadaki Bölüm 3 ile birebir aynı olmalıdır.

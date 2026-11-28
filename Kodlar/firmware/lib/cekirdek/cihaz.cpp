@@ -6,7 +6,7 @@
 
 namespace cekirdek {
 
-static const size_t OLAY_SINIRI = 300;   // RAM'de tutulan son olay sayısı
+static const size_t OLAY_SINIRI = 120;   // RAM'de tutulan son olay sayısı (ESP32 belleği için sınırlı)
 
 const char* modAdi(Mod m) {
     switch (m) {
@@ -30,6 +30,7 @@ Cihaz::Cihaz(ISensor& sensor, IGeriBildirim& gb, IDepo& depo)
 void Cihaz::baslat(uint32_t ms, int64_t simdi) {
     sensor_ok_ = sensor_.baslat();
     son_sensor_deneme_ = ms;
+    acilis_ = tohum_ ? tohum_() : (uint32_t)(simdi ^ (ms * 2654435761u));
     olayEkle({0, 0, "SISTEM", "", "", "", sensor_ok_ ? "BASLADI" : "SENSOR_YOK", "", ""}, simdi);
     // Yeniden başlatma: açık oturum varsa kaldığı yerden devam
     std::string icerik;
@@ -98,8 +99,18 @@ void Cihaz::olayEkle(Olay o, int64_t simdi) {
     if (olaylar_.size() > OLAY_SINIRI) olaylar_.pop_front();
 }
 
-// Moda göre bekleme ekranı (süresiz)
+// Bekleme ekranı; saat geçersizse son satırda uyarı ve sarı LED (site de uyarır)
 Mesaj Cihaz::beklemeEkrani(int64_t simdi) {
+    Mesaj m = beklemeEkraniModu(simdi);
+    if (sensor_ok_ && !saatGecerli(simdi)) {
+        m.satir[3] = "SAATİ EŞİTLEYİN";
+        m.renk = Renk::SARI;
+    }
+    return m;
+}
+
+// Moda göre bekleme ekranı (süresiz)
+Mesaj Cihaz::beklemeEkraniModu(int64_t simdi) {
     if (!sensor_ok_)
         return mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::SESSIZ, 0, "SENSÖR YOK",
                         "AS608 bağlantısını", "kontrol edin", saatMetni(simdi));
@@ -108,7 +119,9 @@ Mesaj Cihaz::beklemeEkrani(int64_t simdi) {
         int64_t gecen = simdi - yoklama_.baslangic();
         int toplam = (int)yoklama_.tablo().size();
         int gelen = yoklama_.sayi(YoklamaDurumu::GELDI) + yoklama_.sayi(YoklamaDurumu::GEC_GELDI);
-        std::string asama = gecen < GELDI_SINIRI_DK * 60
+        std::string asama = gecen < -YOKLAMA_ONCE_DK * 60
+                                ? "Açılış " + saatMetni(yoklama_.baslangic() - YOKLAMA_ONCE_DK * 60)
+                            : gecen < GELDI_SINIRI_DK * 60
                                 ? "Geldi: " + std::to_string((GELDI_SINIRI_DK * 60 - gecen + 59) / 60) + " dk"
                                 : "Geç: " + std::to_string((GEC_SINIRI_DK * 60 - gecen + 59) / 60) + " dk kaldı";
         return mesajYap(Renk::SONUK_MAVI, LedDesen::SABIT, BipDesen::SESSIZ, 0, "YOKLAMA " + yoklama_.ders(),
@@ -237,6 +250,11 @@ void Cihaz::dersOkutmasi(const TanimaSonucu& t, uint32_t ms, int64_t simdi) {
             m = mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::ALARM, 2500, o.adSoyad(), "Yoklama kapandı",
                          "", saat);
             break;
+        case OkutmaKarari::HENUZ_ACILMADI:
+            durum = "HENUZ_ACILMADI";
+            m = mesajYap(Renk::SARI, LedDesen::SABIT, BipDesen::IKI_KISA, 2500, o.adSoyad(), "Yoklama",
+                         saatMetni(yoklama_.baslangic() - YOKLAMA_ONCE_DK * 60) + "'de açılır", saat);
+            break;
         case OkutmaKarari::DERSTE_YOK:
             durum = "DERSTE_YOK";
             m = mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::ALARM, 2500, o.adSoyad(),
@@ -320,11 +338,20 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
         std::vector<Ogrenci> liste;
         for (JsonObject o : d["ogrenciler"].as<JsonArray>())
             liste.push_back({0, o["numara"] | "", o["ad"] | "", o["soyad"] | ""});
-        int n = veri_.dersEkle(ders, liste);
+        if (mod_ != Mod::BEKLEME) return cevap(false, std::string("Önce açık modu bitirin: ") + modAdi(mod_));
+        std::vector<std::string> uyarilar;
+        int n = veri_.dersEkle(ders, liste, &uyarilar);
         if (n < 0) return cevap(false, "Ders eklenemedi");
-        olayEkle({0, 0, "SISTEM", dersKoduYap(ders.kod.empty() ? ders.ad : ders.kod), "", "", "DERS_EKLENDI", "",
-                  std::to_string(n) + " öğrenci"}, simdi);
-        return cevap(true, dersKoduYap(ders.kod.empty() ? ders.ad : ders.kod) + ": " + std::to_string(n) + " öğrenci");
+        const std::string kod = dersKoduYap(ders.kod.empty() ? ders.ad : ders.kod);
+        olayEkle({0, 0, "SISTEM", kod, "", "", "DERS_EKLENDI", "", std::to_string(n) + " öğrenci"}, simdi);
+        JsonDocument y;
+        y["ok"] = true;
+        y["mesaj"] = kod + ": " + std::to_string(n) + " öğrenci";
+        JsonArray u = y["uyarilar"].to<JsonArray>();
+        for (auto& x : uyarilar) u.add(x);
+        std::string s;
+        serializeJson(y, s);
+        return s;
     }
     if (k == "kayit_baslat") {
         if (mod_ != Mod::BEKLEME) return cevap(false, std::string("Önce açık modu bitirin: ") + modAdi(mod_));
@@ -361,6 +388,11 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
         int64_t bas = simdi;
         if (!bas_metin.empty() && !metindenEpoch(bas_metin, bas))
             return cevap(false, "Başlangıç biçimi: YYYY-AA-GG SS:DD");
+        if (!saatGecerli(simdi)) return cevap(false, "Cihaz saati geçersiz: önce saati eşitleyin");
+        Ders dd;
+        if (!veri_.dersBul(ders, dd)) return cevap(false, "Ders bulunamadı: " + ders);
+        if (depo_.var("/" + ders + "/yoklama_" + dosyaDamgasi(bas) + ".csv"))
+            return cevap(false, "Bu ders için bu başlangıç saatiyle yoklama zaten alınmış");
         if (!yoklama_.baslat(ders, bas)) return cevap(false, "Ders bulunamadı: " + ders);
         mod_ = Mod::DERS;
         son_oturum_ = "DERS";
@@ -380,6 +412,11 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
         int64_t bas = simdi;
         if (!bas_metin.empty() && !metindenEpoch(bas_metin, bas))
             return cevap(false, "Başlangıç biçimi: YYYY-AA-GG SS:DD");
+        if (!saatGecerli(simdi)) return cevap(false, "Cihaz saati geçersiz: önce saati eşitleyin");
+        Ders dd;
+        if (!veri_.dersBul(ders, dd)) return cevap(false, "Ders bulunamadı: " + ders);
+        if (depo_.var("/" + ders + "/sinav_" + dosyaDamgasi(bas) + ".csv"))
+            return cevap(false, "Bu ders için bu başlangıç saatiyle sınav zaten yapılmış");
         uint32_t tohum = tohum_ ? tohum_() : (uint32_t)(simdi ^ (ms * 2654435761u));
         if (!sinav_.baslat(ders, bas, salon, tohum)) return cevap(false, "Ders bulunamadı: " + ders);
         mod_ = Mod::SINAV;
@@ -390,14 +427,45 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
                   tarihSaatMetni(bas) + "; salon " + std::to_string(salon.satir) + "x" + std::to_string(salon.sutun) +
                       "; plan çakışması " + std::to_string(sinav_.planCakismasi())}, simdi);
         goster(beklemeEkrani(simdi), ms);
+        std::string ek = sinav_.plandisi() > 0 ? " — UYARI: koltuk yetersiz, " + std::to_string(sinav_.plandisi()) +
+                                                     " öğrenci plana sığmadı" : "";
         return cevap(true, "Sınav: " + ders + " " + tarihSaatMetni(bas).substr(0, 16) + ", plan çakışması " +
-                               std::to_string(sinav_.planCakismasi()));
+                               std::to_string(sinav_.planCakismasi()) + ek);
     }
     if (k == "oturum_bitir") {
         if (mod_ != Mod::DERS && mod_ != Mod::SINAV) return cevap(false, "Açık ders/sınav oturumu yok");
         oturumKapat(simdi, "elle bitirildi");
         goster(beklemeEkrani(simdi), ms);
         return cevap(true, "Oturum kapandı");
+    }
+    if (k == "ogrenci_sil" || k == "ders_sil" || k == "sensor_temizle") {
+        if (mod_ != Mod::BEKLEME) return cevap(false, std::string("Önce açık modu bitirin: ") + modAdi(mod_));
+        std::string ders = d["ders"] | "";
+        std::vector<int> silinecek;
+        std::string mesaj;
+        if (k == "ogrenci_sil") {
+            std::string numara = d["numara"] | "";
+            int id = -1;
+            if (!veri_.ogrenciSil(ders, numara, id)) return cevap(false, "Öğrenci bulunamadı: " + numara);
+            if (id > 0) silinecek.push_back(id);
+            mesaj = numara + " " + ders + " dersinden çıkarıldı";
+        } else if (k == "ders_sil") {
+            if (!veri_.dersSil(ders, silinecek)) return cevap(false, "Ders bulunamadı: " + ders);
+            mesaj = ders + " silindi (yoklama/sınav dosyaları korundu)";
+        } else {
+            std::string onay = d["onay"] | "";
+            if (onay != "EVET") return cevap(false, "Onay için \"onay\":\"EVET\" gerekli");
+            if (sensor_.tumunuSil() != SensorKod::TAMAM) return cevap(false, "Sensör temizlenemedi");
+            veri_.tumSablonlariTemizle();
+            mesaj = "Sensördeki tüm parmak izleri silindi";
+        }
+        for (int id : silinecek) sensor_.sablonSil(id);   // artık hiçbir derste olmayanların şablonu
+        if (!silinecek.empty()) mesaj += "; " + std::to_string(silinecek.size()) + " parmak izi silindi";
+        olayEkle({0, 0, "SISTEM", ders, d["numara"] | "", "", k == "ogrenci_sil" ? "OGRENCI_SILINDI"
+                                                         : k == "ders_sil" ? "DERS_SILINDI" : "SENSOR_TEMIZLENDI",
+                  "", mesaj}, simdi);
+        goster(beklemeEkrani(simdi), ms);
+        return cevap(true, mesaj);
     }
     if (k == "saat_ayarla") {
         int64_t yeni = 0;

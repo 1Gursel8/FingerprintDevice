@@ -48,7 +48,7 @@ bool Veri::dersBul(const std::string& kod, Ders& d) {
     return false;
 }
 
-int Veri::dersEkle(const Ders& d, const std::vector<Ogrenci>& liste) {
+int Veri::dersEkle(const Ders& d, const std::vector<Ogrenci>& liste, std::vector<std::string>* uyarilar) {
     Ders ders{dersKoduYap(d.kod.empty() ? d.ad : d.kod), alanTemizle(d.ad)};
     if (ders.kod.empty()) return -1;
     // ders listesi
@@ -62,18 +62,72 @@ int Veri::dersEkle(const Ders& d, const std::vector<Ogrenci>& liste) {
     if (!depo_.yaz("/dersler.csv", csvYaz(satirlar))) return -1;
     // öğrenci listesini birleştir (sıra korunur, yeni gelenler sona)
     auto mevcut = ogrenciler(ders.kod);
+    auto genel = sablonlar();
     for (auto o : liste) {
         o.numara = alanTemizle(o.numara);
         o.ad = alanTemizle(o.ad);
         o.soyad = alanTemizle(o.soyad);
         if (o.numara.empty()) continue;
+        // aynı numara sensörde başka isimle kayıtlıysa uyar (eşleşme numarayla yapılır)
+        for (auto& g : genel)
+            if (g.numara == o.numara && g.adSoyad() != o.adSoyad() && uyarilar)
+                uyarilar->push_back(o.numara + ": parmak '" + g.adSoyad() + "' adıyla kayıtlı, listede '" +
+                                    o.adSoyad() + "'");
         bool bulundu = false;
         for (auto& m : mevcut)
-            if (m.numara == o.numara) { m.ad = o.ad; m.soyad = o.soyad; bulundu = true; }
-        if (!bulundu) { o.sablon_id = 0; mevcut.push_back(o); }
+            if (m.numara == o.numara) {
+                if (m.adSoyad() != o.adSoyad() && uyarilar)
+                    uyarilar->push_back(o.numara + ": derste '" + m.adSoyad() + "' idi, '" + o.adSoyad() +
+                                        "' olarak güncellendi");
+                m.ad = o.ad; m.soyad = o.soyad; bulundu = true;
+            }
+        if (!bulundu) {
+            o.sablon_id = 0;
+            for (auto& g : genel) if (g.numara == o.numara) o.sablon_id = g.sablon_id;   // ortak öğrenci
+            mevcut.push_back(o);
+        }
     }
     if (!ogrencileriYaz(ders.kod, mevcut)) return -1;
     return (int)mevcut.size();
+}
+
+bool Veri::baskaDersteVar(const std::string& numara, const std::string& haric) {
+    for (auto& d : dersler()) {
+        if (d.kod == haric) continue;
+        for (auto& o : ogrenciler(d.kod)) if (o.numara == numara) return true;
+    }
+    return false;
+}
+
+bool Veri::ogrenciSil(const std::string& kod, const std::string& numara, int& sahipsiz) {
+    sahipsiz = -1;
+    auto liste = ogrenciler(kod);
+    size_t once = liste.size();
+    std::vector<Ogrenci> kalan;
+    for (auto& o : liste) if (o.numara != numara) kalan.push_back(o);
+    if (kalan.size() == once) return false;
+    ogrencileriYaz(kod, kalan);
+    if (!baskaDersteVar(numara, kod)) {
+        int id = numaraninSablonu(numara);
+        if (id > 0) { sahipsiz = id; sablonSil(id); }
+    }
+    return true;
+}
+
+bool Veri::dersSil(const std::string& kod, std::vector<int>& sahipsiz) {
+    Ders d;
+    if (!dersBul(kod, d)) return false;
+    auto liste = ogrenciler(kod);
+    std::vector<Satir> satirlar{{"kod", "ad"}};
+    for (auto& x : dersler()) if (x.kod != kod) satirlar.push_back({x.kod, x.ad});
+    depo_.yaz("/dersler.csv", csvYaz(satirlar));
+    depo_.sil(ogrenciDosyasi(kod));
+    for (auto& o : liste) {
+        if (baskaDersteVar(o.numara, kod)) continue;
+        int id = numaraninSablonu(o.numara);
+        if (id > 0) { sahipsiz.push_back(id); sablonSil(id); }
+    }
+    return true;
 }
 
 // ---------------- öğrenci dosyaları ----------------
@@ -124,6 +178,23 @@ bool Veri::sablonEkle(const Ogrenci& o) {
     auto liste = sablonlar();
     liste.push_back(o);
     return ogrenciDosyasiYaz("/sablonlar.csv", liste);
+}
+
+bool Veri::sablonSil(int sablon_id) {
+    auto liste = sablonlar();
+    std::vector<Ogrenci> kalan;
+    for (auto& o : liste) if (o.sablon_id != sablon_id) kalan.push_back(o);
+    if (kalan.size() == liste.size()) return false;
+    return ogrenciDosyasiYaz("/sablonlar.csv", kalan);
+}
+
+void Veri::tumSablonlariTemizle() {
+    ogrenciDosyasiYaz("/sablonlar.csv", {});
+    for (auto& d : dersler()) {
+        auto liste = ogrenciler(d.kod);
+        for (auto& o : liste) o.sablon_id = 0;
+        ogrencileriYaz(d.kod, liste);
+    }
 }
 
 int Veri::bosSablonId(int kapasite) {

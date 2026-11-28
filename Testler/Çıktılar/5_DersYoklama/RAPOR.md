@@ -18,7 +18,7 @@
 ![ekranlar](ekranlar.png)
 
 ## Birim testleri
-**7/7 test geçti**
+**9/9 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -29,6 +29,8 @@
 | test_devamsizlik_birikir | GEÇTİ |  |
 | test_yeniden_baslatma | GEÇTİ |  |
 | test_mod_kurallari | GEÇTİ |  |
+| test_erken_okutma_siniri | GEÇTİ |  |
+| test_ayni_yoklama_tekrar | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 

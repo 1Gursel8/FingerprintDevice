@@ -11,4 +11,5 @@ public:
     bool ekle(const std::string& yol, const std::string& satir) override;
     bool sil(const std::string& yol) override;
     std::vector<std::string> listele(const std::string& klasor) override;
+    bool satirlariOku(const std::string& yol, const std::function<void(const std::string&)>& f) override;
 };

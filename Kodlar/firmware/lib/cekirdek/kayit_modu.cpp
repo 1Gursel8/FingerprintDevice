@@ -43,6 +43,7 @@ void KayitModu::sonrakiOgrenci(Mesaj& m) {
         }
         d_.ogrenci = o;
         d_.adim = KayitAdim::OKUT1;
+        sahipsiz_id_ = 0;
         m = istemEkrani();
         return;
     }
@@ -85,10 +86,13 @@ bool KayitModu::olay(OkumaOlayi e, Mesaj& m) {
             {
                 // Aynı parmak başka öğrenciye kayıtlı mı? (tampon 1'de arama)
                 AramaSonucu a = sensor_.ara();
-                if (a.kod == SensorKod::TAMAM) {
-                    Ogrenci sahip;
-                    std::string kim = veri_.sablonSahibi(a.sablon_id, sahip) ? sahip.numara
-                                                                            : ("şablon " + std::to_string(a.sablon_id));
+                Ogrenci sahip;
+                sahipsiz_id_ = 0;
+                if (a.kod == SensorKod::TAMAM && !veri_.sablonSahibi(a.sablon_id, sahip)) {
+                    // Sensörde var ama tabloda sahibi yok (ör. dosyalar silindi): engelleme, bu numaranın üzerine yaz
+                    sahipsiz_id_ = a.sablon_id;
+                } else if (a.kod == SensorKod::TAMAM) {
+                    const std::string& kim = sahip.numara;
                     d_.hatali_okutma++;
                     m = mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::IKI_KISA, 2500, "Bu parmak zaten",
                                  "kayıtlı:", kim, "Başka parmak deneyin");
@@ -114,7 +118,7 @@ bool KayitModu::olay(OkumaOlayi e, Mesaj& m) {
                              "Baştan: aynı parmağı", "iki kez okutun");
                 return true;
             }
-            int id = veri_.bosSablonId(sensor_.kapasite());
+            int id = sahipsiz_id_ > 0 ? sahipsiz_id_ : veri_.bosSablonId(sensor_.kapasite());
             if (id < 0 || sensor_.modelKaydet(id) != SensorKod::TAMAM) {
                 d_.adim = KayitAdim::BITTI;
                 m = mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::ALARM, 3000, "SENSÖR BELLEĞİ",

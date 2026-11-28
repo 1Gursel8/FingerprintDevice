@@ -194,6 +194,26 @@ void test_plan_cozumsuz() {
     TEST_ASSERT_EQUAL_INT(2, toplamCakisma(y, s, g));
 }
 
+// Matrisli plan = kümeli plan (aynı tohum); çakışma çıktısı doğru
+void test_plan_matris_esdeger() {
+    Salon s{5, 6};
+    std::vector<std::string> o;
+    for (int i = 1; i <= 30; i++) o.push_back(no(i));
+    Gecmis g;
+    Rastgele r0(4);
+    Yerlesim ilk = planOlustur(o, s, {}, r0);
+    for (auto& c : komsuCiftleri(ilk, s)) g.insert(c);
+    std::vector<uint8_t> m(30 * 30, 0);
+    for (int a = 0; a < 30; a++)
+        for (int b = 0; b < 30; b++) m[a * 30 + b] = g.count(ciftYap(o[a], o[b])) ? 1 : 0;
+    Rastgele a(9), b(9);
+    int cak = -1;
+    Yerlesim y1 = planOlustur(o, s, g, a, 3000);
+    Yerlesim y2 = planOlusturMatris(o, s, m, b, 3000, nullptr, &cak);
+    TEST_ASSERT_TRUE(y1 == y2);
+    TEST_ASSERT_EQUAL_INT(toplamCakisma(y2, s, g), cak);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_koltuk_adlari);
@@ -209,5 +229,6 @@ int main() {
     RUN_TEST(test_plan_ilk_sinav_rastgele);
     RUN_TEST(test_plan_tam_dolu_salon);
     RUN_TEST(test_plan_cozumsuz);
+    RUN_TEST(test_plan_matris_esdeger);
     return UNITY_END();
 }

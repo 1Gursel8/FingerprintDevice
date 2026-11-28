@@ -1,6 +1,7 @@
 // sahte_sensor.cpp — AS608 taklidi.
 #include "sahte_sensor.h"
 #include <iterator>
+#include <vector>
 
 namespace cekirdek {
 
@@ -27,30 +28,31 @@ SensorKod SahteSensor::ozellikCikar(int tampon) {
     return SensorKod::TAMAM;
 }
 
-// Search: tampon 1'deki parmağı kayıtlı şablonlarda arar
+// Search: tampon 1'deki parmağı kayıtlı şablonlarda arar.
+// Hata modeli: yanlis_kabul_ olasılıkla parmak kendisinden FARKLI rastgele bir şablonla eşleşir (kayıtsız parmakta
+// "yanlış kabul", kayıtlı parmakta "yanlış kişi"); yanlis_red_ olasılıkla kayıtlı parmak bulunamaz.
 AramaSonucu SahteSensor::ara() {
     komut_sayisi_++;
     sanal_ms_ += ARAMA_MS;
     AramaSonucu s;
     if (!bagli_) { s.kod = SensorKod::ILETISIM_HATASI; return s; }
     int p = tampon_[1];
+    int kendi = -1;
+    std::vector<int> baskalari;
     for (auto& kv : sablonlar_) {
-        if (kv.second == p) {
-            if (rng_.ondalik() < yanlis_red_) break;     // yanlış red: bulunamadı
-            s.kod = SensorKod::TAMAM;
-            s.sablon_id = kv.first;
-            s.skor = 80 + (int)rng_.aralik(170);        // gerçek eşleşme: 80..249
-            return s;
-        }
+        if (kv.second == p) kendi = kv.first;
+        else baskalari.push_back(kv.first);
     }
-    bool kayitli = false;
-    for (auto& kv : sablonlar_) if (kv.second == p) kayitli = true;
-    if (!kayitli && !sablonlar_.empty() && rng_.ondalik() < yanlis_kabul_) {
-        auto it = sablonlar_.begin();
-        std::advance(it, rng_.aralik((uint32_t)sablonlar_.size()));
+    if (!baskalari.empty() && rng_.ondalik() < yanlis_kabul_) {
         s.kod = SensorKod::TAMAM;
-        s.sablon_id = it->first;
-        s.skor = 50 + (int)rng_.aralik(20);             // yanlış kabul: düşük skor
+        s.sablon_id = baskalari[rng_.aralik((uint32_t)baskalari.size())];
+        s.skor = 50 + (int)rng_.aralik(20);             // yanlış eşleşme: düşük skor
+        return s;
+    }
+    if (kendi > 0 && rng_.ondalik() >= yanlis_red_) {
+        s.kod = SensorKod::TAMAM;
+        s.sablon_id = kendi;
+        s.skor = 80 + (int)rng_.aralik(170);            // gerçek eşleşme: 80..249
         return s;
     }
     s.kod = SensorKod::BULUNAMADI;

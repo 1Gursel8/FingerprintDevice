@@ -1,0 +1,18 @@
+﻿#;Sorun;Yapılan;Dosyalar;Testler;Durum
+K1;Koyu temada tablo yazısı okunmuyordu;Renkli satırlarda yazı rengi açıkça koyu;site/gorunum.py;test_koyu_temada_tablo_yazisi_koyu;GEÇTİ
+K2;"Kayıt Modu ""hemen bitiyor"" görünümü";"Kayıtsız öğrenci sayısı + ""hepsi zaten kayıtlı"" bilgisi";site/app.py;test_kayit_modu_baslat;GEÇTİ
+2;Saat kaybı (RTC pilsiz);"Saat < 2025 → OLED + site uyarısı; yoklama/sınav başlatılamaz; yedek saat 2000";cihaz.cpp, api.cpp, saat_rtc.cpp, app.py;test_gecersiz_saat_uyarisi, test_saat_gecersiz, test_saat_gecersiz_uyarisi;GEÇTİ
+3;ESP32 belleği;"Olay günlüğü 300→120; sınav geçmişi satır satır → N×N matris";oturma.cpp, sinav.cpp, arayuzler.h, littlefs_depo.cpp;test_plan_matris_esdeger, test_bellek_depo;GEÇTİ
+4;TOUCH pini yoksa algılamama;DONANIM_ICIN.md'ye FP_TOUCH_VAR notu (+ saat, bellek notu);Planlama/DONANIM_ICIN.md;—;BELGE
+5;Sahipsiz şablon kaydı kilitliyordu;"Üzerine yazılır; ""Sensörü temizle"" (onay EVET)";kayit_modu.cpp, cihaz.cpp, as608_sensor.cpp, app.py;test_sahipsiz_sablon_uzerine_yazilir, test_silme_ve_temizleme, test_sensor_temizle_onayli;GEÇTİ
+6;Aynı numara farklı isim;Ders eklenirken uyarı listesi (sitede sarı kutu);veri.cpp, cihaz.cpp, app.py;test_isim_uyarisi, test_ortak_ve_silme, test_ders_ekle_isim_uyarisi_ve_silme;GEÇTİ
+7;Öğrenci / ders silme yoktu;"ogrenci_sil, ders_sil; başka dersi yoksa parmak da silinir";veri.cpp, cihaz.cpp, app.py;test_silme_ve_temizleme, test_ortak_ve_silme, test_ders_ekle_isim_uyarisi_ve_silme;GEÇTİ
+8;"Ortak öğrenci ""kayıtsız"" görünüyordu";"Ders eklenirken eşlenir; API/site ""kayıtlı (ortak)""";veri.cpp, api.cpp, app.py;test_ortak_kayit_gorunumu, test_ikinci_ders_ortak_sablon;GEÇTİ
+9;Ders öncesi okutmaya sınır yoktu;Yoklama başlangıçtan en erken 15 dk önce açılır;ders_yoklama.cpp;test_erken_okutma_siniri, test_erken_okutma_ve_tekrar_yoklama;GEÇTİ
+10;Salon küçükse uyarı yoktu;Sitede anlık uyarı + sınav başlatma cevabında uyarı;sinav.cpp, cihaz.cpp, app.py;test_uyari_ve_tekrar, test_sinav_koltuk_yetersiz_uyarisi;GEÇTİ
+11;Aynı oturum iki kez → devamsızlık iki kez;Aynı ders + başlangıçla ikinci yoklama/sınav reddedilir;cihaz.cpp;test_ayni_yoklama_tekrar, test_uyari_ve_tekrar, test_erken_okutma_ve_tekrar_yoklama;GEÇTİ
+14;"Sahte sensörde ""yanlış kişi"" yoktu";"Yanlış eşleşme kayıtlı parmaklarda da; Adım 4 yeniden çalıştı";sahte_sensor.cpp;test_yanlis_kisi_modeli;GEÇTİ
+15;Olay no yeniden başlatmada sıfırlanıyor;"/api/durum → acilis; istemcide yeni_olaylar()";cihaz.cpp, api.cpp, cihaz_istemci.py;test_yeni_olaylar_ve_acilis, test_durum;GEÇTİ
+16;0.5 / 0,5 tutarsızlığı;Sitede tüm devamsızlıklar 0,5 biçiminde;app.py, gorunum.py;test_koyu_temada_tablo_yazisi_koyu;GEÇTİ
+18;"Koyu tema testlerde yoktu; PDF eski";"Koyu tema testi + koyu ekran görüntüleri; PDF yeniden üretildi";test_site.py, dokuman_olustur.py;test_koyu_temada_tablo_yazisi_koyu;GEÇTİ
+19;yeniKonusma eski planla çelişiyor;Klasöre _GECERSIZ_OKU_BENI.md + her belgeye uyarı satırı;yeniKonusma/;—;BELGE

@@ -8,7 +8,7 @@
 ![ekranlar](ekranlar.png)
 
 ## Birim testleri
-**6/6 test geçti**
+**7/7 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -18,6 +18,7 @@
 | test_ardisik_sinavlar_cakismasiz | GEÇTİ |  |
 | test_yeniden_baslatma | GEÇTİ |  |
 | test_salon_dolu | GEÇTİ |  |
+| test_uyari_ve_tekrar | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 
@@ -26,32 +27,32 @@
 
 ```
 sinav 1: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-02 10:00, plan çakışması 0"} | girdi=26 gelmedi=4 plan_cakisma=0 plan_adim=0
-sinav 2: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-16 10:00, plan çakışması 0"} | girdi=26 gelmedi=4 plan_cakisma=0 plan_adim=2
-sinav 3: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-30 10:00, plan çakışması 0"} | girdi=27 gelmedi=3 plan_cakisma=0 plan_adim=4
+sinav 2: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-16 10:00, plan çakışması 0"} | girdi=26 gelmedi=4 plan_cakisma=0 plan_adim=3
+sinav 3: {"ok":true,"mesaj":"Sınav: BLM4021 2026-12-30 10:00, plan çakışması 0"} | girdi=27 gelmedi=3 plan_cakisma=0 plan_adim=2
 sinav 4: {"ok":true,"mesaj":"Sınav: BLM4021 2027-01-13 10:00, plan çakışması 0"} | girdi=29 gelmedi=1 plan_cakisma=0 plan_adim=6
 ```
 
 | Kontrol | Durum | Ayrıntı |
 |---|---|---|
-| S1 GİRDİ yalnız pencere içinde (−15:00 ≤ t < +5:00) | GEÇTİ | 108 giriş, en erken -884 sn, en geç 232 sn |
-| S2 Açılmadan önce okutma → HENUZ_ACILMADI | GEÇTİ | 5 okutma |
+| S1 GİRDİ yalnız pencere içinde (−15:00 ≤ t < +5:00) | GEÇTİ | 108 giriş, en erken -877 sn, en geç 224 sn |
+| S2 Açılmadan önce okutma → HENUZ_ACILMADI | GEÇTİ | 8 okutma |
 | S3 +5 dk'da kapanış; geç gelen sınava alınmaz | GEÇTİ | 6 geç okutma reddedildi |
-| S4 Tekrar okutmada aynı koltuk gösterilir | GEÇTİ | 10 tekrar |
+| S4 Tekrar okutmada aynı koltuk gösterilir | GEÇTİ | 9 tekrar |
 | S5 Her girenin koltuğu = sınav başında hazırlanan plandaki koltuğu | GEÇTİ |  |
 | S6 Aynı koltuğa iki öğrenci yok | GEÇTİ |  |
 | S7 Gelmeyenin koltuğu tabloya yazılmaz | GEÇTİ |  |
 | S8 Oturanlar arasında önceki sınav komşusu yok (her sınav, bağımsız hesap) | GEÇTİ | sınav 1: 0 / sınav 2: 0 / sınav 3: 0 / sınav 4: 0 |
-| S9 sinav_gecmisi.csv = oturanların tüm komşu çiftleri | GEÇTİ | 136 çift |
+| S9 sinav_gecmisi.csv = oturanların tüm komşu çiftleri | GEÇTİ | 141 çift |
 | S10 Başka ders / kayıtsız parmak reddedildi | GEÇTİ |  |
 
 ![kontroller](kontroller.png)
 
 | Sınav | Dosya | Giren | Komşu çifti | Önceki geçmiş çifti | Çakışma |
 |---|---|---|---|---|---|
-| 1 | sinav_20261202_1000.csv | 26 | 35 | 0 | 0 |
-| 2 | sinav_20261216_1000.csv | 26 | 31 | 35 | 0 |
-| 3 | sinav_20261230_1000.csv | 27 | 32 | 66 | 0 |
-| 4 | sinav_20270113_1000.csv | 29 | 38 | 98 | 0 |
+| 1 | sinav_20261202_1000.csv | 26 | 37 | 0 | 0 |
+| 2 | sinav_20261216_1000.csv | 26 | 33 | 37 | 0 |
+| 3 | sinav_20261230_1000.csv | 27 | 32 | 70 | 0 |
+| 4 | sinav_20270113_1000.csv | 29 | 39 | 102 | 0 |
 
 
 ![düzenler](sinav_duzenleri.png)
@@ -74,11 +75,11 @@ sinav_gecmisi.csv
 ### `sinav_20261202_1000.csv` (ilk satırlar)
 ```
 numara;ad;soyad;durum;koltuk;saat
-99011001;Ahmet;Yılmaz;GIRDI;D7;09:49:44
-99011002;Ayşe;Demir;GIRDI;E6;09:48:49
-99011003;Mehmet;Kaya;GELMEDI;;
-99011004;Zeynep;Şahin;GIRDI;A2;09:55:42
-99011005;Mustafa;Çelik;GIRDI;B3;10:02:13
-99011006;Elif;Yıldız;GIRDI;B7;09:46:32
-99011007;Emre;Öztürk;GIRDI;C1;10:03:52
+99011001;Ahmet;Yılmaz;GIRDI;B5;09:50:49
+99011002;Ayşe;Demir;GIRDI;B6;10:00:45
+99011003;Mehmet;Kaya;GIRDI;E5;09:57:18
+99011004;Zeynep;Şahin;GIRDI;A5;09:45:54
+99011005;Mustafa;Çelik;GELMEDI;;
+99011006;Elif;Yıldız;GIRDI;B7;09:53:16
+99011007;Emre;Öztürk;GIRDI;B3;09:52:04
 ```

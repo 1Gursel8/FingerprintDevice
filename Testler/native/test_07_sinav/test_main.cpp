@@ -170,6 +170,16 @@ void test_salon_dolu() {
     TEST_ASSERT_EQUAL_INT(2, dolu);
 }
 
+// Koltuk yetersizse başlatma cevabında uyarı; aynı başlangıçla ikinci sınav reddedilir
+void test_uyari_ve_tekrar() {
+    Duzenek d(8);
+    std::string r = d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":2,"sutun":3})");
+    TEST_ASSERT_TRUE(r.find("2 öğrenci plana sığmadı") != std::string::npos);
+    d.komut(R"({"komut":"oturum_bitir"})");
+    std::string r2 = d.komut(R"({"komut":"sinav_baslat","ders":"BLM4021","baslangic":"2026-12-04 10:00","satir":3,"sutun":3})");
+    TEST_ASSERT_TRUE(r2.find("zaten yapılmış") != std::string::npos);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_pencere);
@@ -178,5 +188,6 @@ int main() {
     RUN_TEST(test_ardisik_sinavlar_cakismasiz);
     RUN_TEST(test_yeniden_baslatma);
     RUN_TEST(test_salon_dolu);
+    RUN_TEST(test_uyari_ve_tekrar);
     return UNITY_END();
 }

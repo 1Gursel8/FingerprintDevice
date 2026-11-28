@@ -1,21 +1,21 @@
 Verbosity level can be increased via `-v, -vv, or -vvv` option
-Collected 1 tests
+Collected 9 tests
 
 Processing test_00_iskelet in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:103: test_zaman_donusum	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:104: test_zaman_tum_gunler	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:105: test_zaman_metin_cozme	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:106: test_csv	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:107: test_bellek_depo	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:108: test_rastgele	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:109: test_sahte_sensor_temel	[PASSED]
--------------- native:test_00_iskelet [PASSED] Took 1.35 seconds --------------
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:109: test_zaman_donusum	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:110: test_zaman_tum_gunler	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:111: test_zaman_metin_cozme	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:112: test_csv	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:113: test_bellek_depo	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:114: test_rastgele	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:115: test_sahte_sensor_temel	[PASSED]
+-------------- native:test_00_iskelet [PASSED] Took 0.70 seconds --------------
 
 =================================== SUMMARY ===================================
 Environment    Test             Status    Duration
 -------------  ---------------  --------  ------------
-native         test_00_iskelet  PASSED    00:00:01.353
-================== 7 test cases: 7 succeeded in 00:00:01.353 ==================
+native         test_00_iskelet  PASSED    00:00:00.696
+================== 7 test cases: 7 succeeded in 00:00:00.696 ==================

@@ -1,21 +1,22 @@
 Verbosity level can be increased via `-v, -vv, or -vvv` option
-Collected 4 tests
+Collected 9 tests
 
 Processing test_03_tanima in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:145: test_kayitli_parmak_taninir	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:146: test_kayitsiz_parmak	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:147: test_sahipsiz_sablon	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:148: test_sensor_hatasi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:149: test_derse_kayitli	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:150: test_toplu_dogruluk	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:151: test_cihaz_bekleme_tanima	[PASSED]
---------------- native:test_03_tanima [PASSED] Took 0.54 seconds ---------------
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:161: test_kayitli_parmak_taninir	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:162: test_kayitsiz_parmak	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:163: test_sahipsiz_sablon	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:164: test_sensor_hatasi	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:165: test_derse_kayitli	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:166: test_toplu_dogruluk	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:167: test_cihaz_bekleme_tanima	[PASSED]
+/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:168: test_yanlis_kisi_modeli	[PASSED]
+--------------- native:test_03_tanima [PASSED] Took 0.73 seconds ---------------
 
 =================================== SUMMARY ===================================
 Environment    Test            Status    Duration
 -------------  --------------  --------  ------------
-native         test_03_tanima  PASSED    00:00:00.537
-================== 7 test cases: 7 succeeded in 00:00:00.537 ==================
+native         test_03_tanima  PASSED    00:00:00.734
+================== 8 test cases: 8 succeeded in 00:00:00.734 ==================

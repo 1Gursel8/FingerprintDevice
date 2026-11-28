@@ -140,6 +140,22 @@ void test_cihaz_bekleme_tanima() {
     TEST_ASSERT_EQUAL_STRING("TANINMADI", c.olaylar().back().durum.c_str());
 }
 
+// Sahte sensörün yanlış eşleşme modeli: kayıtlı parmak da (düşük olasılıkla) başka şablonla eşleşebilir
+void test_yanlis_kisi_modeli() {
+    SahteSensor s(162, 21);
+    BellekDepo d;
+    Veri v(d);
+    for (int i = 1; i <= 10; i++) dogrudanKaydet(s, v, i, 3000 + i, std::to_string(99011000 + i), "A", "B");
+    s.yanlisKabulOrani(0.2);
+    int yanlis = 0;
+    for (int k = 0; k < 500; k++) {
+        okut(s, 3001);
+        TanimaSonucu t = tani(s, v);
+        if (t.kod == TanimaKod::TANINDI && t.sablon_id != 1) yanlis++;
+    }
+    TEST_ASSERT_INT_WITHIN(35, 100, yanlis);   // ≈ %20
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_kayitli_parmak_taninir);
@@ -149,5 +165,6 @@ int main() {
     RUN_TEST(test_derse_kayitli);
     RUN_TEST(test_toplu_dogruluk);
     RUN_TEST(test_cihaz_bekleme_tanima);
+    RUN_TEST(test_yanlis_kisi_modeli);
     return UNITY_END();
 }

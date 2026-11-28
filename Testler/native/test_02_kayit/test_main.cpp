@@ -134,12 +134,16 @@ void test_ikinci_ders_ortak_sablon() {
     d.komut(R"({"komut":"ders_ekle","kod":"BLM3011","ad":"Mikroişlemciler","ogrenciler":[
       {"numara":"99011004","ad":"Zeynep","soyad":"Şahin"},{"numara":"99011006","ad":"Elif","soyad":"Yıldız"},
       {"numara":"99011002","ad":"Ayşe","soyad":"Demir"}]})");
+    // ders eklenirken ortak öğrenciler (Zeynep, Ayşe) kendi şablonlarıyla hemen eşlenir
+    auto ilk = d.cihaz.veri().ogrenciler("BLM3011");
+    TEST_ASSERT_EQUAL_INT(4, ilk[0].sablon_id);
+    TEST_ASSERT_EQUAL_INT(0, ilk[1].sablon_id);
     d.komut(R"({"komut":"kayit_baslat","ders":"BLM3011"})");
-    // Zeynep atlanmadan otomatik eşlenir, sırada Elif
+    // sırada yalnız Elif
     TEST_ASSERT_EQUAL_STRING("99011006", d.cihaz.kayit().durum().ogrenci.numara.c_str());
     d.kaydet(106);
     TEST_ASSERT_EQUAL(KayitAdim::BITTI, d.cihaz.kayit().durum().adim);
-    TEST_ASSERT_EQUAL_INT(2, d.cihaz.kayit().durum().yeniden);
+    TEST_ASSERT_EQUAL_INT(0, d.cihaz.kayit().durum().yeniden);
     TEST_ASSERT_EQUAL_INT(1, d.cihaz.kayit().durum().kaydedilen);
     auto ogr = d.cihaz.veri().ogrenciler("BLM3011");
     TEST_ASSERT_EQUAL_INT(4, ogr[0].sablon_id);
@@ -188,6 +192,61 @@ void test_kapasite_dolu() {
     TEST_ASSERT_EQUAL_INT(2, c.kayit().durum().kaydedilen);
 }
 
+// Sensörde sahibi olmayan şablon (dosyalar silinmiş) kaydı engellemez; aynı numaranın üzerine yazılır
+void test_sahipsiz_sablon_uzerine_yazilir() {
+    Duzenek d;
+    d.komut(DERS_BLM4021);
+    // sensörde 7 numarada parmak 101 var ama tabloda sahibi yok
+    d.sensor.parmakKoy(101); d.sensor.goruntuAl(); d.sensor.ozellikCikar(1); d.sensor.goruntuAl();
+    d.sensor.ozellikCikar(2); d.sensor.modelOlustur(); d.sensor.modelKaydet(7); d.sensor.parmakKaldir();
+    d.komut(R"({"komut":"kayit_baslat","ders":"BLM4021"})");
+    d.kaydet(101);
+    TEST_ASSERT_EQUAL_INT(1, d.cihaz.kayit().durum().kaydedilen);
+    TEST_ASSERT_EQUAL_INT(7, d.cihaz.veri().numaraninSablonu("99011001"));
+    TEST_ASSERT_EQUAL_INT(1, d.sensor.sablonSayisi());   // çift şablon oluşmadı
+}
+
+// Aynı numara farklı isimle gelirse uyarı döner
+void test_isim_uyarisi() {
+    Duzenek d;
+    d.komut(DERS_BLM4021);
+    d.komut(R"({"komut":"kayit_baslat","ders":"BLM4021"})");
+    d.kaydet(101);
+    d.komut(R"({"komut":"kayit_bitir"})");
+    std::string r = d.komut(R"({"komut":"ders_ekle","kod":"BLM3011","ad":"M","ogrenciler":[{"numara":"99011001","ad":"Ahmet","soyad":"Yilmaz"}]})");
+    TEST_ASSERT_TRUE(r.find("uyarilar") != std::string::npos);
+    TEST_ASSERT_TRUE(r.find("Ahmet Yılmaz") != std::string::npos);
+    std::string r2 = d.komut(R"({"komut":"ders_ekle","kod":"BLM3011","ad":"M","ogrenciler":[{"numara":"99011001","ad":"Ahmet","soyad":"Yılmaz"}]})");
+    // isim artık parmak kaydıyla aynı: yalnız "dersteki isim güncellendi" bilgisi kalır, parmak uyarısı yok
+    TEST_ASSERT_TRUE(r2.find("güncellendi") != std::string::npos);
+    TEST_ASSERT_TRUE(r2.find("parmak '") == std::string::npos);
+}
+
+// Öğrenci silme: başka dersi yoksa şablonu sensörden de silinir; varsa korunur. Ders silme ve sensör temizleme
+void test_silme_ve_temizleme() {
+    Duzenek d;
+    d.komut(DERS_BLM4021);
+    d.komut(R"({"komut":"kayit_baslat","ders":"BLM4021"})");
+    for (int i = 1; i <= 5; i++) d.kaydet(100 + i);
+    d.komut(R"({"komut":"kayit_bitir"})");
+    d.komut(R"({"komut":"ders_ekle","kod":"BLM3011","ad":"M","ogrenciler":[{"numara":"99011002","ad":"Ayşe","soyad":"Demir"}]})");
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"ogrenci_sil","ders":"BLM4021","numara":"99011001"})").find("true") != std::string::npos);
+    TEST_ASSERT_EQUAL_INT(4, d.sensor.sablonSayisi());               // Ahmet'in şablonu silindi
+    TEST_ASSERT_EQUAL_INT(0, d.cihaz.veri().numaraninSablonu("99011001"));
+    d.komut(R"({"komut":"ogrenci_sil","ders":"BLM4021","numara":"99011002"})");
+    TEST_ASSERT_EQUAL_INT(4, d.sensor.sablonSayisi());               // Ayşe başka derste: korunur
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"ogrenci_sil","ders":"BLM4021","numara":"1"})").find("false") != std::string::npos);
+    d.komut(R"({"komut":"ders_sil","ders":"BLM4021"})");
+    TEST_ASSERT_EQUAL_INT(1, d.sensor.sablonSayisi());               // yalnız Ayşe kaldı
+    TEST_ASSERT_EQUAL_INT(1, (int)d.cihaz.veri().dersler().size());
+    TEST_ASSERT_FALSE(d.depo.var("/BLM4021/ogrenciler.csv"));
+    TEST_ASSERT_TRUE(d.komut(R"({"komut":"sensor_temizle"})").find("false") != std::string::npos);   // onaysız
+    d.komut(R"({"komut":"sensor_temizle","onay":"EVET"})");
+    TEST_ASSERT_EQUAL_INT(0, d.sensor.sablonSayisi());
+    TEST_ASSERT_EQUAL_INT(0, (int)d.cihaz.veri().sablonlar().size());
+    TEST_ASSERT_EQUAL_INT(0, d.cihaz.veri().ogrenciler("BLM3011")[0].sablon_id);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_ders_dosyalari);
@@ -200,5 +259,8 @@ int main() {
     RUN_TEST(test_mod_kurallari);
     RUN_TEST(test_olaylar);
     RUN_TEST(test_kapasite_dolu);
+    RUN_TEST(test_sahipsiz_sablon_uzerine_yazilir);
+    RUN_TEST(test_isim_uyarisi);
+    RUN_TEST(test_silme_ve_temizleme);
     return UNITY_END();
 }

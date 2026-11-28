@@ -102,6 +102,7 @@ OkutmaKarari DersYoklama::okutma(const std::string& numara, int64_t simdi, Yokla
     if (!s) return OkutmaKarari::DERSTE_YOK;
     satir = *s;
     if (s->durum == YoklamaDurumu::GELDI || s->durum == YoklamaDurumu::GEC_GELDI) return OkutmaKarari::ZATEN_VAR;
+    if (simdi - baslangic_ < -YOKLAMA_ONCE_DK * 60) return OkutmaKarari::HENUZ_ACILMADI;
     YoklamaDurumu karar = yoklamaKurali(simdi - baslangic_);
     if (karar == YoklamaDurumu::GELMEDI) return OkutmaKarari::KAPALI;
     s->durum = karar;

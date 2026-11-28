@@ -57,8 +57,8 @@ int koltukSec(const Yerlesim& y, const Salon& s, const std::string& numara, cons
 namespace {
 struct PlanDurumu {
     const Salon& s;
-    int n;
-    std::vector<uint8_t> gecmis;          // gecmis[a*n+b] = 1 → a ile b önceden komşu
+    int n;                                // matrisin kenarı (öğrenci sayısı)
+    const std::vector<uint8_t>& gecmis;   // gecmis[a*n+b] = 1 → a ile b önceden komşu
     std::vector<int> koltuk_ogr;          // koltuk → öğrenci (-1)
     std::vector<int> ogr_koltuk;          // öğrenci → koltuk
     std::vector<std::vector<int>> komsu;  // koltuk → komşu koltuklar
@@ -101,13 +101,22 @@ struct PlanDurumu {
 
 Yerlesim planOlustur(const std::vector<std::string>& ogrenciler, const Salon& s, const Gecmis& g, Rastgele& rng,
                      int max_adim, int* adim_cikti) {
+    const int N = (int)ogrenciler.size();
+    std::vector<uint8_t> m((size_t)N * N, 0);
+    for (int a = 0; a < N; a++)
+        for (int b = a + 1; b < N; b++)
+            if (g.count(ciftYap(ogrenciler[a], ogrenciler[b]))) m[a * N + b] = m[b * N + a] = 1;
+    return planOlusturMatris(ogrenciler, s, m, rng, max_adim, adim_cikti);
+}
+
+Yerlesim planOlusturMatris(const std::vector<std::string>& ogrenciler, const Salon& s,
+                           const std::vector<uint8_t>& gecmis, Rastgele& rng, int max_adim, int* adim_cikti,
+                           int* cakisma_cikti) {
     const int K = s.koltukSayisi();
-    const int n = std::min((int)ogrenciler.size(), K);
-    PlanDurumu d{s, n, std::vector<uint8_t>((size_t)n * n, 0), std::vector<int>(K, -1), std::vector<int>(n, -1), {}};
+    const int N = (int)ogrenciler.size();
+    const int n = std::min(N, K);   // plana girebilecek öğrenci sayısı
+    PlanDurumu d{s, N, gecmis, std::vector<int>(K, -1), std::vector<int>(N, -1), {}};
     for (int k = 0; k < K; k++) d.komsu.push_back(komsular(k, s));
-    for (int a = 0; a < n; a++)
-        for (int b = a + 1; b < n; b++)
-            if (g.count(ciftYap(ogrenciler[a], ogrenciler[b]))) d.gecmis[a * n + b] = d.gecmis[b * n + a] = 1;
     // 1) rastgele başlangıç: koltukları karıştır, öğrencileri sırayla yerleştir
     std::vector<int> koltuklar(K);
     for (int k = 0; k < K; k++) koltuklar[k] = k;
@@ -137,6 +146,7 @@ Yerlesim planOlustur(const std::vector<std::string>& ogrenciler, const Salon& s,
         if (simdiki < en_iyi) { en_iyi = simdiki; en_iyi_yer = d.koltuk_ogr; }
     }
     if (adim_cikti) *adim_cikti = adim;
+    if (cakisma_cikti) *cakisma_cikti = en_iyi;
     Yerlesim y(K);
     for (int k = 0; k < K; k++) if (en_iyi_yer[k] >= 0) y[k] = ogrenciler[en_iyi_yer[k]];
     return y;

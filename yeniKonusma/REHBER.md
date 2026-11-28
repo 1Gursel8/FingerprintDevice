@@ -1,3 +1,5 @@
+> ⚠ GEÇERSİZ — ESKİ PLAN. Güncel kararlar `Planlama/KARARLAR.md`; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # PROJE REHBERİ: Parmak İzi Yoklama Cihazını Adım Adım Kurmak
 
 > Ekip için okunabilir rehber: sistem nasıl çalışır, devre nasıl kurulur, breadboard'dan lehime nasıl geçilir, ders günü nasıl kullanılır.

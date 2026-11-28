@@ -32,8 +32,14 @@ public:
     std::vector<Ders> dersler();
     bool dersBul(const std::string& kod, Ders& d);
     // Dersi ekler (varsa adını günceller) ve öğrenci listesini birleştirir: listede olmayanlar eklenir,
-    // var olanların şablonu korunur. Dönen değer: dersin son öğrenci sayısı (-1 hata)
-    int dersEkle(const Ders& d, const std::vector<Ogrenci>& liste);
+    // var olanların şablonu korunur; başka derste parmağı kayıtlı öğrenci aynı şablonla eşlenir.
+    // uyarilar: aynı numaranın farklı isimle geldiği durumlar. Dönen değer: dersin öğrenci sayısı (-1 hata)
+    int dersEkle(const Ders& d, const std::vector<Ogrenci>& liste, std::vector<std::string>* uyarilar = nullptr);
+    // Dersi siler (dersler.csv'den ve /<DERS>/ogrenciler.csv). Yoklama/sınav kayıt dosyaları korunur.
+    // sahipsiz: artık hiçbir derste olmayan öğrencilerin şablon numaraları (sensörden silinmeli)
+    bool dersSil(const std::string& kod, std::vector<int>& sahipsiz);
+    // Öğrenciyi dersten çıkarır; başka dersi kalmadıysa şablonu 'sahipsiz'e yazılır (-1 yoksa). false: bulunamadı
+    bool ogrenciSil(const std::string& kod, const std::string& numara, int& sahipsiz);
 
     // --- dersin öğrencileri ---
     std::vector<Ogrenci> ogrenciler(const std::string& kod);
@@ -44,6 +50,9 @@ public:
     bool sablonSahibi(int sablon_id, Ogrenci& o);         // şablon → öğrenci
     int numaraninSablonu(const std::string& numara);      // numara → şablon (yoksa 0)
     bool sablonEkle(const Ogrenci& o);
+    bool sablonSil(int sablon_id);                         // şablon tablosundan çıkarır
+    void tumSablonlariTemizle();                          // tablo boşalır, derslerdeki şablon no'ları 0 olur
+    bool baskaDersteVar(const std::string& numara, const std::string& haric);
     int bosSablonId(int kapasite);                        // ilk boş şablon numarası (yoksa -1)
 
     static std::string dersKlasoru(const std::string& kod) { return "/" + kod; }

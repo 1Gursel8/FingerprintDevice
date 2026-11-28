@@ -55,6 +55,7 @@ public:
     int sayi(SinavDurumu d) const;
     int planCakismasi() const { return plan_cakisma_; }
     int planAdimi() const { return plan_adim_; }
+    int plandisi() const;   // koltuk sayısı yetmediği için plana giremeyen öğrenci sayısı
 
 private:
     bool tabloyuYaz();

@@ -78,9 +78,10 @@ def test_sinav_baslat_ve_salon(sanal_cihaz):
     at = site(sanal_cihaz.adres, "Sınav")
     at.time_input(key="sin_s").set_value(__import__("datetime").time(13, 0))
     at.date_input(key="sin_t").set_value(__import__("datetime").date(2026, 12, 4))
-    at.number_input[0].set_value(4)
-    at.number_input[1].set_value(9)
-    at.button(key="FormSubmitter:sinav-Sınavı başlat").click().run()
+    at.number_input(key="sin_satir").set_value(4)
+    at.number_input(key="sin_sutun").set_value(9).run()
+    assert not at.warning                                  # 30 öğrenci, 36 koltuk
+    at.button(key="sin_baslat").click().run()
     hatasiz(at)
     d = sanal_cihaz.durum()
     assert d["mod"] == "SINAV" and d["oturum"]["sutun"] == 9
@@ -102,3 +103,53 @@ def test_dosyalar_indirme(sanal_cihaz):
     at.selectbox[1].set_value("devamsizlik.csv").run()
     hatasiz(at)
     assert len(at.get("download_button")) == 2
+
+
+def test_sinav_koltuk_yetersiz_uyarisi(sanal_cihaz):
+    at = site(sanal_cihaz.adres, "Sınav")
+    at.number_input(key="sin_satir").set_value(4)
+    at.number_input(key="sin_sutun").set_value(5).run()       # 20 koltuk < 30 öğrenci
+    hatasiz(at)
+    assert any("Koltuk yetersiz" in w.value for w in at.warning)
+
+
+def test_saat_gecersiz_uyarisi(saati_bozuk_cihaz):
+    at = site(saati_bozuk_cihaz.adres, "Genel bakış")
+    hatasiz(at)
+    assert any("saati geçersiz" in w.value for w in at.sidebar.warning)
+
+
+def test_ders_ekle_isim_uyarisi_ve_silme(sanal_cihaz):
+    at = site(sanal_cihaz.adres, "Dersler")
+    girdi = {t.label: t for t in at.text_input}
+    girdi["Ders kodu"].set_value("YENI")
+    girdi["Ders adı"].set_value("Yeni")
+    at.text_area[0].set_value("99011001;Ahmet;Yilmaz\n99019999;Yeni;Kişi\n")
+    at.button(key="FormSubmitter:ders_ekle-Dersi kaydet").click().run()
+    hatasiz(at)
+    assert any("Ahmet Yılmaz" in w.value for w in at.warning)
+    # dersi seç ve sil
+    secim = at.selectbox(key="ders_liste")
+    secim.set_value(next(o for o in secim.options if o.startswith("YENI"))).run()
+    at.checkbox(key="sil_ders_onay").check().run()
+    at.button(key="sil_ders_btn").click().run()
+    hatasiz(at)
+    assert "YENI" not in [d["kod"] for d in sanal_cihaz.dersler()]
+
+
+def test_sensor_temizle_onayli(sanal_cihaz):
+    at = site(sanal_cihaz.adres, "Dersler")
+    assert at.button(key="temizle_btn").disabled
+    at.text_input(key="temizle_onay").set_value("EVET").run()
+    at.button(key="temizle_btn").click().run()
+    hatasiz(at)
+    assert sanal_cihaz.durum()["sablon"] == 0
+
+
+def test_koyu_temada_tablo_yazisi_koyu():
+    """Renkli satırlarda yazı rengi açıkça koyu verilir (koyu temada beyaz yazı açık zeminde okunmaz)."""
+    import gorunum
+    st = gorunum.durum_tablosu([{"numara": "1", "durum": "GELDI", "devamsizlik": 0.5}], ["numara", "durum", "devamsizlik"])
+    html = st.to_html()
+    assert "color: #111111" in html.replace(":#", ": #") or "color:#111111" in html
+    assert "0,5" in html

@@ -42,6 +42,12 @@ int koltukSec(const Yerlesim& y, const Salon& s, const std::string& numara, cons
 // adim_cikti: kaç yerel arama adımı kullanıldı. Dönen plan en az çakışmalı bulunan yerleşimdir.
 Yerlesim planOlustur(const std::vector<std::string>& ogrenciler, const Salon& s, const Gecmis& g, Rastgele& rng,
                      int max_adim = 20000, int* adim_cikti = nullptr);
+// Aynısı, geçmiş doğrudan öğrenci indeksli N×N bayt matrisiyle (gecmis[a*N+b] = 1: a ile b önceden komşu).
+// Cihaz bunu kullanır: büyük derslerde string çifti kümesinden çok daha az bellek (60 öğrenci → 3,6 KB).
+// cakisma_cikti: dönen planın çakışma sayısı.
+Yerlesim planOlusturMatris(const std::vector<std::string>& ogrenciler, const Salon& s,
+                           const std::vector<uint8_t>& gecmis, Rastgele& rng, int max_adim = 20000,
+                           int* adim_cikti = nullptr, int* cakisma_cikti = nullptr);
 
 // Yerleşimdeki tüm komşu çiftleri (sınav kapanınca geçmişe eklenir)
 std::vector<Cift> komsuCiftleri(const Yerlesim& y, const Salon& s);

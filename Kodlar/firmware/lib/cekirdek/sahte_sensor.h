@@ -20,7 +20,8 @@ public:
     void bagli(bool b) { bagli_ = b; }
     void kotuGoruntuOrani(double p) { kotu_goruntu_ = p; }   // goruntuAl/ozellikCikar başarısızlığı
     void yanlisRedOrani(double p) { yanlis_red_ = p; }       // kayıtlı parmak bulunamaz
-    void yanlisKabulOrani(double p) { yanlis_kabul_ = p; }   // kayıtsız parmak başka şablonla eşleşir
+    void yanlisKabulOrani(double p) { yanlis_kabul_ = p; }   // herhangi bir parmak BAŞKA bir şablonla eşleşir
+                                                             // (kayıtsız → yanlış kabul, kayıtlı → yanlış kişi)
     const std::map<int, int>& sablonlar() const { return sablonlar_; }   // id → parmak
     int komutSayisi() const { return komut_sayisi_; }
     // Sanal süre modeli: her komut AS608'in tipik süresi kadar "zaman harcar" (varsayım; Adım 10'da ölçülür)
@@ -38,6 +39,7 @@ public:
     SensorKod modelOlustur() override;
     SensorKod modelKaydet(int id) override;
     SensorKod sablonSil(int id) override;
+    SensorKod tumunuSil() override { komut_sayisi_++; sablonlar_.clear(); return bagli_ ? SensorKod::TAMAM : SensorKod::ILETISIM_HATASI; }
 
 private:
     int kapasite_;

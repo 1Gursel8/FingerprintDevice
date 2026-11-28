@@ -1,3 +1,5 @@
+> ⚠ GEÇERSİZ — ESKİ PLAN. Güncel kararlar `Planlama/KARARLAR.md`; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # PROJE: Parmak İzi Tabanlı Akıllı Yoklama ve Sınav Oturma Düzeni Sistemi
 
 > **Ders:** YTÜ BLM4021 Gömülü Sistemler · **Ekip:** 2 kişi · **Ana kart:** ESP32 (30 pin DevKit)

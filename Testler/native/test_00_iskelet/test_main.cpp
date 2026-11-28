@@ -62,6 +62,12 @@ void test_bellek_depo() {
     TEST_ASSERT_EQUAL_STRING("kod;ad\nBLM4021;Gömülü Sistemler\n", s.c_str());
     TEST_ASSERT_EQUAL_INT(1, (int)d.listele("/").size());
     TEST_ASSERT_EQUAL_INT(1, (int)d.listele("/BLM4021").size());
+    std::vector<std::string> satirlar;
+    d.yaz("/x.csv", "a;b\r\n\nc;d\n");
+    TEST_ASSERT_TRUE(d.satirlariOku("/x.csv", [&](const std::string& s) { satirlar.push_back(s); }));
+    TEST_ASSERT_EQUAL_INT(2, (int)satirlar.size());   // boş satır atlanır, \r temizlenir
+    TEST_ASSERT_EQUAL_STRING("c;d", satirlar[1].c_str());
+    TEST_ASSERT_FALSE(d.satirlariOku("/yok.csv", [](const std::string&) {}));
     TEST_ASSERT_TRUE(d.sil("/BLM4021/ogrenciler.csv"));
     TEST_ASSERT_FALSE(d.var("/BLM4021/ogrenciler.csv"));
 }

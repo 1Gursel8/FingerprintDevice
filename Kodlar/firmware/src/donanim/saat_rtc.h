@@ -4,7 +4,7 @@
 
 namespace saat {
 bool baslat();                // Wire zaten başlatılmış olmalı
-int64_t simdi();              // RTC yoksa açılıştan beri geçen süre (2026-01-01'den)
+int64_t simdi();              // RTC yoksa 2000-01-01'den itibaren (geçersiz sayılır, "Saati eşitle" gerekir)
 void ayarla(int64_t epoch);   // RTC'ye yazar
 bool var();
 }

@@ -1,3 +1,5 @@
+> ⚠ GEÇERSİZ — ESKİ PLAN. Güncel kararlar `Planlama/KARARLAR.md`; bkz. `_GECERSIZ_OKU_BENI.md`.
+
 # TESTLER: Hedefleri ve kararları gösteren test planı
 
 > **Amaç:** `PROJE.md`'deki hedeflerin ve `SISTEM_MIMARISI.md` §1'deki kararların çalıştığını gösteren testleri ve her testin nasıl yapılacağını adım adım anlatmak; hangi test verisini yapay zekânın üretebileceğini, hangisini ekibin yapması gerektiğini ayırmak.

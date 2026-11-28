@@ -48,6 +48,7 @@ private:
     Veri& veri_;
     KayitDurumu d_;
     std::vector<Ogrenci> liste_;
+    int sahipsiz_id_ = 0;   // okutma 1'de sensörde bulunan ama tabloda sahibi olmayan şablon (üzerine yazılır)
 };
 
 }  // namespace cekirdek

@@ -41,9 +41,17 @@ def komut_sonucu(sonuc):
     if sonuc is None:
         st.error("Cihaza ulaşılamadı.")
     elif sonuc.get("ok"):
-        st.success(sonuc.get("mesaj", "Tamam"))
+        mesaj = sonuc.get("mesaj", "Tamam")
+        (st.warning if "UYARI" in mesaj else st.success)(mesaj)
+        for u in sonuc.get("uyarilar", []):
+            st.warning(u)
     else:
         st.error(sonuc.get("mesaj", "Hata"))
+
+
+def sayi(x):
+    """0.5 → '0,5' (Türkçe ondalık)"""
+    return f"{x:g}".replace(".", ",")
 
 
 def cihaz_saati(durum):
@@ -85,6 +93,9 @@ with st.sidebar:
             st.error("● Cihaza bağlı değil")
             return
         st.success(f"● Bağlı — {d['saat'][11:16]}")
+        if not d.get("saat_gecerli", True):
+            st.warning("⚠ Cihaz saati geçersiz (RTC/pil). **Saati eşitle** düğmesine basın; eşitlenmeden yoklama ve "
+                       "sınav başlatılamaz.")
         st.caption(f"Mod: **{d['mod']}** · sensör: {'tamam' if d['sensor'] else 'YOK'} · şablon: {d['sablon']}")
 
     kenar_durum()
@@ -177,8 +188,28 @@ def sayfa_dersler():
         ogr = guvenli(c.ogrenciler, kod) or []
         if ogr:
             df = pd.DataFrame(ogr)
-            df["parmak"] = df["sablon_id"].map(lambda x: f"✓ şablon {x}" if x else "✗ kayıtsız")
+            df["parmak"] = [("✓ kayıtlı (ortak, şablon %d)" % o.get("sablon_genel", 0)) if o.get("ortak")
+                            else ("✓ kayıtlı (şablon %d)" % o["sablon_id"]) if o.get("kayitli", o["sablon_id"])
+                            else "✗ kayıtsız" for o in ogr]
             st.dataframe(df[["numara", "ad", "soyad", "parmak"]], hide_index=True, width="stretch")
+            st.caption("\"ortak\": parmağı başka bir derste kaydedilmiş, bu derste de tanınır.")
+        with st.expander("Silme"):
+            st.caption("Öğrenci başka bir derste yoksa parmak izi sensörden de silinir. Ders silinince yoklama / "
+                       "sınav dosyaları cihazda kalır.")
+            if ogr:
+                secim = st.selectbox("Öğrenci", [f"{o['numara']} {o['ad']} {o['soyad']}" for o in ogr], key="sil_ogr")
+                if st.button("Öğrenciyi bu dersten sil", key="sil_ogr_btn"):
+                    komut_sonucu(guvenli(c.ogrenci_sil, kod, secim.split()[0]))
+            onay = st.checkbox(f"{kod} dersini silmek istediğimi onaylıyorum", key="sil_ders_onay")
+            if st.button("Dersi sil", disabled=not onay, key="sil_ders_btn"):
+                komut_sonucu(guvenli(c.ders_sil, kod))
+                st.rerun()
+    with st.expander("⚠ Sensörü temizle (tüm parmak izleri)"):
+        st.caption("Sensördeki TÜM parmak izlerini ve şablon tablosunu siler; dersler ve öğrenci listeleri kalır, "
+                   "herkesin yeniden kaydı gerekir. Geri alınamaz.")
+        onay2 = st.text_input("Onay için EVET yazın", key="temizle_onay")
+        if st.button("Sensörü temizle", disabled=onay2 != "EVET", key="temizle_btn"):
+            komut_sonucu(guvenli(c.sensor_temizle))
 
 
 def sayfa_kayit():
@@ -191,7 +222,7 @@ def sayfa_kayit():
         kod = ders_secimi("kayit_ders")
         if kod:
             ogr = guvenli(c.ogrenciler, kod) or []
-            kayitsiz = sum(1 for o in ogr if not o["sablon_id"])
+            kayitsiz = sum(1 for o in ogr if not o.get("kayitli", o["sablon_id"]))
             if kayitsiz:
                 st.caption(f"Bu derste parmağı henüz kayıtlı olmayan **{kayitsiz}** öğrenci var "
                            f"(toplam {len(ogr)}).")
@@ -237,8 +268,8 @@ def sayfa_kayit():
 
 def sayfa_yoklama():
     st.header("Ders Yoklama")
-    st.caption("İlk 15 dk **Geldi** (0 devamsızlık) · 15–30 dk **Geç geldi** (0,5) · 30. dakikada yoklama kendiliğinden "
-               "kapanır, okutmayanlar **Gelmedi** (1).")
+    st.caption("Yoklama başlangıçtan **15 dk önce** açılır · ilk 15 dk **Geldi** (0 devamsızlık) · 15–30 dk "
+               "**Geç geldi** (0,5) · 30. dakikada kendiliğinden kapanır, okutmayanlar **Gelmedi** (1).")
     c = istemci()
     d = guvenli(c.durum) or {}
     if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
@@ -272,7 +303,7 @@ def sayfa_yoklama():
         m[0].metric("Geldi", int(say.get("GELDI", 0)))
         m[1].metric("Geç geldi", int(say.get("GEC_GELDI", 0)))
         m[2].metric("Bekleniyor" if o else "Gelmedi", int(say.get("BEKLENIYOR", 0) + say.get("GELMEDI", 0)))
-        m[3].metric("Toplam devamsızlık", f"{sum(s.get('devamsizlik', 0) for s in satir):g}")
+        m[3].metric("Toplam devamsızlık", sayi(sum(s.get('devamsizlik', 0) for s in satir)))
         st.dataframe(g.durum_tablosu(satir, ["numara", "ad", "soyad", "durum", "saat", "devamsizlik"]),
                      hide_index=True, width="stretch", height=min(38 * len(satir) + 40, 640))
 
@@ -287,15 +318,20 @@ def sayfa_sinav():
     c = istemci()
     d = guvenli(c.durum) or {}
     if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
-        with st.form("sinav"):
-            kod = ders_secimi("sin_ders")
-            bas = baslangic_secimi("sin", d)
-            a, b = st.columns(2)
-            satir = a.number_input("Sıra sayısı (satır)", 1, 26, 6)
-            sutun = b.number_input("Sıradaki koltuk (sütun)", 1, 30, 8)
-            if st.form_submit_button("Sınavı başlat", type="primary") and kod:
-                komut_sonucu(guvenli(c.sinav_baslat, kod, bas, int(satir), int(sutun)))
-                st.rerun()
+        kod = ders_secimi("sin_ders")
+        bas = baslangic_secimi("sin", d)
+        a, b = st.columns(2)
+        satir = a.number_input("Sıra sayısı (satır)", 1, 26, 6, key="sin_satir")
+        sutun = b.number_input("Sıradaki koltuk (sütun)", 1, 30, 8, key="sin_sutun")
+        if kod:
+            n = next((x["ogrenci"] for x in guvenli(c.dersler) or [] if x["kod"] == kod), 0)
+            if n > satir * sutun:
+                st.warning(f"Koltuk yetersiz: {n} öğrenci, {satir * sutun} koltuk. "
+                           f"{n - satir * sutun} öğrenciye yer verilemez (\"Salon dolu\").")
+            else:
+                st.caption(f"{n} öğrenci · {satir * sutun} koltuk")
+        if st.button("Sınavı başlat", type="primary", key="sin_baslat") and kod:
+            komut_sonucu(guvenli(c.sinav_baslat, kod, bas, int(satir), int(sutun)))
     elif d.get("mod") != "SINAV":
         st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
 

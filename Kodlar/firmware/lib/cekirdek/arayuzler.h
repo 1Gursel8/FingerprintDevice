@@ -3,6 +3,7 @@
 // Mac'te sahte sınıflar (SahteSensor, BellekDepo, DiskDepo) bu arayüzleri uygular.
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,7 @@ public:
     virtual SensorKod modelOlustur() = 0;         // RegModel (tampon 1 + 2)
     virtual SensorKod modelKaydet(int id) = 0;    // Store
     virtual SensorKod sablonSil(int id) = 0;      // DeletChar
+    virtual SensorKod tumunuSil() = 0;            // Empty: sensördeki TÜM şablonları siler
 };
 
 // ---------------- Geri bildirim (OLED + RGB LED + buzzer) ----------------
@@ -85,6 +87,21 @@ public:
     virtual bool ekle(const std::string& yol, const std::string& satir) = 0;   // sona ekler
     virtual bool sil(const std::string& yol) = 0;
     virtual std::vector<std::string> listele(const std::string& klasor) = 0;   // dosya adları
+    // Dosyayı satır satır okur (büyük dosyayı belleğe tek seferde almamak için; LittleFS akışla uygular)
+    virtual bool satirlariOku(const std::string& yol, const std::function<void(const std::string&)>& f) {
+        std::string icerik;
+        if (!oku(yol, icerik)) return false;
+        size_t bas = 0;
+        while (bas < icerik.size()) {
+            size_t son = icerik.find('\n', bas);
+            if (son == std::string::npos) son = icerik.size();
+            std::string satir = icerik.substr(bas, son - bas);
+            if (!satir.empty() && satir.back() == '\r') satir.pop_back();
+            if (!satir.empty()) f(satir);
+            bas = son + 1;
+        }
+        return true;
+    }
 };
 
 }  // namespace cekirdek

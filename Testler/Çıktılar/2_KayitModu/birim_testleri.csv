@@ -9,3 +9,6 @@ test_ikinci_ders_ortak_sablon;GEÇTİ;
 test_mod_kurallari;GEÇTİ;
 test_olaylar;GEÇTİ;
 test_kapasite_dolu;GEÇTİ;
+test_sahipsiz_sablon_uzerine_yazilir;GEÇTİ;
+test_isim_uyarisi;GEÇTİ;
+test_silme_ve_temizleme;GEÇTİ;

@@ -6,7 +6,7 @@
 - Sanal cihaz: `deney tanima` — kayıt + toplu okutma; gürültü parametreleri Adım 4'te kullanılacak.
 
 ## Birim testleri
-**7/7 test geçti**
+**8/8 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -17,6 +17,7 @@
 | test_derse_kayitli | GEÇTİ |  |
 | test_toplu_dogruluk | GEÇTİ |  |
 | test_cihaz_bekleme_tanima | GEÇTİ |  |
+| test_yanlis_kisi_modeli | GEÇTİ |  |
 
 ![birim](birim_testleri.png)
 
@@ -43,10 +44,10 @@ BLM4021'in 30 öğrencisi Kayıt Modu ile kaydedildi; 40 öğrencinin her biri 5
 |---|---|---|---|---|---|---|---|---|
 | 99011035 | TANINMADI |  | nan | nan | EŞLEŞME YOK | tanınmadı | KIRMIZI | 460 |
 | 99011038 | TANINMADI |  | nan | nan | EŞLEŞME YOK | tanınmadı | KIRMIZI | 490 |
-| 99011029 | TANINDI | 99011029 | 29.0 | 83.0 | Gizem Sarı | EŞLEŞME VAR | YESIL | 520 |
+| 99011029 | TANINDI | 99011029 | 29.0 | 207.0 | Gizem Sarı | EŞLEŞME VAR | YESIL | 520 |
 | 99011037 | TANINMADI |  | nan | nan | EŞLEŞME YOK | tanınmadı | KIRMIZI | 490 |
 | 99011035 | TANINMADI |  | nan | nan | EŞLEŞME YOK | tanınmadı | KIRMIZI | 530 |
 | 99011035 | TANINMADI |  | nan | nan | EŞLEŞME YOK | tanınmadı | KIRMIZI | 510 |
-| 99011022 | TANINDI | 99011022 | 22.0 | 234.0 | Yiğit Akın | EŞLEŞME VAR | YESIL | 530 |
-| 99011001 | TANINDI | 99011001 | 1.0 | 206.0 | Ahmet Yılmaz | EŞLEŞME VAR | YESIL | 520 |
+| 99011022 | TANINDI | 99011022 | 22.0 | 108.0 | Yiğit Akın | EŞLEŞME VAR | YESIL | 530 |
+| 99011001 | TANINDI | 99011001 | 1.0 | 134.0 | Ahmet Yılmaz | EŞLEŞME VAR | YESIL | 520 |
 

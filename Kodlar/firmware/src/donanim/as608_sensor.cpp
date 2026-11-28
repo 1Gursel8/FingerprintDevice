@@ -61,3 +61,4 @@ cekirdek::AramaSonucu As608Sensor::ara() {
 SensorKod As608Sensor::modelOlustur() { return kodCevir(parmak_.createModel()); }
 SensorKod As608Sensor::modelKaydet(int id) { return kodCevir(parmak_.storeModel(id)); }
 SensorKod As608Sensor::sablonSil(int id) { return kodCevir(parmak_.deleteModel(id)); }
+SensorKod As608Sensor::tumunuSil() { return kodCevir(parmak_.emptyDatabase()); }

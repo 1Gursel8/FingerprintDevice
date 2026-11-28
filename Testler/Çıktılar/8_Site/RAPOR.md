@@ -23,7 +23,7 @@ Gerçek cihazda: Mac `Yoklama-D1` ağına bağlanır, yan paneldeki adres `http:
 Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeniler (sayfanın geri kalanı ve formlar etkilenmez). Cihaz yokken sayfalar çökmez, yan panelde "Cihaza bağlı değil" görünür.
 
 ## Testler
-**20/20 test geçti**
+**29/29 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -35,6 +35,10 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | test_haberlesme::test_komut_hatalari | GEÇTİ |  |
 | test_haberlesme::test_olay_sayfalama | GEÇTİ |  |
 | test_haberlesme::test_cihaz_yokken_hata_firlatir | GEÇTİ |  |
+| test_haberlesme::test_yeni_olaylar_ve_acilis | GEÇTİ |  |
+| test_haberlesme::test_saat_gecersiz | GEÇTİ |  |
+| test_haberlesme::test_ortak_ve_silme | GEÇTİ |  |
+| test_haberlesme::test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Genel bakış] | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Dersler] | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Kayıt Modu] | GEÇTİ |  |
@@ -47,6 +51,11 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | test_site::test_yoklama_baslat_ve_canli_tablo | GEÇTİ |  |
 | test_site::test_sinav_baslat_ve_salon | GEÇTİ |  |
 | test_site::test_dosyalar_indirme | GEÇTİ |  |
+| test_site::test_sinav_koltuk_yetersiz_uyarisi | GEÇTİ |  |
+| test_site::test_saat_gecersiz_uyarisi | GEÇTİ |  |
+| test_site::test_ders_ekle_isim_uyarisi_ve_silme | GEÇTİ |  |
+| test_site::test_sensor_temizle_onayli | GEÇTİ |  |
+| test_site::test_koyu_temada_tablo_yazisi_koyu | GEÇTİ |  |
 
 ![pytest](pytest.png)
 

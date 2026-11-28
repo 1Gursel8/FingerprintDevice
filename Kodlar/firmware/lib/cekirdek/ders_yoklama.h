@@ -1,6 +1,7 @@
 // ders_yoklama.h — Ders Yoklama Modu (Adım 5, KARARLAR R4).
 // Site dersi ve BAŞLANGIÇ SAATİNİ gönderir. Başlangıçtan itibaren:
-//   0–15 dk  → GELDİ      (0 devamsızlık)   [başlangıçtan önceki okutma da GELDİ sayılır]
+//   −15–0 dk → GELDİ      (başlangıçtan en çok 15 dk önce okutulabilir; daha önce: "henüz açılmadı")
+//   0–15 dk  → GELDİ      (0 devamsızlık)
 //   15–30 dk → GEÇ GELDİ  (0,5 devamsızlık)
 //   30 dk    → yoklama kapanır; okutmayanlar GELMEDİ (1 devamsızlık)
 // Tablo her okutmada /<DERS>/yoklama_<YYYYMMDD_HHMM>.csv dosyasına yazılır; kapanışta /<DERS>/devamsizlik.csv güncellenir.
@@ -12,6 +13,7 @@
 
 namespace cekirdek {
 
+constexpr int YOKLAMA_ONCE_DK = 15;   // yoklama başlangıçtan bu kadar önce açılır
 constexpr int GELDI_SINIRI_DK = 15;
 constexpr int GEC_SINIRI_DK = 30;
 
@@ -30,7 +32,7 @@ struct YoklamaSatiri {
     int64_t zaman = 0;   // okutma zamanı (epoch sn), okutmadıysa 0
 };
 
-enum class OkutmaKarari { GELDI, GEC_GELDI, ZATEN_VAR, KAPALI, DERSTE_YOK };
+enum class OkutmaKarari { GELDI, GEC_GELDI, ZATEN_VAR, KAPALI, DERSTE_YOK, HENUZ_ACILMADI };
 
 class DersYoklama {
 public:

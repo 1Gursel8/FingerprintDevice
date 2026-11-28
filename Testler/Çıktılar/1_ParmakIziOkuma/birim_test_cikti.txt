@@ -1,5 +1,5 @@
 Verbosity level can be increased via `-v, -vv, or -vvv` option
-Collected 2 tests
+Collected 9 tests
 
 Processing test_01_okuma in native environment
 --------------------------------------------------------------------------------
@@ -13,10 +13,10 @@ Testing...
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:119: test_bir_kotu_sonra_iyi	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:120: test_sensor_hatasi	[PASSED]
 /Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:121: test_ardisik_okutmalar	[PASSED]
---------------- native:test_01_okuma [PASSED] Took 1.17 seconds ---------------
+--------------- native:test_01_okuma [PASSED] Took 0.69 seconds ---------------
 
 =================================== SUMMARY ===================================
 Environment    Test           Status    Duration
 -------------  -------------  --------  ------------
-native         test_01_okuma  PASSED    00:00:01.168
-================== 8 test cases: 8 succeeded in 00:00:01.168 ==================
+native         test_01_okuma  PASSED    00:00:00.695
+================== 8 test cases: 8 succeeded in 00:00:00.695 ==================

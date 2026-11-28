@@ -1,6 +1,7 @@
 // sinav.cpp — sınav giriş penceresi, plan, okutma ve geçmiş dosyası.
 #include "sinav.h"
 #include <cstdlib>
+#include <map>
 #include "csv.h"
 #include "zaman.h"
 
@@ -63,11 +64,20 @@ bool SinavModu::baslat(const std::string& ders, int64_t baslangic, const Salon& 
         tablo_.push_back({o, SinavDurumu::BEKLENIYOR, -1, 0});
         numaralar.push_back(o.numara);
     }
-    // Plan: önceki tüm sınavların komşu çiftleriyle çakışmasız (ya da en az çakışmalı) yerleşim
-    Gecmis g = gecmis(ders);
+    // Plan: önceki tüm sınavların komşu çiftleriyle çakışmasız (ya da en az çakışmalı) yerleşim.
+    // Geçmiş dosyası satır satır okunup doğrudan öğrenci indeksli matrise yazılır (bellek dostu).
+    const int N = (int)numaralar.size();
+    std::map<std::string, int> indeks;
+    for (int i = 0; i < N; i++) indeks[numaralar[i]] = i;
+    std::vector<uint8_t> matris((size_t)N * N, 0);
+    depo_.satirlariOku("/" + ders + "/sinav_gecmisi.csv", [&](const std::string& satir) {
+        Satir a = alanlaraBol(satir);
+        if (a.size() < 2) return;
+        auto i = indeks.find(a[0]), j = indeks.find(a[1]);
+        if (i != indeks.end() && j != indeks.end()) matris[i->second * N + j->second] = matris[j->second * N + i->second] = 1;
+    });
     Rastgele rng(tohum);
-    Yerlesim plan = planOlustur(numaralar, salon, g, rng, PLAN_MAX_ADIM, &plan_adim_);
-    plan_cakisma_ = toplamCakisma(plan, salon, g);
+    Yerlesim plan = planOlusturMatris(numaralar, salon, matris, rng, PLAN_MAX_ADIM, &plan_adim_, &plan_cakisma_);
     std::string p = "koltuk;numara\n";
     for (int k = 0; k < salon.koltukSayisi(); k++) {
         if (plan[k].empty()) continue;
@@ -121,6 +131,12 @@ SinavKarari SinavModu::okutma(const std::string& numara, int64_t simdi, SinavSat
     tabloyuYaz();   // önce dosya, sonra geri bildirim
     satir = *s;
     return SinavKarari::GIRDI;
+}
+
+int SinavModu::plandisi() const {
+    int n = 0;
+    for (auto& s : tablo_) n += s.koltuk < 0;
+    return n;
 }
 
 Yerlesim SinavModu::oturan() const {

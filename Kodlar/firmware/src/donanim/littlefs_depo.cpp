@@ -49,6 +49,19 @@ bool LittleFsDepo::ekle(const std::string& yol, const std::string& satir) {
 
 bool LittleFsDepo::sil(const std::string& yol) { return LittleFS.remove(yol.c_str()); }
 
+// Akışla satır satır okuma: büyük dosya (ör. sinav_gecmisi.csv) RAM'e tek seferde alınmaz
+bool LittleFsDepo::satirlariOku(const std::string& yol, const std::function<void(const std::string&)>& f) {
+    File d = LittleFS.open(yol.c_str(), "r");
+    if (!d || d.isDirectory()) return false;
+    while (d.available()) {
+        String s = d.readStringUntil('\n');
+        s.trim();
+        if (s.length()) f(std::string(s.c_str()));
+    }
+    d.close();
+    return true;
+}
+
 std::vector<std::string> LittleFsDepo::listele(const std::string& klasor) {
     std::vector<std::string> adlar;
     File k = LittleFS.open(klasor.c_str());
