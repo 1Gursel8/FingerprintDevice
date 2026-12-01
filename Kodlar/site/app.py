@@ -1,8 +1,9 @@
-"""app.py — Parmak İzi Yoklama Sistemi: hocanın Mac'te açtığı Streamlit sitesi (Adım 8).
+"""app.py — Parmak İzi Yoklama Sistemi: hocanın bilgisayarda açtığı Streamlit sitesi (Adım 8).
 
 Çalıştırma (proje kökünde):
-    .venv/bin/streamlit run Kodlar/site/app.py
-Cihaz adresi (yan panel): gerçek cihaz http://192.168.4.1 (Mac "Yoklama-D1" ağına bağlı) · sanal cihaz http://127.0.0.1:8080
+    macOS:   .venv/bin/streamlit run Kodlar/site/app.py
+    Windows: .venv\\Scripts\\streamlit run Kodlar\\site\\app.py
+Cihaz adresi (yan panel): gerçek cihaz http://192.168.4.1 (bilgisayar "Yoklama-D1" ağına bağlı) · sanal cihaz http://127.0.0.1:8080
 
 Sayfalar: Genel bakış (canlı ekran + olay akışı) · Dersler · Kayıt Modu · Ders Yoklama · Sınav · Dosyalar ve raporlar.
 Canlı bölümler st.fragment(run_every=1) ile her saniye yalnız kendini yeniler.
@@ -111,7 +112,16 @@ with st.sidebar:
     c1, c2 = st.columns(2)
     if c1.button("Saati eşitle", help="Cihaz saatini bu bilgisayarın saatine ayarlar"):
         komut_sonucu(guvenli(istemci().saat_ayarla, dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
-    if c2.button("Oturumu bitir", help="Açık ders yoklamasını / sınavı hemen kapatır"):
+    bitir = c2.button("Oturumu bitir", help="Açık yoklamayı / sınavı HEMEN kapatır. Dersi erken bitirmek için bunu değil, "
+                                            "Ders Yoklama sayfasındaki 'Dersi erken bitir'i kullanın.")
+    if (guvenli(istemci().durum) or {}).get("mod") == "DERS":
+        onay = st.checkbox("Çıkış okutmalarını beklemeden kapat", key="hemen_kapat",
+                           help="Çıkış okutmamış öğrencilere devamsızlık yazılır.")
+        if bitir and not onay:
+            st.warning("Ders açık: hemen kapatmak çıkış okutmamış herkese devamsızlık yazar. Yine de kapatmak için "
+                       "kutuyu işaretleyip tekrar basın.")
+            bitir = False
+    if bitir:
         komut_sonucu(guvenli(istemci().oturum_bitir))
 
     if guvenli(istemci().sanal_mi):
@@ -139,7 +149,7 @@ def sayfa_genel():
         c = istemci()
         d = guvenli(c.durum)
         if d is None:
-            st.warning("Cihaza bağlı değil. Adresi kontrol edin (gerçek cihazda Mac 'Yoklama-D1' ağına bağlı olmalı).")
+            st.warning("Cihaza bağlı değil. Adresi kontrol edin (gerçek cihazda bilgisayar 'Yoklama-D1' ağına bağlı olmalı).")
             return
         sol, sag = st.columns([1, 1])
         with sol:
@@ -168,27 +178,38 @@ def sayfa_genel():
 def sayfa_dersler():
     st.header("Dersler")
     c = istemci()
-    dersler = guvenli(c.dersler) or []
-    if dersler:
-        st.dataframe(pd.DataFrame(dersler).rename(columns={"kod": "Kod", "ad": "Ders", "ogrenci": "Öğrenci",
-                                                           "kayitli": "Parmağı kayıtlı"}), hide_index=True)
+    ders_tablosu = st.container()   # form işlendikten sonra doldurulur: yeni ders hemen görünsün
     st.subheader("Ders ekle / öğrenci listesi yükle")
-    st.caption("Ders kodu dosya adlarında kullanılır (ör. BLM4021 → /BLM4021/yoklama_….csv). Liste: her satırda "
-               "`numara;ad;soyad`. Var olan derse yüklenirse yeni öğrenciler eklenir, kayıtlı parmaklar korunur.")
+    st.caption("Ders kodu dosya adlarında kullanılır (ör. BLM4021 → /BLM4021/yoklama_….csv). Liste: Excel (.xlsx; "
+               "sütunlar Numara, Ad, Soyad) ya da CSV (her satırda `numara;ad;soyad`). Var olan derse yüklenirse yeni öğrenciler eklenir, kayıtlı parmaklar korunur.")
     with st.form("ders_ekle"):
         a, b = st.columns([1, 2])
         kod = a.text_input("Ders kodu", placeholder="BLM4021")
         ad = b.text_input("Ders adı", placeholder="Gömülü Sistemler")
-        dosya = st.file_uploader("Öğrenci listesi (CSV)", type=["csv", "txt"])
+        dosya = st.file_uploader("Öğrenci listesi (Excel ya da CSV)", type=["xlsx", "csv", "txt"])
         metin = st.text_area("…ya da buraya yapıştırın", placeholder="99011001;Ahmet;Yılmaz\n99011002;Ayşe;Demir")
         if st.form_submit_button("Dersi kaydet", type="primary"):
-            icerik = dosya.getvalue().decode("utf-8-sig") if dosya else metin
-            ogr = g.ogrenci_listesi_coz(icerik)
+            hata, atlanan = None, 0
+            try:
+                ogr, atlanan = (g.ogrenci_dosyasi_coz(dosya.name, dosya.getvalue()) if dosya
+                                else (g.ogrenci_listesi_coz(metin), 0))
+                if dosya and not ogr:
+                    hata = "Dosyada öğrenci bulunamadı. Sütunlar Numara, Ad, Soyad olmalı."
+            except ValueError as e:
+                hata = str(e)
             if not (kod or ad):
                 st.error("Ders kodu ya da adı gerekli.")
+            elif hata:
+                st.error(hata)
             else:
+                if dosya:
+                    st.info(f"{dosya.name}: {len(ogr)} öğrenci okundu."
+                            + (f" {atlanan} satır eksik/hatalı olduğu için atlandı." if atlanan else ""))
                 komut_sonucu(guvenli(c.ders_ekle, kod, ad, ogr))
+    dersler = guvenli(c.dersler) or []
     if dersler:
+        ders_tablosu.dataframe(pd.DataFrame(dersler).rename(columns={
+            "kod": "Kod", "ad": "Ders", "ogrenci": "Öğrenci", "kayitli": "Parmağı kayıtlı"}), hide_index=True)
         st.subheader("Öğrenciler")
         kod = ders_secimi("ders_liste")
         ogr = guvenli(c.ogrenciler, kod) or []
@@ -272,17 +293,21 @@ def sayfa_kayit():
 def sayfa_yoklama():
     st.header("Ders Yoklama")
     st.caption("Yoklama başlangıçtan **15 dk önce** açılır · ilk 15 dk **Geldi** (0 devamsızlık) · 15–30 dk "
-               "**Geç geldi** (0,5) · 30. dakikada kendiliğinden kapanır, okutmayanlar **Gelmedi** (1).")
+               "**Geç geldi** (0,5) · 30. dakikada giriş kapanır, okutmayanlar **Gelmedi** (1).  \n"
+               "**Çıkış okutması zorunlu:** ders bitiminden **15 dk önce** açılır, **10 dk sonra** kapanır. Çıkış "
+               "okutmayan: Geldi → **0,5**, Geç geldi → **1** devamsızlık. Oturum bitişten 10 dk sonra kendiliğinden "
+               "kapanır.")
     c = istemci()
     d = guvenli(c.durum) or {}
     if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
         with st.form("yoklama"):
             kod = ders_secimi("yok_ders")
             bas = baslangic_secimi("yok", d)
+            sure = st.number_input("Ders süresi (dakika, en az 50)", 50, 300, 50, step=5, key="yok_sure")
             st.caption("Başlangıç en fazla **30 dk sonrası** olabilir; aynı ders için aynı başlangıç saati ikinci kez "
                        "kullanılamaz.")
             if st.form_submit_button("Yoklamayı başlat", type="primary") and kod:
-                komut_ve_yenile(guvenli(c.yoklama_baslat, kod, bas))
+                komut_ve_yenile(guvenli(c.yoklama_baslat, kod, bas, sure))
     elif d.get("mod") != "DERS":
         st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
 
@@ -296,6 +321,10 @@ def sayfa_yoklama():
         o = d.get("oturum") if d.get("mod") == "DERS" else None
         satir = t["satirlar"]
         say = pd.Series([s["durum"] for s in satir]).value_counts()
+        if o and "cikis_acilis_sn" not in o:
+            st.error("Karttaki yazılım eski (çıkış okutması yok). Karta bu sürümün yazılımını yükleyin: "
+                     "`pio run -e esp32dev -t upload`")
+            return
         if o:
             st.subheader(f"{t['ders']} — {t['baslangic'][:16]} (açık)")
             gecen = o["gecen_sn"]
@@ -307,20 +336,44 @@ def sayfa_yoklama():
             elif gecen < 0:
                 st.progress((gecen + 900) / 2700, text=f"Yoklama açık — derse {(-gecen) // 60} dk {(-gecen) % 60} sn "
                                                        f"var (bu sürede okutanlar Geldi sayılır)")
-            else:
+            elif gecen < o["giris_kapanis_sn"]:
                 asama = "Geldi süresi" if gecen < 900 else "Geç geldi süresi"
-                kalan = (900 - gecen) if gecen < 900 else (1800 - gecen)
+                kalan = (900 - gecen) if gecen < 900 else (o["giris_kapanis_sn"] - gecen)
                 st.progress(min(1.0, (gecen + 900) / 2700),
-                            text=f"{asama}: {max(0, kalan) // 60} dk {max(0, kalan) % 60} sn kaldı (kapanış 30. dk)")
+                            text=f"{asama}: {kalan // 60} dk {kalan % 60} sn kaldı (giriş 30. dk'da kapanır)")
+            elif not o["cikis_acik"]:
+                kalan = max(0, o["cikis_acilis_sn"] - gecen)
+                st.info(f"📘 Giriş kapandı, ders sürüyor. Çıkış okutması **{kalan // 60} dk {kalan % 60} sn** sonra "
+                        f"açılacak (ders bitişi {o['bitis'][11:16]}).")
+            else:
+                kalan = max(0, o["kapanis_sn"] - gecen)
+                toplam = o["kapanis_sn"] - o["cikis_acilis_sn"]
+                st.progress(min(1.0, max(0.0, 1 - kalan / toplam)),
+                            text=f"🚪 ÇIKIŞ OKUTMASI AÇIK — {kalan // 60} dk {kalan % 60} sn kaldı "
+                                 f"(ders bitişi {o['bitis'][11:16]}, sonra oturum kapanır)")
+            st.caption(f"Ders {o['baslangic'][11:16]}–{o['bitis'][11:16]} ({o['sure_dk']} dk)")
+            if gecen < o["bitis_sn"]:
+                with st.expander("Dersi erken bitir"):
+                    st.caption("Ders bitişi **şimdi** olur: çıkış okutması hemen açılır, 10 dk sonra oturum kapanır. "
+                               "Ders en az 50 dk sürmelidir.")
+                    erken = gecen >= o["min_ders_sn"]
+                    if not erken:
+                        k50 = o["min_ders_sn"] - gecen
+                        st.info(f"En erken {k50 // 60} dk {k50 % 60} sn sonra bitirilebilir.")
+                    onay = st.checkbox("Dersi şimdi bitirmek istiyorum", key="erken_onay", disabled=not erken)
+                    if st.button("Dersi erken bitir", key="erken_bitir", type="primary", disabled=not (erken and onay)):
+                        komut_ve_yenile(guvenli(c.ders_erken_bitir))
         else:
             st.subheader(f"Son yoklama: {t['ders']} — {t['baslangic'][:16]} (kapandı)")
             st.caption("Bu, kapanmış son yoklamadır. Yeni yoklama için yukarıdaki formu kullanın.")
-        m = st.columns(4)
+        m = st.columns(5)
         m[0].metric("Geldi", int(say.get("GELDI", 0)))
         m[1].metric("Geç geldi", int(say.get("GEC_GELDI", 0)))
         m[2].metric("Bekleniyor" if o else "Gelmedi", int(say.get("BEKLENIYOR", 0) + say.get("GELMEDI", 0)))
-        m[3].metric("Toplam devamsızlık", sayi(sum(s.get('devamsizlik', 0) for s in satir)))
-        st.dataframe(g.durum_tablosu(satir, ["numara", "ad", "soyad", "durum", "saat", "devamsizlik"]),
+        m[3].metric("Çıkış okutan", sum(1 for s in satir if s.get("cikis_saati")))
+        m[4].metric("Toplam devamsızlık", sayi(sum(s.get('devamsizlik', 0) for s in satir)))
+        st.dataframe(g.durum_tablosu(satir, ["numara", "ad", "soyad", "durum", "saat", "cikis_saati",
+                                             "devamsizlik"]),
                      hide_index=True, width="stretch", height=min(38 * len(satir) + 40, 640))
 
     canli()

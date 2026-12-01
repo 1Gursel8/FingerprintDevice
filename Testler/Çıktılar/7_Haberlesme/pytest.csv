@@ -1,4 +1,9 @@
 ﻿Test;Durum;Ayrıntı
+test_ornek_dosyalar;GEÇTİ;
+test_once_10_kaydedilir_sonra_5_yuklenir;GEÇTİ;
+test_iki_liste_once_yuklenir_sonra_kaydedilir;GEÇTİ;
+test_5_kisilik_derste_yoklama;GEÇTİ;
+test_bozuk_dosya_ve_windows_csv;GEÇTİ;
 test_baglanti_ve_durum;GEÇTİ;
 test_dersler_ve_ogrenciler;GEÇTİ;
 test_yoklama_canli_akis;GEÇTİ;
@@ -12,6 +17,8 @@ test_saat_gecersiz;GEÇTİ;
 test_ortak_ve_silme;GEÇTİ;
 test_erken_okutma_ve_tekrar_yoklama;GEÇTİ;
 test_baslatma_sinirlari;GEÇTİ;
+test_cikis_akisi_ve_devamsizlik;GEÇTİ;
+test_erken_bitirme_ve_sure_siniri;GEÇTİ;
 test_cihaz_yokken_cokmez;GEÇTİ;
 test_ders_ekle_formu;GEÇTİ;
 test_kayit_modu_baslat;GEÇTİ;
@@ -25,3 +32,6 @@ test_sensor_temizle_onayli;GEÇTİ;
 test_koyu_temada_tablo_yazisi_koyu;GEÇTİ;
 test_yoklama_ret_mesaji_gorunur;GEÇTİ;
 test_yoklama_acilis_geri_sayimi;GEÇTİ;
+test_cikis_geri_sayimi_ve_erken_bitirme;GEÇTİ;
+test_yoklama_formu_sureyi_gonderir;GEÇTİ;
+test_oturumu_bitir_derste_onay_ister;GEÇTİ;

@@ -219,12 +219,12 @@ def sekil_modlar():
     ax.axis("off"); ax.set_xlim(0, 11); ax.set_ylim(0, 4.2)
     kutu(ax, 4.2, 1.6, 2.6, 1.0, "BEKLEME\n(okutma = tanıma)", RENK[0], boyut=9)
     kutu(ax, 0.3, 3.0, 2.8, 1.0, "KAYIT\nsıralı parmak kaydı", RENK[6], boyut=9)
-    kutu(ax, 0.3, 0.2, 2.8, 1.0, "DERS\nyoklama (0–30 dk)", RENK[2], boyut=9)
+    kutu(ax, 0.3, 0.2, 2.8, 1.0, "DERS\ngiriş + çıkış okutması", RENK[2], boyut=9)
     kutu(ax, 7.9, 1.6, 2.8, 1.0, "SINAV\n(−15 … +5 dk) + koltuk", RENK[1], boyut=9)
     ok(ax, 4.2, 2.45, 3.1, 3.35, "kayit_baslat")
     ok(ax, 3.1, 3.15, 4.2, 2.3, "kayit_bitir")
     ok(ax, 4.2, 1.75, 3.1, 0.85, "yoklama_baslat")
-    ok(ax, 3.1, 0.55, 4.6, 1.58, "30. dk / oturum_bitir")
+    ok(ax, 3.1, 0.55, 4.6, 1.58, "bitiş +10 dk / oturum_bitir")
     ok(ax, 6.8, 2.35, 7.9, 2.35, "sinav_baslat")
     ok(ax, 7.9, 1.85, 6.8, 1.85, "+5 dk / oturum_bitir")
     ax.text(5.5, 3.6, "Aynı anda tek mod açık; açık mod bitmeden yenisi başlatılamaz.\n"
@@ -258,9 +258,9 @@ def sekil_zaman():
     for ax, (baslik, dilim) in zip(axes, [
         ("Ders yoklaması", [(-25, -15, "#dddddd", "henüz açılmadı"), (-15, 15, "#0aac23", "GELDİ (0)"),
                             (15, 30, "#fbb315", "GEÇ GELDİ (0,5)"),
-                            (30, 40, "#bbbbbb", "kapalı → okutmayan GELMEDİ (1)")]),
+                            (30, 35, "#bbbbbb", "kapalı"), (35, 60, "#84b9f3", "ÇIKIŞ OKUTMASI (50 dk'lık ders)")]),
         ("Sınav", [(-25, -15, "#dddddd", "henüz açılmadı"), (-15, 5, "#0aac23", "GİRDİ + plandaki koltuk"),
-                   (5, 40, "#bbbbbb", "kapalı → girmeyen GELMEDİ")])]):
+                   (5, 60, "#bbbbbb", "kapalı → girmeyen GELMEDİ")])]):
         for a, b, r, m in dilim:
             ax.barh(0, b - a, left=a, color=r, height=0.6, edgecolor="white", lw=2)
             ax.text((a + b) / 2, 0, m, ha="center", va="center", fontsize=8, color="#111")
@@ -269,7 +269,7 @@ def sekil_zaman():
         for s in ["top", "right", "left"]:
             ax.spines[s].set_visible(False)
     axes[1].set_xlabel("başlangıç saatinden itibaren dakika (başlangıç saatini hoca siteden girer)")
-    axes[1].set_xlim(-25, 40)
+    axes[1].set_xlim(-25, 60)
     fig.suptitle("Zaman kuralları", x=0.01, ha="left", fontsize=12, weight="bold")
     fig.tight_layout()
     fig.savefig(SEK / "zaman.png", dpi=170, bbox_inches="tight")
@@ -288,8 +288,8 @@ p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
 p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
-p(f"Sürüm 3 (dal donanımsızV3): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + kontrol düzeltmeleri; "
-  "donanım testleri (Adım 10) kartlar gelince.", "kapak2")
+p(f"Sürüm 4 (dal DonanımsızV4): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + çıkış okutması; "
+  "devre kuruldu, bu sürümün donanım testi (Adım 10) sürüyor.", "kapak2")
 p(f"Otomatik testler: C++ birim {C_GECEN}/{C_TOPLAM} · Python (site + haberleşme) {PY[0]}/{PY[1]}", "kapak2")
 hikaye.append(PageBreak())
 
@@ -313,7 +313,8 @@ tablo([["Mod", "Ne yapar"],
        ["Tanıma (bekleme)", "Mod seçilmemişken okutma: eşleşme varsa ekranda öğrenci bilgileri + yeşil LED; yoksa hata "
                             "mesajı + kırmızı LED yanıp söner + buzzer öter."],
        ["Ders Yoklama", "Başlangıçtan 15 dk önce açılır; ilk 15 dk GELDİ (0 devamsızlık), sonraki 15 dk GEÇ GELDİ (0,5); "
-                        "30. dakikada kapanır, okutmayan GELMEDİ (1). Tablo cihazda ve sitede canlı güncellenir."],
+                        "30. dakikada giriş kapanır, okutmayan GELMEDİ (1). Çıkış okutması zorunludur (bitiş "
+                        "−15 … +10 dk); okutmayan GELDİ 0,5, GEÇ GELDİ 1 devamsızlık alır. Tablo cihazda ve sitede canlı güncellenir."],
        ["Sınav", "Salon (satır × sütun) siteden girilir. Başlangıçtan 15 dk önce ile 5 dk sonra arası okutma = "
                  "yoklama + koltuk. Önceki sınavlarda sağ/sol/ön/arka komşu olanlar yine komşu olmaz."]],
       [3.2, 13.3])
@@ -392,12 +393,17 @@ gorsel(SEK / "zaman.png", 16.5, "Şekil 7 — Ders ve sınav zaman kuralları")
 maddeler(["Site: ders + <b>başlangıç saati</b> (<font name='Mono'>yoklama_baslat</font>). Oturum o saate göre işler; "
           "yoklama başlangıçtan <b>en erken 15 dk önce</b> açılır (daha önceki okutma \"henüz açılmadı\").",
           "Her okutmada <font name='Mono'>/&lt;DERS&gt;/yoklama_YYYYMMDD_HHMM.csv</font> yeniden yazılır "
-          "(numara;ad;soyad;durum;saat;devamsizlik).",
-          "30. dakikada otomatik kapanış: BEKLENİYOR olanlar GELMEDİ (1); <font name='Mono'>/&lt;DERS&gt;/devamsizlik.csv"
+          "(numara;ad;soyad;durum;saat;devamsizlik;cikis_saati).",
+          "30. dakikada yalnız giriş kapanır: BEKLENİYOR olanlar GELMEDİ (1). Ders süresi en az 50 dk'dır.",
+          "<b>Çıkış okutması</b> ders bitiminden 15 dk önce açılır, 10 dk sonra kapanır. Okutan: GELDİ 0, GEÇ GELDİ 0,5; "
+          "okutmayan: 0,5 ve 1. Girişi olmayan çıkış okutamaz.",
+          "<b>Dersi erken bitir</b> (<font name='Mono'>ders_erken_bitir</font>): en erken 50. dakikada; bitiş o an olur, "
+          "çıkış hemen açılır.",
+          "Bitişten 10 dk sonra oturum kendiliğinden kapanır; <font name='Mono'>/&lt;DERS&gt;/devamsizlik.csv"
           "</font> dönem toplamına eklenir.",
           "İkinci okutma \"Zaten kayıtlı\", başka dersin öğrencisi \"Bu derse kayıtlı değilsiniz\"."])
 gorsel(CIK / "5_DersYoklama" / "oturum1_zaman_cizelgesi.png", 16.5,
-       "Şekil 8 — Simülasyon: bir dersin tüm okutmaları ve kararları (5 haftalık simülasyonda 8/8 bağımsız kontrol)")
+       "Şekil 8 — Simülasyon: bir dersin tüm okutmaları ve kararları (5 haftalık simülasyonda 9/9 bağımsız kontrol)")
 h2("3.5 Sınav Modu (Adım 6b)")
 maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'>sinav_baslat</font>). Cihaz o dersin "
           "<font name='Mono'>sinav_gecmisi.csv</font>'sini okuyup <b>oturma planını</b> hazırlar ve "
@@ -408,7 +414,7 @@ maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'
           "Elektrik kesilirse aynı plan ve girenler dosyalardan geri yüklenir."])
 gorsel(CIK / "6b_SinavModu" / "sinav_duzenleri.png", 16.5,
        "Şekil 9 — Simülasyon: 4 ardışık sınavın gerçek oturma düzenleri (hiçbirinde çakışma yok)")
-h2("3.6 Yönetim ve güvenlik (sürüm 2–3)")
+h2("3.6 Yönetim ve güvenlik (sürüm 2–4)")
 tablo([["Konu", "Davranış"],
        ["Saat güvenliği", "Saat 2025'ten eskiyse (RTC pilsiz + elektrik kesintisi) OLED'de \"SAATİ EŞİTLEYİN\" ve sarı LED, "
                           "sitede uyarı; saat eşitlenmeden yoklama/sınav başlatılamaz."],
@@ -422,6 +428,9 @@ tablo([["Konu", "Davranış"],
        ["Başlatma aralığı (V3)", "Başlangıç en fazla 30 dk sonrası olabilir; süresi dolmuş başlangıç (yoklamada +30, "
                                  "sınavda +5 dk) reddedilir. Sitede ret sebebi görünür, yoklamada açılış geri sayımı."],
        ["Koltuk yetersiz (V3)", "Öğrenci sayısı koltuk sayısından fazlaysa sınav başlamaz; sitede düğme pasif."],
+       ["Excel'den liste (V4)", "Öğrenci listesi .xlsx (Numara, Ad, Soyad) ya da CSV olarak yüklenir; okunan ve atlanan "
+                                "satır sayısı gösterilir. Örnekler: WindowsKurulum/ornek_excel."],
+       ["Oturumu bitir (V4)", "Ders açıkken onay ister: çıkış okutmalarını beklemeden kapatır, okutmayanlara devamsızlık yazar."],
        ["Bellek", "Olay günlüğü en çok 120 olay; sınav geçmişi satır satır okunup N×N bayt matrisine yazılır."]],
       [3.4, 13.1])
 hikaye.append(PageBreak())
@@ -537,12 +546,12 @@ tablo([["Dosya", "Biçim (';' ayırıcı, UTF-8)", "Ne zaman yazılır"],
        ["/dersler.csv", "kod;ad", "ders_ekle"],
        ["/sablonlar.csv", "sablon_id;numara;ad;soyad", "her yeni parmak kaydında"],
        ["/&lt;DERS&gt;/ogrenciler.csv", "sablon_id;numara;ad;soyad (0 = kayıtsız)", "ders_ekle, kayıt"],
-       ["/&lt;DERS&gt;/yoklama_&lt;tarih_saat&gt;.csv", "numara;ad;soyad;durum;saat;devamsizlik", "her okutma, kapanış"],
-       ["/&lt;DERS&gt;/devamsizlik.csv", "numara;ad;soyad;toplam;oturum;geldi;gec;gelmedi", "yoklama kapanışı"],
+       ["/&lt;DERS&gt;/yoklama_&lt;tarih_saat&gt;.csv", "numara;ad;soyad;durum;saat;devamsizlik;cikis_saati", "her okutma, kapanış"],
+       ["/&lt;DERS&gt;/devamsizlik.csv", "numara;ad;soyad;toplam;oturum;geldi;gec;gelmedi;cikis_yok", "yoklama kapanışı"],
        ["/&lt;DERS&gt;/sinav_&lt;tarih_saat&gt;.csv", "numara;ad;soyad;durum;koltuk;saat", "her giriş, kapanış"],
        ["/&lt;DERS&gt;/sinav_&lt;tarih_saat&gt;_plan.csv", "koltuk;numara", "sınav başlangıcı"],
        ["/&lt;DERS&gt;/sinav_gecmisi.csv", "numara1;numara2;sinav", "sınav kapanışı (oturanların komşu çiftleri)"],
-       ["/oturum.json", "{tur, ders, baslangic, satir, sutun}", "açık oturum varken (yeniden başlatma için)"]],
+       ["/oturum.json", "{tur, ders, baslangic, bitis, satir, sutun}", "açık oturum varken (yeniden başlatma için)"]],
       [5.3, 6.4, 4.8])
 
 h2("5.6 HTTP API")
@@ -552,8 +561,8 @@ tablo([["Uç", "İçerik"],
        ["GET /api/dersler · /api/ogrenciler?ders=", "ders listesi; dersin öğrencileri ve şablon numaraları"],
        ["GET /api/tablo", "açık ya da son ders yoklaması / sınav tablosu (sınavda salon ve koltuklar)"],
        ["GET /api/dosyalar?ders= · /api/dosya?yol=", "ders klasörü; dosyanın kendisi (CSV/Excel indirme)"],
-       ["POST /api/komut", "ders_ekle (uyarılarla), kayit_baslat/atla/bitir, yoklama_baslat, sinav_baslat, oturum_bitir, "
-                           "saat_ayarla, ogrenci_sil, ders_sil, sensor_temizle"],
+       ["POST /api/komut", "ders_ekle (uyarılarla), kayit_baslat/atla/bitir, yoklama_baslat (sure_dk), ders_erken_bitir, sinav_baslat, "
+                           "oturum_bitir, saat_ayarla, ogrenci_sil, ders_sil, sensor_temizle"],
        ["POST /api/komut (yalnız sanal)", "sahte_okut, zaman_ilerlet, hiz, sim_bilgi"]],
       [5.6, 10.9])
 kod("""POST /api/komut
@@ -566,7 +575,7 @@ hikaye.append(PageBreak())
 
 # 6 -------------------------------------------------------------------------
 h1("6. Site (Streamlit)")
-p("Site Mac'te çalışır ve yalnız cihazın API'sini kullanır: adres gerçek cihaz (<font name='Mono'>http://192.168.4.1"
+p("Site bilgisayarda (Mac ya da Windows) çalışır ve yalnız cihazın API'sini kullanır: adres gerçek cihaz (<font name='Mono'>http://192.168.4.1"
   "</font>) ya da sanal cihaz (<font name='Mono'>http://127.0.0.1:8080</font>) olabilir. Canlı bölümler "
   "<font name='Mono'>st.fragment(run_every=1)</font> ile her saniye yalnız kendini yeniler. Sayfalar: Genel bakış, "
   "Dersler, Kayıt Modu, Ders Yoklama, Sınav, Dosyalar ve raporlar (CSV + Excel indirme).")
@@ -588,9 +597,9 @@ ADLAR = {"0_Iskelet": "0 İskelet", "1_ParmakIziOkuma": "1 Parmak izi okuma", "2
          "7_Haberlesme": "7 Haberleşme", "8_Site": "8 Site"}
 DENEY = {"1_ParmakIziOkuma": "5 × 500 sentetik okutma", "2_KayitModu": "2 ders × 50 kayıt, 8 dosya kontrolü × 20 tohum",
          "3_Karsilastirma": "200 okutma, %100 doğru", "4_GeriBildirim": "4 gürültü × 400 okutma, geri bildirim %100",
-         "5_DersYoklama": "5 haftalık oturum, 8 bağımsız kontrol", "6a_OturmaAlgoritmasi": "4 senaryo × 8 sınav × 100 tohum",
+         "5_DersYoklama": "5 haftalık oturum, 9 bağımsız kontrol", "6a_OturmaAlgoritmasi": "4 senaryo × 8 sınav × 100 tohum",
          "6b_SinavModu": "4 ardışık sınav, 10 bağımsız kontrol", "7_Haberlesme": "2000 istek, okutma→site ≤ 1,4 sn",
-         "8_Site": "uçtan uca senaryo 7/7 + 6 ekran görüntüsü", "0_Iskelet": "11 ortam derlemesi"}
+         "8_Site": "uçtan uca senaryo + 6 ekran görüntüsü", "0_Iskelet": "11 ortam derlemesi"}
 sat = [["Adım", "Birim testleri (C++)", "Python testleri", "Simülasyon / deney"]]
 for k, ad in ADLAR.items():
     b = TESTLER.get((k, "birim_testleri.csv"))
@@ -606,6 +615,7 @@ p("Her adımın ayrıntılı raporu, tabloları ve görselleri <font name='Mono'
 
 # 8 -------------------------------------------------------------------------
 h1("8. Çalıştırma kılavuzu (Mac)")
+p("Windows ve gerçek devre için: <font name='Mono'>WindowsKurulum/WINDOWS_KURULUM.md</font>.")
 h3("Bir kez: ortam")
 kod("""brew install platformio                 # (kurulu)   python3.13 -m venv .venv
 .venv/bin/pip install streamlit pandas openpyxl requests matplotlib reportlab pytest playwright""")
@@ -632,8 +642,9 @@ maddeler([
     "(hedef: parmaktan ekrana < 1,5 sn).",
     "Yanlış red / yanlış kabul oranları gerçek parmaklarla ölçülmedi; deneyler sistemin her sonucu doğru işlediğini "
     "gösterir, sensörün doğruluğunu değil.",
-    "TOUCH pininin aktif seviyesi, buzzer seviyesi, OLED adresi ve RTC Adım 10'da modül programlarıyla doğrulanacak "
-    "(<font name='Mono'>Planlama/DONANIM_ICIN.md</font>).",
+    "Devir teslim testinde (30.11.2026) ölçülenler: OLED 0x3C, RTC 0x68, buzzer HIGH ile öter, sensör kapasitesi 150, "
+    "T-OUT parmak varken 0. Ana program T-OUT'u kullanmaz (FP_TOUCH_VAR 0). Butonlar devreden çıkarıldı. "
+    "Bu sürüm gerçek kartta henüz denenmedi (<font name='Mono'>Planlama/DONANIM_ICIN.md</font>).",
     "Wi-Fi üzerinden API süreleri ve 2 saatlik kesintisiz çalışma gerçek cihazda ölçülecek.",
     "Salon tek kişilik koltuk ızgarasıdır; çapraz komşuluk sayılmaz (istenirse oturma modülünde tek değişiklik).",
 ])

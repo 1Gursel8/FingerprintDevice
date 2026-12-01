@@ -1,0 +1,14 @@
+﻿Adım;Durum;Ayrıntı
+10 kişilik Excel siteden yüklendi;GEÇTİ;
+10 öğrencinin parmağı kaydedildi;GEÇTİ;20 okutma
+5 kişilik Excel yüklendi: 5'i de okutmasız tanınıyor;GEÇTİ;sensörde hâlâ 10 parmak izi
+90 dk'lık ders başlatıldı;GEÇTİ;Yoklama: BLM4021 2026-12-04 13:05, 90 dk (çıkış 14:20–14:45)
+Girişler: 3 geldi, 2 geç;GEÇTİ;
+30. dk'dan sonra oturum açık, gelen kabul edilmiyor;GEÇTİ;
+Çıkış açılmadan okutma çıkış sayılmıyor;GEÇTİ;
+50. dk'dan önce erken bitirme reddedildi;GEÇTİ;
+Siteden erken bitirildi, çıkış hemen açıldı;GEÇTİ;2026-12-04 14:00:05
+Çıkış okutmaları (2 geldi, 1 geç);GEÇTİ;
+Bitişten 10 dk sonra oturum kendiliğinden kapandı;GEÇTİ;
+Devamsızlıklar: 0, 0, 0,5 (geldi/çıkışsız), 0,5, 1 (geç/çıkışsız), 1 (gelmedi);GEÇTİ;{'01': 0, '02': 0, '03': 0.5, '04': 0.5, '05': 1, '06': 1, '07': 1, '08': 1, '09': 1, '10': 1}
+Sitede hata kutusu yok;GEÇTİ;

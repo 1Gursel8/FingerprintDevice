@@ -108,10 +108,17 @@ try:
     adim("Ders Yoklama: 15 geldi + 6 geç, tablo canlı", say.get("GELDI") == 15 and say.get("GEC_GELDI") == 6, str(say))
     goruntu("s3_genel.png", "Genel bakış", "Canlı olay akışı", 950)
     goruntu("s4_yoklama.png", "Ders Yoklama", "Geç geldi", 1250)
-    c.zaman_ilerlet(15 * 60)   # 30. dakika geçti → otomatik kapanış
+    c.zaman_ilerlet(15 * 60)   # 30. dakika geçti → yalnız giriş kapanır
+    time.sleep(1.5)
+    adim("30. dakikada yalnız giriş kapanır, oturum açık kalır", c.durum()["mod"] == "DERS")
+    c.zaman_ilerlet(10 * 60)   # ≈10:11 → çıkış penceresi (10:05–10:30)
+    for n in (1, 2, 16):
+        okut(f"990110{n:02d}", 1.3)
+    adim("Çıkış okutmaları alındı", c.durum()["oturum"]["cikan"] == 3, f"{c.durum()['oturum']['cikan']} çıkış")
+    c.zaman_ilerlet(20 * 60)   # bitiş (10:20) + 10 dk geçti → otomatik kapanış
     time.sleep(1.5)
     d = c.durum()
-    adim("30. dakikada otomatik kapanış", d["mod"] == "BEKLEME", d["mod"])
+    adim("Ders bitiminden 10 dk sonra otomatik kapanış", d["mod"] == "BEKLEME", d["mod"])
     goruntu("s5_dosyalar.png", "Dosyalar ve raporlar", "Excel indir", 1150)
     # d) Sınav: başlangıç = şimdi + 10 dk, 5×7 salon
     simdi = c.durum()["saat"]

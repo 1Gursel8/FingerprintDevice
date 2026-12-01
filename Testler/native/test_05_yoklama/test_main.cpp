@@ -23,9 +23,11 @@ void test_kural_sinirlari() {
     TEST_ASSERT_EQUAL(YoklamaDurumu::GEC_GELDI, yoklamaKurali(15 * 60));  // 15:00
     TEST_ASSERT_EQUAL(YoklamaDurumu::GEC_GELDI, yoklamaKurali(30 * 60 - 1));
     TEST_ASSERT_EQUAL(YoklamaDurumu::GELMEDI, yoklamaKurali(30 * 60));    // 30:00 kapalı
-    TEST_ASSERT_EQUAL_FLOAT(0.0, devamsizlikDegeri(YoklamaDurumu::GELDI));
-    TEST_ASSERT_EQUAL_FLOAT(0.5, devamsizlikDegeri(YoklamaDurumu::GEC_GELDI));
-    TEST_ASSERT_EQUAL_FLOAT(1.0, devamsizlikDegeri(YoklamaDurumu::GELMEDI));
+    TEST_ASSERT_EQUAL_FLOAT(0.0, devamsizlikDegeri(YoklamaDurumu::GELDI, true));
+    TEST_ASSERT_EQUAL_FLOAT(0.5, devamsizlikDegeri(YoklamaDurumu::GELDI, false));       // çıkış okutmadı
+    TEST_ASSERT_EQUAL_FLOAT(0.5, devamsizlikDegeri(YoklamaDurumu::GEC_GELDI, true));
+    TEST_ASSERT_EQUAL_FLOAT(1.0, devamsizlikDegeri(YoklamaDurumu::GEC_GELDI, false));   // çıkış okutmadı
+    TEST_ASSERT_EQUAL_FLOAT(1.0, devamsizlikDegeri(YoklamaDurumu::GELMEDI, false));
 }
 
 // Düzenek: 4 öğrencili ders, şablonlar doğrudan; cihaz + sanal saat
@@ -75,7 +77,8 @@ void test_baslat_dosya() {
     TEST_ASSERT_TRUE(d.depo.var("/oturum.json"));
 }
 
-// Tam senaryo: önce gelen, zamanında, geç, kapalı, ders dışı, iki kez okutma; 30. dk otomatik kapanış
+// Tam senaryo: önce gelen, zamanında, geç, kapalı, ders dışı, iki kez okutma; 30. dk giriş kapanışı,
+// çıkış okutmaları, bitişten 10 dk sonra otomatik kapanış
 void test_ders_senaryosu() {
     Duzenek d;
     d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
@@ -97,11 +100,41 @@ void test_ders_senaryosu() {
     TEST_ASSERT_EQUAL_STRING("TANINMADI", d.sonDurum().c_str());
     // dosya canlı güncel
     TEST_ASSERT_EQUAL_STRING("GELDI", d.satir(dosya, "99011001")[3].c_str());
-    TEST_ASSERT_EQUAL_STRING("0.5", d.satir(dosya, "99011003")[5].c_str());
+    TEST_ASSERT_EQUAL_STRING("", d.satir(dosya, "99011003")[5].c_str());   // çıkışa kadar belli değil
     TEST_ASSERT_EQUAL_STRING("BEKLENIYOR", d.satir(dosya, "99011004")[3].c_str());
-    // 30. dakika: otomatik kapanış
+    // 30. dakika: yalnız GİRİŞ kapanır, oturum açık kalır
     d.saateGit(T13 + 30 * 60 + 2);
+    TEST_ASSERT_EQUAL(Mod::DERS, d.cihaz.mod());
+    TEST_ASSERT_TRUE(d.depo.var("/oturum.json"));
+    TEST_ASSERT_FALSE(d.depo.var("/BLM4021/devamsizlik.csv"));
+    d.okut(1004);                                  // giriş kapandıktan sonra gelen
+    TEST_ASSERT_EQUAL_STRING("KAPALI", d.sonDurum().c_str());
+    TEST_ASSERT_EQUAL_STRING("GELMEDI", d.satir(dosya, "99011004")[3].c_str());
+    // Çıkış: 13:50 bitiş → 13:35'te açılır. 1001 (geldi) ve 1003 (geç) okutur, 1002 (geldi) okutmaz
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("ZATEN_VAR", d.sonDurum().c_str());   // 13:30: çıkış henüz açılmadı
+    d.saateGit(T13 + 36 * 60);
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("CIKIS_ALINDI", d.sonDurum().c_str());
+    TEST_ASSERT_EQUAL(Renk::YESIL, d.cihaz.ekran().renk);
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("ZATEN_CIKTI", d.sonDurum().c_str());
+    d.okut(1004);                                  // girişi olmayan çıkış okutamaz
+    TEST_ASSERT_EQUAL_STRING("KAPALI", d.sonDurum().c_str());
+    d.saateGit(T13 + 58 * 60);                     // bitişten 8 dk sonra: hâlâ açık
+    d.okut(1003);
+    TEST_ASSERT_EQUAL_STRING("CIKIS_ALINDI", d.sonDurum().c_str());
+    TEST_ASSERT_EQUAL_STRING("0", d.satir(dosya, "99011001")[5].c_str());
+    TEST_ASSERT_EQUAL_STRING("", d.satir(dosya, "99011002")[5].c_str());
+    TEST_ASSERT_EQUAL(Mod::DERS, d.cihaz.mod());
+    // Bitişten 10 dk sonra (14:00) otomatik kapanış
+    d.saateGit(T13 + 60 * 60 + 2);
     TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
+    TEST_ASSERT_EQUAL_STRING("0.5", d.satir(dosya, "99011002")[5].c_str());   // geldi, çıkış yok
+    TEST_ASSERT_EQUAL_STRING("0.5", d.satir(dosya, "99011003")[5].c_str());   // geç, çıkış var
+    TEST_ASSERT_EQUAL_STRING("13:36", d.satir(dosya, "99011001")[6].substr(0, 5).c_str());
+    TEST_ASSERT_EQUAL_STRING("1", d.satir("/BLM4021/devamsizlik.csv", "99011002")[8].c_str());   // cikis_yok
+    TEST_ASSERT_EQUAL_STRING("0", d.satir("/BLM4021/devamsizlik.csv", "99011004")[8].c_str());   // gelmeyen sayılmaz
     TEST_ASSERT_EQUAL_STRING("GELMEDI", d.satir(dosya, "99011004")[3].c_str());
     TEST_ASSERT_EQUAL_STRING("1", d.satir(dosya, "99011004")[5].c_str());
     TEST_ASSERT_FALSE(d.depo.var("/oturum.json"));
@@ -123,7 +156,7 @@ void test_geldi_ekran() {
     TEST_ASSERT_TRUE(goruldu);
 }
 
-// İki oturum: devamsızlık toplanır (0 + 0,5; 1 + 1)
+// İki oturum: devamsızlık toplanır (geç + çıkış yok = 1, iki kez; gelmedi 1 + 1)
 void test_devamsizlik_birikir() {
     Duzenek d;
     d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00"})");
@@ -137,7 +170,7 @@ void test_devamsizlik_birikir() {
     d.komut(R"({"komut":"oturum_bitir"})");
     auto s1 = d.satir("/BLM4021/devamsizlik.csv", "99011001");
     auto s2 = d.satir("/BLM4021/devamsizlik.csv", "99011002");
-    TEST_ASSERT_EQUAL_STRING("1", s1[3].c_str());   // 0,5 + 0,5
+    TEST_ASSERT_EQUAL_STRING("2", s1[3].c_str());   // 1 + 1 (geç geldi, çıkış okutmadı)
     TEST_ASSERT_EQUAL_STRING("2", s1[4].c_str());   // 2 oturum
     TEST_ASSERT_EQUAL_STRING("2", s1[6].c_str());   // 2 geç
     TEST_ASSERT_EQUAL_STRING("2", s2[3].c_str());   // 1 + 1
@@ -196,6 +229,138 @@ void test_ayni_yoklama_tekrar() {
     TEST_ASSERT_EQUAL_STRING("1", d.satir("/BLM4021/devamsizlik.csv", "99011001")[4].c_str());   // 1 oturum
 }
 
+// Çıkış penceresinin sınırları: bitiş −15:00 dahil, bitiş +10:00 hariç
+void test_cikis_sinirlari() {
+    Duzenek d;
+    DersYoklama& y = d.cihaz.yoklama();
+    YoklamaSatiri s;
+    const int64_t bitis = T13 + 90 * 60;
+    TEST_ASSERT_TRUE(y.baslat("BLM4021", T13, 90));
+    for (const char* n : {"99011001", "99011002", "99011003"}) y.okutma(n, T13, s);
+    TEST_ASSERT_EQUAL(OkutmaKarari::ZATEN_VAR, y.okutma("99011001", bitis - 15 * 60 - 1, s));
+    TEST_ASSERT_EQUAL(OkutmaKarari::CIKIS_ALINDI, y.okutma("99011001", bitis - 15 * 60, s));
+    TEST_ASSERT_EQUAL_INT64(bitis - 15 * 60, s.cikis);
+    TEST_ASSERT_EQUAL(OkutmaKarari::CIKIS_ALINDI, y.okutma("99011002", bitis + 10 * 60 - 1, s));
+    TEST_ASSERT_EQUAL(OkutmaKarari::ZATEN_VAR, y.okutma("99011003", bitis + 10 * 60, s));
+    TEST_ASSERT_FALSE(y.suresiDoldu(bitis + 10 * 60 - 1));
+    TEST_ASSERT_TRUE(y.suresiDoldu(bitis + 10 * 60));
+    TEST_ASSERT_EQUAL_INT(2, y.cikanSayisi());
+}
+
+// Beş durumun hepsi: devamsızlık dosyasındaki değerler (0 / 0,5 / 0,5 / 1 / 1)
+void test_cikis_devamsizlik_tablosu() {
+    for (int durum = 0; durum < 5; durum++) {
+        Duzenek d;
+        DersYoklama& y = d.cihaz.yoklama();
+        YoklamaSatiri s;
+        y.baslat("BLM4021", T13, 50);
+        if (durum < 2) y.okutma("99011001", T13 + 60, s);               // geldi
+        else if (durum < 4) y.okutma("99011001", T13 + 20 * 60, s);     // geç
+        if (durum == 0 || durum == 2) y.okutma("99011001", T13 + 50 * 60, s);   // çıkış okuttu
+        y.kapat();
+        const char* beklenen[] = {"0", "0.5", "0.5", "1", "1"};
+        TEST_ASSERT_EQUAL_STRING(beklenen[durum], d.satir("/BLM4021/devamsizlik.csv", "99011001")[3].c_str());
+        TEST_ASSERT_EQUAL_STRING(beklenen[durum], d.satir(y.dosya(), "99011001")[5].c_str());
+    }
+}
+
+// Ders süresi 50–300 dk; süre verilmezse 50
+void test_ders_suresi_siniri() {
+    Duzenek d;
+    auto baslat = [&](int sure) {
+        return d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00","sure_dk":)" +
+                       std::to_string(sure) + "}");
+    };
+    TEST_ASSERT_TRUE(baslat(49).find("50–300") != std::string::npos);
+    TEST_ASSERT_TRUE(baslat(301).find("50–300") != std::string::npos);
+    TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
+    TEST_ASSERT_TRUE(baslat(110).find("14:35–15:00") != std::string::npos);   // bitiş 14:50 → çıkış 14:35–15:00
+    TEST_ASSERT_EQUAL_INT64(T13 + 110 * 60, d.cihaz.yoklama().bitis());
+}
+
+// Erken bitirme: 50. dk'dan önce ret; sonra çıkış hemen açılır, 10 dk sonra oturum kapanır
+void test_erken_bitirme() {
+    Duzenek d;
+    const std::string bitir = R"({"komut":"ders_erken_bitir"})";
+    TEST_ASSERT_TRUE(d.komut(bitir).find("Açık ders yok") != std::string::npos);
+    d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00","sure_dk":120})");
+    d.okut(1001);
+    d.okut(1002);
+    d.saateGit(T13 + 50 * 60 - 5);
+    TEST_ASSERT_TRUE(d.komut(bitir).find("en erken 13:50") != std::string::npos);
+    d.saateGit(T13 + 60 * 60);
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("ZATEN_VAR", d.sonDurum().c_str());      // planlanan çıkış 14:45
+    int64_t an = d.simdi;
+    TEST_ASSERT_TRUE(d.komut(bitir).find("true") != std::string::npos);
+    TEST_ASSERT_TRUE(d.komut(bitir).find("zaten bitti") != std::string::npos);
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("CIKIS_ALINDI", d.sonDurum().c_str());
+    d.saateGit(an + 10 * 60 - 1);
+    TEST_ASSERT_EQUAL(Mod::DERS, d.cihaz.mod());
+    d.saateGit(an + 10 * 60 + 1);
+    TEST_ASSERT_EQUAL(Mod::BEKLEME, d.cihaz.mod());
+    TEST_ASSERT_EQUAL_STRING("0", d.satir("/BLM4021/devamsizlik.csv", "99011001")[3].c_str());
+    TEST_ASSERT_EQUAL_STRING("0.5", d.satir("/BLM4021/devamsizlik.csv", "99011002")[3].c_str());
+}
+
+// Elektrik kesintisi: erken bitiş ve alınmış çıkış korunur; çıkış ikinci kez alınmaz
+void test_cikis_yeniden_baslatma() {
+    Duzenek d;
+    d.komut(R"({"komut":"yoklama_baslat","ders":"BLM4021","baslangic":"2026-12-04 13:00","sure_dk":120})");
+    d.okut(1001);
+    d.okut(1002);
+    d.saateGit(T13 + 55 * 60);
+    d.komut(R"({"komut":"ders_erken_bitir"})");
+    int64_t bitis = d.cihaz.yoklama().bitis();
+    d.okut(1001);
+    SahteGeriBildirim gb2;
+    Cihaz c2(d.sensor, gb2, d.depo);
+    c2.baslat(0, d.simdi);
+    c2.adim(10, d.simdi);
+    TEST_ASSERT_EQUAL(Mod::DERS, c2.mod());
+    TEST_ASSERT_EQUAL_INT64(bitis, c2.yoklama().bitis());
+    YoklamaSatiri s;
+    TEST_ASSERT_EQUAL(OkutmaKarari::ZATEN_CIKTI, c2.yoklama().okutma("99011001", d.simdi, s));
+    TEST_ASSERT_EQUAL(OkutmaKarari::CIKIS_ALINDI, c2.yoklama().okutma("99011002", d.simdi, s));
+}
+
+// V3'ten kalan dosyalar (çıkış sütunları ve bitiş bilgisi yok) yeni sürümde okunur, toplamlar korunur
+void test_eski_dosya_uyumu() {
+    Duzenek d(false);
+    d.depo.yaz("/BLM4021/devamsizlik.csv", "numara;ad;soyad;toplam_devamsizlik;oturum;geldi;gec_geldi;gelmedi\n"
+                                           "99011001;Ahmet;Yılmaz;1.5;3;1;1;1\n");
+    d.depo.yaz("/BLM4021/yoklama_20261204_1300.csv", "numara;ad;soyad;durum;saat;devamsizlik\n"
+                                                     "99011001;Ahmet;Yılmaz;GELDI;13:02:00;0\n");
+    d.depo.yaz("/oturum.json", R"({"tur":"DERS","ders":"BLM4021","baslangic":1796389200})");
+    d.simdi = T13 + 40 * 60;
+    d.cihaz.baslat(d.ms, d.simdi);
+    TEST_ASSERT_EQUAL(Mod::DERS, d.cihaz.mod());
+    TEST_ASSERT_EQUAL_INT64(T13 + 50 * 60, d.cihaz.yoklama().bitis());
+    d.okut(1001);
+    TEST_ASSERT_EQUAL_STRING("CIKIS_ALINDI", d.sonDurum().c_str());
+    d.saateGit(T13 + 60 * 60 + 1);
+    auto s = d.satir("/BLM4021/devamsizlik.csv", "99011001");
+    TEST_ASSERT_EQUAL_STRING("1.5", s[3].c_str());
+    TEST_ASSERT_EQUAL_STRING("4", s[4].c_str());
+    TEST_ASSERT_EQUAL_STRING("0", s[8].c_str());
+}
+
+// Gece yarısını aşan derste yeniden başlatma: saatler doğru güne yerleşir
+void test_gece_yarisi_yeniden_baslatma() {
+    Duzenek d(false);
+    const int64_t bas = T13 + 10 * 3600 + 30 * 60;   // 23:30
+    YoklamaSatiri s;
+    DersYoklama y(d.cihaz.veri(), d.depo);
+    y.baslat("BLM4021", bas, 60);                    // bitiş 00:30
+    y.okutma("99011001", bas + 60, s);
+    y.okutma("99011001", bas + 50 * 60, s);          // çıkış 00:20 (ertesi gün)
+    DersYoklama y2(d.cihaz.veri(), d.depo);
+    y2.devamEt("BLM4021", bas, y.bitis());
+    TEST_ASSERT_EQUAL_INT64(bas + 60, y2.tablo()[0].zaman);
+    TEST_ASSERT_EQUAL_INT64(bas + 50 * 60, y2.tablo()[0].cikis);
+}
+
 // Başlangıç 30 dk'dan ileride ya da yoklama süresi (30 dk) dolmuşsa oturum başlamaz
 void test_baslatma_zaman_siniri() {
     Duzenek d;   // cihaz saati 12:58
@@ -222,5 +387,12 @@ int main() {
     RUN_TEST(test_erken_okutma_siniri);
     RUN_TEST(test_ayni_yoklama_tekrar);
     RUN_TEST(test_baslatma_zaman_siniri);
+    RUN_TEST(test_cikis_sinirlari);
+    RUN_TEST(test_cikis_devamsizlik_tablosu);
+    RUN_TEST(test_ders_suresi_siniri);
+    RUN_TEST(test_erken_bitirme);
+    RUN_TEST(test_cikis_yeniden_baslatma);
+    RUN_TEST(test_eski_dosya_uyumu);
+    RUN_TEST(test_gece_yarisi_yeniden_baslatma);
     return UNITY_END();
 }

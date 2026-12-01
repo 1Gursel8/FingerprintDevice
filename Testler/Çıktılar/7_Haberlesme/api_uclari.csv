@@ -6,5 +6,5 @@ GET;/api/ogrenciler?ders=KOD;dersin öğrencileri ve şablon numaraları
 GET;/api/tablo;açık ya da son yoklama / sınav tablosu (sınavda salon ve koltuklar)
 GET;/api/dosyalar?ders=KOD;ders klasöründeki dosyalar
 GET;/api/dosya?yol=/KOD/x.csv;dosyanın kendisi (CSV) — Excel/CSV indirme için
-POST;/api/komut;ders_ekle, kayit_baslat/atla/bitir, yoklama_baslat, sinav_baslat, oturum_bitir, saat_ayarla
+POST;/api/komut;ders_ekle, kayit_baslat/atla/bitir, yoklama_baslat (sure_dk), ders_erken_bitir, sinav_baslat, oturum_bitir, saat_ayarla
 POST;/api/komut (yalnız sanal);sahte_okut, zaman_ilerlet, hiz, sim_bilgi

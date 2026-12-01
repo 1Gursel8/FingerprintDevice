@@ -4,6 +4,10 @@
 > **Güvenlik:** `yeniKonusma/DEVRE_YAPISI.md` §0'daki beş kural (her şey 3V3; kablo takarken USB çıkar; AS608 renklerine güvenme;
 > DS3231 şarj direnci sökülmeden pil yok; modülleri teker teker ekle + kısa devre ölçümü).
 
+> **Windows PC'de çalışılacaksa:** `WindowsKurulum/WINDOWS_KURULUM.md` (kurulum, kablo tablosu, modül testleri, arıza tablosu).
+> **Güncel devre (30.11.2026):** butonlar kaldırıldı (`ornek_06` atlanır), `FP_TOUCH_VAR 0`. Sensörde kayıt varsa
+> `ornek_08`'de `k 1` **kullanılmaz** (1 numaranın üzerine yazar); `k 149` → `a` → `s 149` kullanılır.
+
 ## Mac hazırlığı
 - Kart USB ile takılınca: `ls /dev/cu.*` → `cu.usbserial-*` / `cu.wchusbserial*` / `cu.SLAB_USBtoUART` görünmeli.
   Görünmezse USB çipine göre sürücü: CP2102 → Silicon Labs VCP, CH340/CH9102 → WCH. Kablonun veri taşıdığından emin ol.
@@ -21,15 +25,13 @@
 | 5 | `pio run -e ornek_05_buzzer -t upload` | İlk 3 sn sessiz, sonra bip desenleri | Aktif seviye (ses ters ise `BUZZER_AKTIF_SEVIYE`) |
 | 6 | `pio run -e ornek_06_butonlar -t upload` | BTN1/BTN2 basıldı/bırakıldı | 10 basış = 10 olay |
 | 7 | `pio run -e ornek_07_rtc -t upload` | Her saniye saat; `2026-12-04 13:00` yazınca ayarlanır | Saat korunuyor mu |
-| 8 | `pio run -e ornek_08_as608 -t upload` | "AS608 bulundu"; `k 1` kaydet, `a` ara, `t` TOUCH | Kapasite, TOUCH seviyesi, arama süresi |
+| 8 | `pio run -e ornek_08_as608 -t upload` | "AS608 bulundu"; `k 149` kaydet, `s 149` sil, `a` ara, `t` TOUCH | Kapasite, TOUCH seviyesi, arama süresi |
 
 Ölçümler `yeniKonusma/DEVRE_YAPISI.md` §8 tablosuna yazılır; config.h'den farklıysa config.h güncellenir.
 
-> ⚠ **TOUCH pini:** Ana program parmağı varsayılan olarak AS608'in TOUCH/WAK çıkışından (GPIO27) algılar (`config.h`:
-> `FP_TOUCH_VAR 1`). Sensörde TOUCH pini **yoksa** ya da bağlanmadıysa cihaz parmağı **hiç algılamaz**. Bu durumda
-> `config.h`'de `#define FP_TOUCH_VAR 0` yapılır (100 ms'de bir görüntü denemesiyle algılanır). `ornek_08_as608`'de
-> `t` komutu parmak koyup kaldırırken TOUCH'ın 1/0 değiştiğini göstermelidir; göstermiyorsa 0 yapın. Ters çalışıyorsa
-> (parmak yokken 1) `FP_TOUCH_AKTIF_SEVIYE`'yi `LOW` yapın.
+> ⚠ **TOUCH pini:** Ana program TOUCH pinini **kullanmaz** (`config.h`: `FP_TOUCH_VAR 0`); parmak 100 ms'de bir görüntü denemesiyle
+> algılanır. Sensörün T-OUT'u parmak varken 0, yokken 1 verir; `ornek_08_as608`'deki `t` komutuyla görülebilir. İleride
+> kullanılmak istenirse `FP_TOUCH_VAR 1` yapılır (`FP_TOUCH_AKTIF_SEVIYE` `LOW` kalır).
 > ⚠ **Saat:** RTC'ye pil takılmadıysa her elektrik kesintisinde saat 2000'e döner; cihaz ve site "Saati eşitle" uyarısı
 > verir, eşitlenmeden yoklama/sınav başlatılamaz.
 > Bellek: seri porttan `durum` komutu `bos_bellek` yazar; Wi-Fi açık, sınav sırasında 60 KB'ın altına düşmemeli.

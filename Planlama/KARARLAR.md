@@ -23,6 +23,8 @@
 | Y14 | Saat güvenliği (V2) | Saat < 2025-01-01 ise geçersiz: OLED son satırda "SAATİ EŞİTLEYİN" + sarı LED, sitede uyarı; yoklama/sınav başlatılamaz. RTC yoksa yedek saat 2000'den başlar |
 | Y15 | Bellek (V2) | Olay günlüğü RAM'de en çok 120 olay; sınav geçmişi satır satır okunup doğrudan N×N bayt matrisine yazılır (string çifti kümesi yok) |
 | Y16 | Olay numarası (V2) | Yeniden başlatmada 1'den başlar; `/api/durum` → `acilis` her açılışta değişir, istemci buna göre baştan çeker |
+| Y17 | Devre (V4, 30.11.2026 devir teslim) | Yedek ESP32 (CP2102); tek breadboard; **butonlar kaldırıldı** (D14, D33 boş; "atla" siteden). DY50 sensör, kapasite 150, RX'te 1 kΩ. T-OUT parmak varken 0 ölçüldü; ana program T-OUT'u kullanmaz: `FP_TOUCH_VAR 0` (seviye de `LOW` yazıldı). RTC'ye pil **takılmaz** (R4 sökülmeden) |
+| Y18 | Windows (V4) | Donanım çalışması Windows PC'de: `WindowsKurulum/WINDOWS_KURULUM.md`. Sanal cihaz Winsock ile Windows için de derlenebilir (çapraz derlendi, Windows'ta denenmedi) |
 
 ## İş kuralları (kullanıcının sistemi)
 | # | Konu | Karar |
@@ -30,7 +32,7 @@
 | R1 | Kayıt Modu | Önce dersin listesi (numara;ad;soyad) yüklenir. Cihaz listeyi **sırayla** dolaşır: OLED "Sıradaki: Ad Soyad – parmağınızı okutun", 2 okutma → şablon → sonraki öğrenci. Parmak sensörde zaten varsa aynı şablon ID kullanılır, öğrenci yalnız o dersin listesine eklenir |
 | R2 | Dosya adları | Ders koduna göre klasör: `/<DERS>/ogrenciler.csv`, `/<DERS>/yoklama_<tarih>.csv`, `/<DERS>/sinav_<tarih>.csv` (+ sınav oturma geçmişi) |
 | R3 | Eşleşme geri bildirimi | Eşleşme → OLED'de öğrenci bilgisi + yeşil LED. Eşleşme yok → OLED hata mesajı + kırmızı LED yanıp söner + buzzer öter |
-| R4 | Ders Yoklama Modu | Siteden ders seçilir, **başlangıç saati girilir**. (V2: en erken −15 dk açılır) 0–15 dk **Geldi** (0 devamsızlık), 15–30 dk **Geç Geldi** (0,5), 30 dk sonra giriş kapalı; hiç gelmeyen **Gelmedi** (1). Çıkış okutması yok. Tablo ESP32'de güncellenir + siteye canlı gönderilir |
+| R4 | Ders Yoklama Modu | Siteden ders seçilir, **başlangıç saati girilir**. (V2: en erken −15 dk açılır) 0–15 dk **Geldi** (0 devamsızlık), 15–30 dk **Geç Geldi** (0,5), 30 dk sonra giriş kapalı; hiç gelmeyen **Gelmedi** (1). ~~Çıkış okutması yok~~ → **değişti (V4): R4d.** Tablo ESP32'de güncellenir + siteye canlı gönderilir |
 | R5 | Sınav Modu | Siteden ders + başlangıç saati + salon (satır × sütun, **tek kişilik koltuk**). Giriş penceresi: başlangıçtan **15 dk önce → 5 dk sonra**. Okutma = yoklama + koltuk ataması |
 | R6 | Oturma kuralı | İlk sınav: rastgele. Sonraki sınavlarda: **o dersin önceki tüm sınavlarında** sağ/sol/ön/arka komşu olmuş iki öğrenci yeniden sağ/sol/ön/arka komşu yapılmaz. Uygun koltuk yoksa en az çakışan koltuk seçilir. Numara farkı ve proje grubu kuralı **yok** |
 | R6b | Oturma yöntemi | Sınav başlatılınca derse kayıtlı herkes için **plan** (rastgele başlangıç + yerel arama, en çok 3000 adım; çakışma 0 hedef, olmazsa en az çakışma). Öğrenci okutunca plandaki koltuk verilir; gelmeyenin koltuğu boş kalır. Anlık yöntem (okutma anında seçim) tam dolu salonda zayıf kaldığı için yalnız yedek (Adım 6a raporu) |
@@ -39,6 +41,9 @@
 | R1d | Silme (V2) | `ogrenci_sil`, `ders_sil` (yalnız BEKLEME modunda). Başka dersi kalmayan öğrencinin şablonu sensörden de silinir; ders silinince yoklama/sınav dosyaları korunur |
 | R4b | Tekrar oturum (V2) | Aynı ders + aynı başlangıç saatiyle ikinci yoklama/sınav reddedilir (devamsızlık iki kez sayılmasın) |
 | R4c | Başlatma aralığı (V3) | Başlangıç en fazla **30 dk sonrası** olabilir (ertesi güne yanlış başlatma yok). Süresi dolmuş başlangıç reddedilir: yoklamada başlangıçtan 30 dk, sınavda 5 dk geçmişse. Site ret sebebini sayfa yenilense de gösterir; yoklamada "X dk sonra açılacak" geri sayımı |
+| R4d | Çıkış okutması (V4) | Ders süresi siteden girilir (**en az 50 dk**, en çok 300). 30. dakikada yalnız **giriş** kapanır. Çıkış okutması **bitişten 15 dk önce → 10 dk sonra**; girişi olmayan çıkış okutamaz. Devamsızlık (çıkış okuttu / okutmadı): Geldi **0 / 0,5**, Geç **0,5 / 1**, Gelmedi 1. Oturum bitişten **10 dk sonra** kendiliğinden kapanır |
+| R4e | Erken bitirme (V4) | Sitede "Dersi erken bitir": ders en az 50 dk sürmüşse yapılabilir. Bitiş = o an; çıkış hemen açılır, oturum 10 dk sonra kapanır. "Oturumu bitir" ise çıkışları beklemeden kapatır; derste onay ister |
+| R1e | Excel'den liste (V4) | Öğrenci listesi `.xlsx` (Numara, Ad, Soyad) ya da CSV olarak yüklenir. Örnekler: `WindowsKurulum/ornek_excel/` (10 kişi ve bunların içinden 5 kişi) |
 | R5b | Koltuk yetersiz (V3) | Dersteki öğrenci sayısı > satır × sütun ise sınav **başlamaz** (cihaz reddeder, sitede düğme pasif) |
 | R7 | Mod/dosya | Her dersin hem Ders Yoklama hem Sınav modu var; dosyalar ders adına göre |
 | R8 | Saat | Otomatik oturum yok; oturumu site başlatır (başlangıç saati elle girilir) |

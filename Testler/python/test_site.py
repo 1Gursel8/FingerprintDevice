@@ -46,6 +46,7 @@ def test_ders_ekle_formu(sanal_cihaz):
     hatasiz(at)
     kodlar = {d["kod"]: d for d in sanal_cihaz.dersler()}
     assert kodlar["BLM2001"]["ogrenci"] == 2 and kodlar["BLM2001"]["ad"] == "Veri Yapıları"
+    assert "BLM2001" in list(at.dataframe[0].value["Kod"])   # yeni ders üstteki tabloda hemen görünür
 
 
 def test_kayit_modu_baslat(sanal_cihaz):
@@ -178,3 +179,45 @@ def test_yoklama_acilis_geri_sayimi(sanal_cihaz):
     at = site(sanal_cihaz.adres, "Ders Yoklama")
     hatasiz(at)
     assert any("sonra açılacak" in i.value and "13:00" in i.value for i in at.info)
+
+
+def test_cikis_geri_sayimi_ve_erken_bitirme(sanal_cihaz):
+    c = sanal_cihaz
+    c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 120)
+    c.zaman_ilerlet(45 * 60)                                  # 13:35: giriş kapandı, ders sürüyor
+    at = site(c.adres, "Ders Yoklama")
+    hatasiz(at)
+    assert any("Çıkış okutması" in i.value and "15:00" in i.value for i in at.info)
+    assert at.button(key="erken_bitir").disabled              # 50 dk dolmadı
+    c.zaman_ilerlet(20 * 60)                                  # 13:55
+    at.run()
+    assert at.button(key="erken_bitir").disabled              # onay kutusu işaretli değil
+    at.checkbox(key="erken_onay").check().run()
+    at.button(key="erken_bitir").click().run()
+    hatasiz(at)
+    o = c.durum()["oturum"]
+    assert o["cikis_acik"] and o["bitis"].startswith("2026-12-04 13:55")
+
+
+def test_yoklama_formu_sureyi_gonderir(sanal_cihaz):
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    assert at.number_input(key="yok_sure").min == 50
+    at.time_input(key="yok_s").set_value(__import__("datetime").time(13, 0))
+    at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 4))
+    at.number_input(key="yok_sure").set_value(110)
+    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    hatasiz(at)
+    assert sanal_cihaz.durum()["oturum"]["sure_dk"] == 110
+
+
+def test_oturumu_bitir_derste_onay_ister(sanal_cihaz):
+    sanal_cihaz.yoklama_baslat("BLM4021", "2026-12-04 13:00")
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    bitir = lambda: next(b for b in at.sidebar.button if b.label == "Oturumu bitir")  # noqa: E731
+    bitir().click().run()
+    assert sanal_cihaz.durum()["mod"] == "DERS"               # onaysız kapanmaz
+    assert any("devamsızlık yazar" in w.value for w in at.sidebar.warning)
+    at.sidebar.checkbox(key="hemen_kapat").check().run()
+    bitir().click().run()
+    hatasiz(at)
+    assert sanal_cihaz.durum()["mod"] == "BEKLEME"

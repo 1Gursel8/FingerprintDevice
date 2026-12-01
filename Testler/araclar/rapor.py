@@ -62,7 +62,7 @@ def pio_test(filtre):
     satırlar: [test_adı, durum, ileti]"""
     p = subprocess.run([PIO, "test", "-e", "native", "-f", filtre], cwd=FIRMWARE,
                        capture_output=True, text=True)
-    cikti = p.stdout + p.stderr
+    cikti = (p.stdout + p.stderr).replace(f"{KOK}/", "")   # yerel klasör yolu rapora yazılmasın
     satirlar = []
     for s in cikti.splitlines():
         m = _SATIR.match(s.strip())

@@ -5,6 +5,9 @@
 > **Bu dosya devrenin TEK DOĞRU KAYNAĞIDIR.** `DEVRE.png` bu dosyanın çizimidir (`araclar/devre_ciz.py` ile üretilir). Kodda pinler yalnızca `firmware/src/config.h` içinde tanımlanır ve bu dosyadaki Bölüm 3 ile birebir aynı olmalıdır.
 > **Değişiklik kuralı:** Pin veya bağlantı değişirse sıra şudur: önce bu dosya → sonra `config.h` → sonra `devre_ciz.py` ile `DEVRE.png` yeniden üretilir. Yapay zekâ pin değişikliğini **kullanıcıya sormadan yapmaz.**
 >
+> **Güncel devre (30.11.2026):** tek 830'luk breadboard; **butonlar kaldırıldı** (GPIO14, GPIO33 boş); yedek ESP32; sensör DY50,
+> RX hattında 1 kΩ var. Satır satır yerleşim: `WindowsKurulum/WINDOWS_KURULUM.md` §3. §6.1'deki yerleşim ve buton satırları eski plandır.
+>
 > Kaynaklarla doğrulanamayan noktalar Bölüm 11'de listelidir; bunlar **Faz 1'de ölçülerek** kesinleşir.
 
 ---
@@ -88,7 +91,7 @@ Kullanılan parçalar:
 | AS608 | Vt / 3V3T (dokunma beslemesi) | **3V3** | — | — | Bağlanmazsa TOUCH çalışmaz |
 | AS608 | TX (sensörden çıkan veri) | **GPIO16** (RX2) | — | UART2 RX | Çapraz bağlantı: sensör TX → ESP RX |
 | AS608 | RX (sensöre giren veri) | **GPIO17** (TX2) | — (isteğe bağlı seri 330 Ω–1 kΩ, §6.3; şemada yok) | UART2 TX | |
-| AS608 | TOUCH / WAK | **GPIO27** | — | `INPUT_PULLDOWN` | Büyük ihtimalle aktif HIGH; Faz 1'de ölçülür |
+| AS608 | TOUCH / WAK | **GPIO27** | — | `INPUT_PULLDOWN` | Ölçüldü: aktif **LOW** (parmak varken 0). Ana program kullanmaz (`FP_TOUCH_VAR 0`) |
 | AS608 | GND | GND | — | — | |
 | AS608 | U+ / U− (varsa, USB hatları) | **boş** | — | — | Bağlanmaz |
 | OLED | GND | GND | — | — | Bu kartta sıra **GND-VCC-SCL-SDA** |
@@ -128,7 +131,8 @@ Kullanılan parçalar:
 #define PIN_FP_TX        17   // ESP32 TX2  -> AS608 RX
 #define PIN_FP_TOUCH     27   // AS608 TOUCH/WAK (INPUT_PULLDOWN)
 #define FP_BAUD          57600
-#define FP_TOUCH_AKTIF_SEVIYE HIGH // Faz 1'de ölçülerek doğrulanacak
+#define FP_TOUCH_AKTIF_SEVIYE LOW // 30.11.2026 ölçümü: parmak varken 0
+#define FP_TOUCH_VAR     0    // T-OUT kullanılmaz
 
 #define PIN_I2C_SDA      21
 #define PIN_I2C_SCL      22
@@ -318,18 +322,18 @@ BOŞ       : AS608.U+/U−, DS3231.32K/SQW/ikinci header, ESP32 diğer pinler
 | Ölçüm | Beklenen | Ölçülen | Tarih |
 |---|---|---|---|
 | ESP32 modülü WROOM-32 mi? | WROOM-32 | | |
-| USB-seri çipi | CP2102 / CH340 / CH9102 | | |
+| USB-seri çipi | CP2102 / CH340 / CH9102 | CP2102 (kart: ESP32-D0WD-V3 rev 3.1) | 30.11.2026 |
 | Regülatör yazısı | AMS1117-3.3 vb. | | |
 | AS608 pin sırası ve kablo renkleri | — | | |
-| AS608 `verifyPassword()` @57600 | başarılı | | |
-| AS608 şablon kapasitesi | 162 / 300 | | |
-| AS608 TOUCH seviyesi (parmak var / yok) | HIGH / LOW | | |
-| Buzzer I/O boşta gerilimi → aktif seviye | ≈0 V → HIGH ile öter | | |
-| I²C tarama | 0x3C, 0x57, 0x68 | | |
-| DS3231 şarj direnci söküldü mü; pil çıkarılmışken pil(+)–VCC iki yönde de açık devre mi? | evet | | |
-| Buzzer 3V3'te sesi yeterli mi? | evet | | |
-| Yeşil/mavi LED 100 Ω ile yeterince parlak mı? | evet (değilse 47 Ω) | | |
-| ESP32 kartının genişliği / breadboard yerleşimi | — | | |
+| AS608 `verifyPassword()` @57600 | başarılı | başarılı (DY50) | 30.11.2026 |
+| AS608 şablon kapasitesi | 162 / 300 | 150 | 30.11.2026 |
+| AS608 TOUCH seviyesi (parmak var / yok) | HIGH / LOW | **LOW / HIGH** (aktif LOW) | 30.11.2026 |
+| Buzzer I/O boşta gerilimi → aktif seviye | ≈0 V → HIGH ile öter | HIGH ile öter | 30.11.2026 |
+| I²C tarama | 0x3C, 0x57, 0x68 | 0x3C, 0x57, 0x68 | 30.11.2026 |
+| DS3231 şarj direnci söküldü mü; pil çıkarılmışken pil(+)–VCC iki yönde de açık devre mi? | evet | **Hayır, R4 sökülmedi; pil takılı değil, TAKILMAZ** | 30.11.2026 |
+| Buzzer 3V3'te sesi yeterli mi? | evet | evet | 30.11.2026 |
+| Yeşil/mavi LED 100 Ω ile yeterince parlak mı? | evet (değilse 47 Ω) | evet | 30.11.2026 |
+| ESP32 kartının genişliği / breadboard yerleşimi | — | ESP32 masada (breadboard dışında), dişi-erkek kablolarla bağlı | 30.11.2026 |
 
 > Ölçülen değer beklenenden farklıysa (ör. TOUCH aktif LOW çıktı) **önce bu dosya, sonra `config.h`** güncellenir.
 

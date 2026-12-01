@@ -16,6 +16,6 @@
 | 7 | ESP32 ↔ Mac haberleşme altyapısı (Wi-Fi AP + JSON API) + sanal cihaz | ✅ tamam (6/6 C++, 8/8 pytest, okutma→site ≤1,4 sn) |
 | 8 | Streamlit sitesi (canlı akış, mod seçimi, süreç/sonuç ekranları, Excel/CSV indirme) | ✅ tamam (pytest 20/20, senaryo 7/7) |
 | 9 | Sistemin genel yapısını ve kod yapısını anlatan ayrıntılı **PDF doküman** | ✅ tamam (17 sayfa, 6/6 denetim) |
-| 10 | **Donanım** (en son, kartlar gelince): modül test programları, karta yükleme, ölçümler, gerçek parmakla testler — `Planlama/DONANIM_ICIN.md` | bekliyor |
+| 10 | **Donanım** (en son, kartlar gelince): modül test programları, karta yükleme, ölçümler, gerçek parmakla testler — `Planlama/DONANIM_ICIN.md`, Windows: `WindowsKurulum/WINDOWS_KURULUM.md` | sürüyor: devre kuruldu; V4 karta yüklenip denenecek |
 
 > Adım 0–9 tamamen yazılım: donanım yok, her şey Mac'te sahte sensör / sanal cihazla test edilir.

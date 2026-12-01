@@ -1,5 +1,7 @@
 # Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)
 
+> **Sürüm 4** (çıkış okutması, Excel yükleme): [V4/RAPOR.md](V4/RAPOR.md)
+
 # Sürüm 3 (dal donanımsızV3)
 | # | Sorun | Yapılan | Testler | Durum |
 |---|---|---|---|---|
@@ -17,7 +19,7 @@
 |---|---|---|
 | Yoklama: ertesi gün aynı saat | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
 | Yoklama: 31 dk sonrası | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
-| Yoklama: 31 dk önce başlamış | REDDEDİLDİ | Bu başlangıç için yoklama süresi (30 dk) dolmuş (cihaz saati 13:25) |
+| Yoklama: 31 dk önce başlamış | REDDEDİLDİ | Bu başlangıç için giriş süresi (30 dk) dolmuş (cihaz saati 13:25) |
 | Sınav: ertesi gün | REDDEDİLDİ | Başlangıç en fazla 30 dk sonrası olabilir (cihaz saati 13:25) |
 | Sınav: 6 dk önce başlamış (giriş +5 dk'da kapanır) | REDDEDİLDİ | Bu başlangıç için sınav girişi (+5 dk) dolmuş (cihaz saati 13:25) |
 | Sınav: 30 öğrenci, 4×5 = 20 koltuk | REDDEDİLDİ | Koltuk yetersiz: 30 öğrenci, 20 koltuk. Salonu büyütün |

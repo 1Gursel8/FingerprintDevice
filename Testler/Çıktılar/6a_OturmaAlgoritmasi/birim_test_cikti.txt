@@ -5,20 +5,20 @@ Processing test_06_oturma in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:219: test_koltuk_adlari	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:220: test_komsular	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:221: test_cift_ve_cakisma	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:222: test_salon_dolu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:223: test_tek_uygun_koltuk	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:224: test_en_az_cakisma	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:225: test_tekrarlanabilir_ve_rastgele	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:226: test_komsu_ciftleri	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:227: test_coklu_sinav_istatistik	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:228: test_plan_gecerli	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:229: test_plan_ilk_sinav_rastgele	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:230: test_plan_tam_dolu_salon	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:231: test_plan_cozumsuz	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_06_oturma/test_main.cpp:232: test_plan_matris_esdeger	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:219: test_koltuk_adlari	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:220: test_komsular	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:221: test_cift_ve_cakisma	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:222: test_salon_dolu	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:223: test_tek_uygun_koltuk	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:224: test_en_az_cakisma	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:225: test_tekrarlanabilir_ve_rastgele	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:226: test_komsu_ciftleri	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:227: test_coklu_sinav_istatistik	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:228: test_plan_gecerli	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:229: test_plan_ilk_sinav_rastgele	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:230: test_plan_tam_dolu_salon	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:231: test_plan_cozumsuz	[PASSED]
+Testler/native/test_06_oturma/test_main.cpp:232: test_plan_matris_esdeger	[PASSED]
 --------------- native:test_06_oturma [PASSED] Took 3.48 seconds ---------------
 
 =================================== SUMMARY ===================================

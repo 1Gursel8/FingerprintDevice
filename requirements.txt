@@ -3,6 +3,8 @@ streamlit>=1.67
 pandas>=3.1
 openpyxl>=3.1
 requests>=2.34
+# WindowsKurulum/araclar/seri.py (seri port)
+pyserial>=3.5
 # Testler ve rapor/görsel üretimi
 pytest>=9.2
 matplotlib>=3.11

@@ -13,16 +13,34 @@
 //   {"komut":"sahte_okut","numara":"99011001"} → o öğrencinin parmağı
 //   {"komut":"zaman_ilerlet","saniye":600}  → sanal saati ileri alır
 //   {"komut":"hiz","deger":30}              → zaman hızını değiştirir
+#ifdef _WIN32   // Windows: Winsock (sim_windows.py bağlayıcıya ws2_32 ekler)
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
+#define NOMINMAX
+#include <winsock2.h>
+#include <ws2tcpip.h>
+using Soket = SOCKET;
+static void soketKapat(Soket s) { closesocket(s); }
+static int soketBekle(WSAPOLLFD* p, int ms) { return WSAPoll(p, 1, ms); }
+using SoketOlay = WSAPOLLFD;
+#else
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
+using Soket = int;
+static void soketKapat(Soket s) { close(s); }
+static int soketBekle(pollfd* p, int ms) { return poll(p, 1, ms); }
+using SoketOlay = pollfd;
+#endif
 #include <ArduinoJson.h>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <map>
 #include <string>
 #include "api.h"
@@ -56,7 +74,11 @@ struct SanalSaat {
 static int64_t yerelSimdi() {
     time_t t = time(nullptr);
     struct tm y;
+#ifdef _WIN32
+    localtime_s(&y, &t);
+#else
     localtime_r(&t, &y);
+#endif
     return epochYap({y.tm_year + 1900, y.tm_mon + 1, y.tm_mday, y.tm_hour, y.tm_min, y.tm_sec});
 }
 
@@ -75,28 +97,28 @@ static const char* durumMetni(int kod) {
     switch (kod) { case 200: return "OK"; case 400: return "Bad Request"; case 404: return "Not Found"; default: return "Error"; }
 }
 
-static void yanitGonder(int fd, int kod, const std::string& tur, const std::string& govde) {
+static void yanitGonder(Soket fd, int kod, const std::string& tur, const std::string& govde) {
     std::string h = "HTTP/1.1 " + std::to_string(kod) + " " + durumMetni(kod) + "\r\nContent-Type: " + tur +
                     "\r\nContent-Length: " + std::to_string(govde.size()) +
                     "\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n";
     std::string t = h + govde;
     size_t gonderilen = 0;
     while (gonderilen < t.size()) {
-        ssize_t n = send(fd, t.data() + gonderilen, t.size() - gonderilen, 0);
+        auto n = send(fd, t.data() + gonderilen, (int)(t.size() - gonderilen), 0);
         if (n <= 0) break;
         gonderilen += (size_t)n;
     }
 }
 
 // Tek bir isteği okur: yöntem, yol, sorgu, gövde
-static bool istekOku(int fd, std::string& yontem, std::string& yol, std::map<std::string, std::string>& sorgu,
+static bool istekOku(Soket fd, std::string& yontem, std::string& yol, std::map<std::string, std::string>& sorgu,
                      std::string& govde) {
     std::string veri;
     char tampon[4096];
     size_t baslik_sonu = std::string::npos;
     size_t uzunluk = 0;
     for (int tur = 0; tur < 200; tur++) {
-        ssize_t n = recv(fd, tampon, sizeof tampon, 0);
+        auto n = recv(fd, tampon, (int)sizeof tampon, 0);
         if (n <= 0) return false;
         veri.append(tampon, (size_t)n);
         if (baslik_sonu == std::string::npos) {
@@ -200,6 +222,11 @@ static bool simKomutu(const std::string& govde, SahteSensor& sensor, SanalSaat& 
 int main(int argc, char** argv) {
     if (argc >= 2 && std::strcmp(argv[1], "deney") == 0) return deneyCalistir(argc, argv);
 
+#ifdef _WIN32
+    WSADATA wsa;
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) { std::fprintf(stderr, "Winsock baslatilamadi\n"); return 1; }
+    SetConsoleOutputCP(CP_UTF8);   // Türkçe harfler
+#endif
     int port = 8080;
     std::string klasor = "sim_cihaz", hazir, saat_metni;
     double hiz = 1.0;
@@ -235,9 +262,11 @@ int main(int argc, char** argv) {
     }
     cihaz.baslat(saat.ms(), saat.simdi());
 
-    int dinle = socket(AF_INET, SOCK_STREAM, 0);
+    Soket dinle = socket(AF_INET, SOCK_STREAM, 0);
+#ifndef _WIN32   // Windows'ta SO_REUSEADDR aynı portu iki programın açmasına izin verir; kullanılmaz
     int evet = 1;
     setsockopt(dinle, SOL_SOCKET, SO_REUSEADDR, &evet, sizeof evet);
+#endif
     sockaddr_in adr{};
     adr.sin_family = AF_INET;
     adr.sin_port = htons((uint16_t)port);
@@ -252,10 +281,10 @@ int main(int argc, char** argv) {
 
     SahteParmak sp;
     while (true) {
-        pollfd p{dinle, POLLIN, 0};
-        if (poll(&p, 1, 5) > 0) {   // 5 ms: cihaz döngüsü sık çalışsın
-            int fd = accept(dinle, nullptr, nullptr);
-            if (fd >= 0) {
+        SoketOlay p{dinle, POLLIN, 0};
+        if (soketBekle(&p, 5) > 0) {   // 5 ms: cihaz döngüsü sık çalışsın
+            Soket fd = accept(dinle, nullptr, nullptr);
+            if (fd != (Soket)-1) {
                 std::string yontem, yol, govde;
                 std::map<std::string, std::string> sorgu;
                 saat.ilerle();
@@ -268,7 +297,7 @@ int main(int argc, char** argv) {
                         yanitGonder(fd, y.kod, y.tur, y.govde);
                     }
                 }
-                close(fd);
+                soketKapat(fd);
             }
         }
         saat.ilerle();

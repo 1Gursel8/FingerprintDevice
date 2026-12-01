@@ -45,7 +45,8 @@ def test_yoklama_canli_akis(sanal_cihaz):
     assert o[0]["durum"] == "GEC_GELDI"
     t = c.tablo()
     durum = {s["numara"]: s for s in t["satirlar"]}
-    assert durum["99011001"]["durum"] == "GELDI" and durum["99011002"]["devamsizlik"] == 0.5
+    assert durum["99011001"]["durum"] == "GELDI" and durum["99011002"]["durum"] == "GEC_GELDI"
+    assert "devamsizlik" not in durum["99011002"]      # çıkışa kadar kesinleşmez
     # dosya cihazdan indirilebilir ve tabloyla aynı
     csv = c.dosya(t["dosya"])
     assert "99011002;Ayşe;Demir;GEC_GELDI" in csv
@@ -54,7 +55,11 @@ def test_yoklama_canli_akis(sanal_cihaz):
 def test_otomatik_kapanis_ve_devamsizlik(sanal_cihaz):
     c = sanal_cihaz
     c.yoklama_baslat("BLM4021", "2026-12-04 13:00")
-    c.zaman_ilerlet(45 * 60)   # 13:35 → yoklama kapanmış olmalı
+    c.zaman_ilerlet(45 * 60)   # 13:35 → yalnız giriş kapanmış olmalı, oturum açık
+    time.sleep(0.3)
+    assert c.durum()["mod"] == "DERS"
+    assert {s["durum"] for s in c.tablo()["satirlar"]} == {"GELMEDI"}
+    c.zaman_ilerlet(26 * 60)   # 14:01 → bitiş (13:50) + 10 dk geçti
     for _ in range(40):
         if c.durum()["mod"] == "BEKLEME":
             break
@@ -62,7 +67,7 @@ def test_otomatik_kapanis_ve_devamsizlik(sanal_cihaz):
     assert c.durum()["mod"] == "BEKLEME"
     assert "devamsizlik.csv" in c.dosyalar("BLM4021")
     dv = c.dosya("/BLM4021/devamsizlik.csv")
-    assert dv.count(";1;1;0;0;1") == 30   # herkes gelmedi: toplam 1, 1 oturum, 0 geldi, 0 geç, 1 gelmedi
+    assert dv.count(";1;1;0;0;1;0") == 30   # herkes gelmedi: toplam 1, 1 oturum, 0 geldi, 0 geç, 1 gelmedi, 0 çıkışsız
 
 
 def test_sinav_koltuk(sanal_cihaz):
@@ -164,4 +169,46 @@ def test_baslatma_sinirlari(sanal_cihaz):
     assert r["ok"] is False and "en fazla 30 dk" in r["mesaj"]
     r = c.sinav_baslat("BLM4021", "2026-12-04 13:00", 4, 5)        # 30 öğrenci, 20 koltuk
     assert r["ok"] is False and "Koltuk yetersiz" in r["mesaj"]
+    assert c.durum()["mod"] == "BEKLEME"
+
+
+def test_cikis_akisi_ve_devamsizlik(sanal_cihaz):
+    """Geldi/geç × çıkış var/yok + gelmedi: beş durum gerçek HTTP akışıyla."""
+    c = sanal_cihaz   # saat 12:50
+    r = c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 90)
+    assert r["ok"] and "14:15–14:40" in r["mesaj"]
+    def okut(numara):
+        o = okut_ve_bekle(c, numara, c.durum()["son_olay"])
+        return o[0]["durum"]
+    assert okut("99011001") == "GELDI" and okut("99011002") == "GELDI"
+    c.zaman_ilerlet(30 * 60)                     # 13:20
+    assert okut("99011003") == "GEC_GELDI" and okut("99011004") == "GEC_GELDI"
+    c.zaman_ilerlet(30 * 60)                     # 13:50
+    assert okut("99011001") == "ZATEN_VAR"       # çıkış henüz açılmadı
+    c.zaman_ilerlet(30 * 60)                     # 14:20
+    time.sleep(0.3)
+    assert c.durum()["oturum"]["cikis_acik"] is True
+    assert okut("99011001") == "CIKIS_ALINDI" and okut("99011003") == "CIKIS_ALINDI"
+    assert okut("99011001") == "ZATEN_CIKTI" and okut("99011005") == "KAPALI"
+    assert c.durum()["oturum"]["cikan"] == 2
+    c.zaman_ilerlet(21 * 60)                     # 14:41 → kapanır
+    time.sleep(0.5)
+    assert c.durum()["mod"] == "BEKLEME"
+    dev = {s["numara"]: s["devamsizlik"] for s in c.tablo()["satirlar"]}
+    assert [dev[f"9901100{i}"] for i in range(1, 6)] == [0, 0.5, 0.5, 1, 1]
+
+
+def test_erken_bitirme_ve_sure_siniri(sanal_cihaz):
+    c = sanal_cihaz
+    assert "50–300" in c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 40)["mesaj"]
+    assert c.ders_erken_bitir()["ok"] is False
+    assert c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 120)["ok"]
+    c.zaman_ilerlet(40 * 60)                     # 13:30
+    assert "en erken 13:50" in c.ders_erken_bitir()["mesaj"]
+    c.zaman_ilerlet(25 * 60)                     # 13:55
+    assert c.ders_erken_bitir()["ok"]
+    o = c.durum()["oturum"]
+    assert o["cikis_acik"] is True and o["bitis"].startswith("2026-12-04 13:55")
+    c.zaman_ilerlet(10 * 60)
+    time.sleep(0.5)
     assert c.durum()["mod"] == "BEKLEME"

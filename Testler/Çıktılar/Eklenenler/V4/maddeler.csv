@@ -1,0 +1,10 @@
+﻿Madde;Testler;Durum
+Çıkış penceresi (bitiş −15 … +10 dk);test_cikis_sinirlari, test_ders_senaryosu, test_cikis_akisi_ve_devamsizlik;GEÇTİ
+Devamsızlık: geldi 0/0,5 · geç 0,5/1 · gelmedi 1;test_cikis_devamsizlik_tablosu, test_cikis_akisi_ve_devamsizlik;GEÇTİ
+"30. dk'da yalnız giriş kapanır; oturum bitişten 10 dk sonra kapanır";test_ders_senaryosu, test_otomatik_kapanis_ve_devamsizlik;GEÇTİ
+Ders süresi en az 50 dk;test_ders_suresi_siniri, test_yoklama_formu_sureyi_gonderir;GEÇTİ
+Dersi erken bitirme (en erken 50. dk);test_erken_bitirme, test_erken_bitirme_ve_sure_siniri, test_cikis_geri_sayimi_ve_erken_bitirme;GEÇTİ
+Elektrik kesintisi, gece yarısı, eski sürüm dosyaları;test_cikis_yeniden_baslatma, test_gece_yarisi_yeniden_baslatma, test_eski_dosya_uyumu;GEÇTİ
+Derste 'Oturumu bitir' onay ister;test_oturumu_bitir_derste_onay_ister;GEÇTİ
+Excel içe aktarma (biçimler, bozuk dosya, Windows CSV);test_excel_bicimleri, test_bozuk_dosya_ve_windows_csv, test_ornek_dosyalar;GEÇTİ
+10 + 5 kişilik liste: ortak öğrenciler tek parmak iziyle;test_once_10_kaydedilir_sonra_5_yuklenir, test_iki_liste_once_yuklenir_sonra_kaydedilir, test_5_kisilik_derste_yoklama;GEÇTİ

@@ -12,6 +12,8 @@ DURUM_ETIKET = {"GELDI": "✓ Geldi", "GEC_GELDI": "! Geç geldi", "GELMEDI": "�
 LED_RENK = {"YESIL": "#18c43a", "KIRMIZI": "#e53935", "SARI": "#f9a825", "MAVI": "#2f7cf6", "SONUK_MAVI": "#2c3f73",
             "KAPALI": "#555"}
 OLAY_ETIKET = {"GELDI": "✓ Geldi", "GEC_GELDI": "! Geç geldi", "ZATEN_VAR": "↺ Zaten kayıtlı",
+               "CIKIS_ALINDI": "✓ Çıkış alındı", "ZATEN_CIKTI": "↺ Çıkışı zaten alınmış",
+               "GIRIS_KAPANDI": "■ Giriş kapandı", "DERS_ERKEN_BITTI": "■ Ders erken bitirildi",
                "DERSTE_YOK": "✗ Derse kayıtlı değil", "TANINMADI": "✗ Eşleşme yok", "TANINDI": "✓ Tanındı",
                "GIRDI": "✓ Girdi", "HENUZ_ACILMADI": "! Giriş açılmadı", "KAPALI": "✗ Giriş kapandı",
                "SALON_DOLU": "✗ Salon dolu", "KAYDEDILDI": "✓ Parmak kaydedildi", "HATALI_OKUTMA": "! Hatalı okutma",
@@ -117,3 +119,52 @@ def ogrenci_listesi_coz(metin):
             continue   # başlık ya da hatalı satır
         ogr.append({"numara": p[0], "ad": p[1], "soyad": p[2]})
     return ogr
+
+
+def _numara_metni(x):
+    """Excel hücresindeki numarayı metne çevirir: 99020001 ve 99020001.0 → '99020001'; metin olduğu gibi kalır."""
+    if x is None:
+        return ""
+    if isinstance(x, float) and x.is_integer():
+        x = int(x)
+    return str(x).strip()
+
+
+def ogrenci_excel_coz(bayt):
+    """Excel (.xlsx) ilk sayfasından öğrenci listesi. Döner: (öğrenciler, atlanan dolu satır sayısı).
+    Başlıkta 'numara/no', 'ad', 'soyad' aranır (sıra önemsiz); başlık yoksa ilk üç sütun numara, ad, soyad sayılır."""
+    from openpyxl import load_workbook
+    sayfa = load_workbook(io.BytesIO(bayt), read_only=True, data_only=True).worksheets[0]
+    satirlar = [s for s in sayfa.iter_rows(values_only=True) if any(h not in (None, "") for h in s)]
+    sutun = {"numara": 0, "ad": 1, "soyad": 2}
+    adlar = {"numara": {"numara", "no", "öğrenci no", "öğrenci numarası", "ogrenci no", "ogrenci numarasi"},
+             "ad": {"ad", "adı", "adi", "isim"}, "soyad": {"soyad", "soyadı", "soyadi", "soyisim"}}
+    for i, s in enumerate(satirlar[:10]):   # başlıktan önce birkaç satır (ör. dosya başlığı) olabilir
+        hucre = [str(h or "").strip().replace("İ", "i").replace("I", "ı").lower() for h in s]
+        yer = {k: next((j for j, h in enumerate(hucre) if h in v), None) for k, v in adlar.items()}
+        if None not in yer.values():
+            sutun, satirlar = yer, satirlar[i + 1:]
+            break
+    ogr, atlanan = [], 0
+    for s in satirlar:
+        al = lambda k: s[sutun[k]] if sutun[k] < len(s) else None  # noqa: E731
+        numara, ad, soyad = _numara_metni(al("numara")), str(al("ad") or "").strip(), str(al("soyad") or "").strip()
+        if numara.isdigit() and ad and soyad:
+            ogr.append({"numara": numara, "ad": ad, "soyad": soyad})
+        else:
+            atlanan += 1
+    return ogr, atlanan
+
+
+def ogrenci_dosyasi_coz(dosya_adi, bayt):
+    """Yüklenen öğrenci listesi (.xlsx / .csv / .txt). Döner: (öğrenciler, atlanan satır sayısı). Okunamazsa ValueError."""
+    if dosya_adi.lower().endswith(".xlsx"):
+        try:
+            return ogrenci_excel_coz(bayt)
+        except Exception as e:   # bozuk / şifreli / yanlış uzantılı dosya
+            raise ValueError("Excel dosyası okunamadı (.xlsx biçiminde kaydedildiğinden emin olun)") from e
+    try:
+        metin = bayt.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        metin = bayt.decode("cp1254", errors="replace")   # Türkçe Windows'ta Excel'in "CSV" kaydı
+    return ogrenci_listesi_coz(metin), 0

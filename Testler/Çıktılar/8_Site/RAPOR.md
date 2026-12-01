@@ -23,10 +23,19 @@ Gerçek cihazda: Mac `Yoklama-D1` ağına bağlanır, yan paneldeki adres `http:
 Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeniler (sayfanın geri kalanı ve formlar etkilenmez). Cihaz yokken sayfalar çökmez, yan panelde "Cihaza bağlı değil" görünür.
 
 ## Testler
-**32/32 test geçti**
+**46/46 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
+| test_excel::test_ornek_dosyalar | GEÇTİ |  |
+| test_excel::test_once_10_kaydedilir_sonra_5_yuklenir | GEÇTİ |  |
+| test_excel::test_iki_liste_once_yuklenir_sonra_kaydedilir | GEÇTİ |  |
+| test_excel::test_5_kisilik_derste_yoklama | GEÇTİ |  |
+| test_excel::test_excel_bicimleri[satirlar0-beklenen0-0] | GEÇTİ |  |
+| test_excel::test_excel_bicimleri[satirlar1-beklenen1-0] | GEÇTİ |  |
+| test_excel::test_excel_bicimleri[satirlar2-beklenen2-0] | GEÇTİ |  |
+| test_excel::test_excel_bicimleri[satirlar3-beklenen3-2] | GEÇTİ |  |
+| test_excel::test_bozuk_dosya_ve_windows_csv | GEÇTİ |  |
 | test_haberlesme::test_baglanti_ve_durum | GEÇTİ |  |
 | test_haberlesme::test_dersler_ve_ogrenciler | GEÇTİ |  |
 | test_haberlesme::test_yoklama_canli_akis | GEÇTİ |  |
@@ -40,6 +49,8 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | test_haberlesme::test_ortak_ve_silme | GEÇTİ |  |
 | test_haberlesme::test_erken_okutma_ve_tekrar_yoklama | GEÇTİ |  |
 | test_haberlesme::test_baslatma_sinirlari | GEÇTİ |  |
+| test_haberlesme::test_cikis_akisi_ve_devamsizlik | GEÇTİ |  |
+| test_haberlesme::test_erken_bitirme_ve_sure_siniri | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Genel bakış] | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Dersler] | GEÇTİ |  |
 | test_site::test_her_sayfa_acilir[Kayıt Modu] | GEÇTİ |  |
@@ -59,6 +70,9 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | test_site::test_koyu_temada_tablo_yazisi_koyu | GEÇTİ |  |
 | test_site::test_yoklama_ret_mesaji_gorunur | GEÇTİ |  |
 | test_site::test_yoklama_acilis_geri_sayimi | GEÇTİ |  |
+| test_site::test_cikis_geri_sayimi_ve_erken_bitirme | GEÇTİ |  |
+| test_site::test_yoklama_formu_sureyi_gonderir | GEÇTİ |  |
+| test_site::test_oturumu_bitir_derste_onay_ister | GEÇTİ |  |
 
 ![pytest](pytest.png)
 
@@ -68,8 +82,10 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | Dersler sayfası: 2 ders listelenir | GEÇTİ |  |
 | Kayıt Modu: 1. öğrenci kaydedildi, 2. öğrenci 2. okutmayı bekliyor | GEÇTİ | sıra 2/4, adım OKUT2 |
 | Ders Yoklama: 15 geldi + 6 geç, tablo canlı | GEÇTİ | {'GELDI': 15, 'GEC_GELDI': 6, 'BEKLENIYOR': 9} |
-| 30. dakikada otomatik kapanış | GEÇTİ | BEKLEME |
-| Sınav başlatıldı (plan çakışması 0) | GEÇTİ | Sınav: BLM4021 2026-12-04 10:10, plan çakışması 0 |
+| 30. dakikada yalnız giriş kapanır, oturum açık kalır | GEÇTİ |  |
+| Çıkış okutmaları alındı | GEÇTİ | 3 çıkış |
+| Ders bitiminden 10 dk sonra otomatik kapanış | GEÇTİ | BEKLEME |
+| Sınav başlatıldı (plan çakışması 0) | GEÇTİ | Sınav: BLM4021 2026-12-04 10:40, plan çakışması 0 |
 | Sınav: 22 öğrenci, 22 farklı koltuk | GEÇTİ | 22 koltuk |
 | Sitede çalışma hatası yok (Streamlit hata kutusu) | GEÇTİ |  |
 

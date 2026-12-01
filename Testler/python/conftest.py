@@ -1,4 +1,6 @@
 """pytest ortak düzeneği: her test için temiz klasörlü sanal cihaz başlatır."""
+import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -9,7 +11,10 @@ import pytest
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "Kodlar" / "site"))
-PROGRAM = KOK / "Kodlar" / "firmware" / ".pio" / "build" / "sim" / "program"
+PROGRAM = KOK / "Kodlar" / "firmware" / ".pio" / "build" / "sim" / ("program.exe" if os.name == "nt" else "program")
+# pio PATH'te değilse (Windows'ta VS Code eklentisiyle kurulunca) PlatformIO'nun kendi ortamındaki
+PIO = shutil.which("pio") or str(Path.home() / ".platformio" / "penv" / ("Scripts/pio.exe" if os.name == "nt"
+                                                                        else "bin/pio"))
 VERI = KOK / "Testler" / "veri" / "sentetik_ogrenciler.csv"
 
 
@@ -24,7 +29,7 @@ def bos_port():
 @pytest.fixture(scope="session", autouse=True)
 def sanal_cihazi_derle():
     """Sanal cihazı derler (pio test diğer ortamların derlemesini silebildiği için her oturumda)."""
-    subprocess.run(["pio", "run", "-e", "sim"], cwd=KOK / "Kodlar" / "firmware", check=True, capture_output=True)
+    subprocess.run([PIO, "run", "-e", "sim"], cwd=KOK / "Kodlar" / "firmware", check=True, capture_output=True)
 
 
 def _cihaz_baslat(klasor, saat):

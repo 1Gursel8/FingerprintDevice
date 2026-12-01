@@ -5,14 +5,14 @@ Processing test_03_tanima in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:161: test_kayitli_parmak_taninir	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:162: test_kayitsiz_parmak	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:163: test_sahipsiz_sablon	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:164: test_sensor_hatasi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:165: test_derse_kayitli	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:166: test_toplu_dogruluk	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:167: test_cihaz_bekleme_tanima	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_03_tanima/test_main.cpp:168: test_yanlis_kisi_modeli	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:161: test_kayitli_parmak_taninir	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:162: test_kayitsiz_parmak	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:163: test_sahipsiz_sablon	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:164: test_sensor_hatasi	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:165: test_derse_kayitli	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:166: test_toplu_dogruluk	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:167: test_cihaz_bekleme_tanima	[PASSED]
+Testler/native/test_03_tanima/test_main.cpp:168: test_yanlis_kisi_modeli	[PASSED]
 --------------- native:test_03_tanima [PASSED] Took 0.73 seconds ---------------
 
 =================================== SUMMARY ===================================

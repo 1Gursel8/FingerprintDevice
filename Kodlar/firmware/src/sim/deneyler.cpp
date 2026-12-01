@@ -282,7 +282,7 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
     std::ofstream plan(klasor + "/plan.csv"), olay(klasor + "/olaylar.csv"), canli(klasor + "/canli.csv");
     plan << "oturum;numara;plan_sn;tur\n";
     olay << "oturum;no;gecen_sn;tur;numara;durum\n";
-    canli << "oturum;gecen_sn;geldi;gec_geldi;bekleniyor;mod\n";
+    canli << "oturum;gecen_sn;geldi;gec_geldi;bekleniyor;cikan;mod\n";
     for (int k = 0; k < oturum_sayisi; k++) {
         const int64_t bas = epochYap({2026, 12, 1, 13, 0, 0}) + (int64_t)k * 7 * 86400;
         simdi = bas - 10 * 60;
@@ -299,6 +299,13 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
             else plan << k + 1 << ";" << n << ";;gelmedi\n";
         }
         size_t normal = g.size();
+        // Çıkış (50 dk'lık ders: 35–60. dk): %75 pencerede okutur, %10 erken dener (kabul edilmez), %15 okutmaz
+        for (size_t i = 0; i < normal; i++) {
+            if (g[i].tur == "cok_gec") continue;
+            double x = r.ondalik();
+            if (x < 0.75) g.push_back({36 * 60 + (int64_t)r.aralik(22 * 60), g[i].parmak, g[i].numara, "cikis"});
+            else if (x < 0.85) g.push_back({31 * 60 + (int64_t)r.aralik(2 * 60), g[i].parmak, g[i].numara, "cikis_erken"});
+        }
         for (int i = 0; i < 3 && i < (int)normal; i++) {   // iki kez okutanlar
             Gelis t = g[r.aralik((uint32_t)normal)];
             if (t.tur == "cok_gec") continue;
@@ -315,13 +322,14 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
         long son_olay = c.sonOlayNo();
         size_t i = 0;
         int64_t son_canli = -100000;
-        while (simdi < bas + 41 * 60) {
+        while (simdi < bas + 62 * 60) {
             int64_t gecen = simdi - bas;
             if (gecen - son_canli >= 30) {
                 son_canli = gecen;
                 auto& y = c.yoklama();
                 canli << k + 1 << ";" << gecen << ";" << y.sayi(YoklamaDurumu::GELDI) << ";"
                       << y.sayi(YoklamaDurumu::GEC_GELDI) << ";" << y.sayi(YoklamaDurumu::BEKLENIYOR) << ";"
+                      << y.cikanSayisi() << ";"
                       << modAdi(c.mod()) << "\n";
             }
             if (i < g.size() && gecen >= g[i].sn) okut(g[i++].parmak);
@@ -329,7 +337,8 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
         }
         if (c.mod() == Mod::DERS) c.komut("{\"komut\":\"oturum_bitir\"}", ms, simdi);
         for (auto& o : c.olaylar())
-            if (o.no > son_olay && (o.tur == "YOKLAMA" || o.tur == "TANIMA" || o.durum == "YOKLAMA_KAPANDI"))
+            if (o.no > son_olay && (o.tur == "YOKLAMA" || o.tur == "TANIMA" || o.durum == "YOKLAMA_KAPANDI" ||
+                                    o.durum == "GIRIS_KAPANDI"))
                 olay << k + 1 << ";" << o.no << ";" << (o.zaman - bas) << ";" << o.tur << ";" << o.numara << ";"
                      << o.durum << "\n";
         std::printf("oturum %d: %s geldi=%d gec=%d gelmedi=%d\n", k + 1, c.yoklama().dosya().c_str(),

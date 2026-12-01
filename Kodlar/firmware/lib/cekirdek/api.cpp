@@ -77,7 +77,15 @@ static ApiYanit durum(Cihaz& c, uint32_t ms, int64_t simdi) {
         o["ders"] = y.ders();
         o["baslangic"] = tarihSaatMetni(y.baslangic());
         o["gecen_sn"] = simdi - y.baslangic();
-        o["kapanis_sn"] = GEC_SINIRI_DK * 60;
+        o["bitis"] = tarihSaatMetni(y.bitis());
+        o["sure_dk"] = (int)((y.bitis() - y.baslangic()) / 60);
+        o["giris_kapanis_sn"] = GEC_SINIRI_DK * 60;                  // hepsi başlangıca göre saniye
+        o["cikis_acilis_sn"] = y.cikisAcilis() - y.baslangic();
+        o["bitis_sn"] = y.bitis() - y.baslangic();
+        o["kapanis_sn"] = y.kapanis() - y.baslangic();
+        o["min_ders_sn"] = MIN_DERS_DK * 60;
+        o["cikis_acik"] = y.cikisAcik(simdi);
+        o["cikan"] = y.cikanSayisi();
         o["toplam"] = (int)y.tablo().size();
         o["geldi"] = y.sayi(YoklamaDurumu::GELDI);
         o["gec_geldi"] = y.sayi(YoklamaDurumu::GEC_GELDI);
@@ -171,13 +179,15 @@ static ApiYanit tablo(Cihaz& c) {
         DersYoklama& y = c.yoklama();
         d["ders"] = y.ders();
         d["baslangic"] = tarihSaatMetni(y.baslangic());
+        d["bitis"] = tarihSaatMetni(y.bitis());
         d["dosya"] = y.dosya();
         for (auto& s : y.tablo()) {
             JsonObject x = a.add<JsonObject>();
             x["numara"] = s.ogrenci.numara; x["ad"] = s.ogrenci.ad; x["soyad"] = s.ogrenci.soyad;
             x["durum"] = yoklamaDurumKodu(s.durum);
             x["saat"] = s.zaman ? tarihSaatMetni(s.zaman).substr(11) : "";
-            if (s.durum != YoklamaDurumu::BEKLENIYOR) x["devamsizlik"] = devamsizlikDegeri(s.durum);
+            x["cikis_saati"] = s.cikis ? tarihSaatMetni(s.cikis).substr(11) : "";
+            if (y.devamsizlikBelli(s)) x["devamsizlik"] = devamsizlikDegeri(s.durum, s.cikis != 0);
         }
     } else if (tur == "SINAV") {
         SinavModu& sv = c.sinav();

@@ -325,6 +325,7 @@ fig.savefig(K / "v3_baslatma_araligi.png")
 plt.close(fig)
 
 rapor.rapor_yaz(K, "Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)", [
+    "> **Sürüm 4** (çıkış okutması, Excel yükleme): [V4/RAPOR.md](V4/RAPOR.md)",
     f"# Sürüm 3 (dal donanımsızV3)\n{md_v3}\n![v3](v3_tablosu.png)\n\n![aralık](v3_baslatma_araligi.png)\n\n"
     f"### Cihazın cevapları (canlı deneme)\n{md_v3c}\n![cevaplar](v3_cihaz_cevaplari.png)\n\n"
     "### V3-1 — reddedilen ikinci yoklamanın sebebi artık görünüyor; eski tablo \"Son yoklama\"\n"

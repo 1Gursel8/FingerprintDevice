@@ -5,14 +5,14 @@ Processing test_01_okuma in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:114: test_parmak_yok	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:115: test_tek_okutma_tek_olay	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:116: test_tampon_secimi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:117: test_yoklama_araligi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:118: test_kotu_goruntu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:119: test_bir_kotu_sonra_iyi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:120: test_sensor_hatasi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_01_okuma/test_main.cpp:121: test_ardisik_okutmalar	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:114: test_parmak_yok	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:115: test_tek_okutma_tek_olay	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:116: test_tampon_secimi	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:117: test_yoklama_araligi	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:118: test_kotu_goruntu	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:119: test_bir_kotu_sonra_iyi	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:120: test_sensor_hatasi	[PASSED]
+Testler/native/test_01_okuma/test_main.cpp:121: test_ardisik_okutmalar	[PASSED]
 --------------- native:test_01_okuma [PASSED] Took 0.69 seconds ---------------
 
 =================================== SUMMARY ===================================

@@ -5,17 +5,17 @@ Processing test_07_sinav in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:185: test_pencere	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:186: test_baslat	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:187: test_sinav_senaryosu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:188: test_ardisik_sinavlar_cakismasiz	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:189: test_yeniden_baslatma	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:190: test_salon_dolu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_07_sinav/test_main.cpp:191: test_uyari_ve_tekrar	[PASSED]
---------------- native:test_07_sinav [PASSED] Took 9.40 seconds ---------------
+Testler/native/test_07_sinav/test_main.cpp:185: test_pencere	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:186: test_baslat	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:187: test_sinav_senaryosu	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:188: test_ardisik_sinavlar_cakismasiz	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:189: test_yeniden_baslatma	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:190: test_salon_dolu	[PASSED]
+Testler/native/test_07_sinav/test_main.cpp:191: test_uyari_ve_tekrar	[PASSED]
+--------------- native:test_07_sinav [PASSED] Took 9.47 seconds ---------------
 
 =================================== SUMMARY ===================================
 Environment    Test           Status    Duration
 -------------  -------------  --------  ------------
-native         test_07_sinav  PASSED    00:00:09.397
-================== 7 test cases: 7 succeeded in 00:00:09.397 ==================
+native         test_07_sinav  PASSED    00:00:09.466
+================== 7 test cases: 7 succeeded in 00:00:09.466 ==================

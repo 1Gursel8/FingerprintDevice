@@ -5,13 +5,13 @@ Processing test_00_iskelet in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:109: test_zaman_donusum	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:110: test_zaman_tum_gunler	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:111: test_zaman_metin_cozme	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:112: test_csv	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:113: test_bellek_depo	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:114: test_rastgele	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_00_iskelet/test_main.cpp:115: test_sahte_sensor_temel	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:109: test_zaman_donusum	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:110: test_zaman_tum_gunler	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:111: test_zaman_metin_cozme	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:112: test_csv	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:113: test_bellek_depo	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:114: test_rastgele	[PASSED]
+Testler/native/test_00_iskelet/test_main.cpp:115: test_sahte_sensor_temel	[PASSED]
 -------------- native:test_00_iskelet [PASSED] Took 0.70 seconds --------------
 
 =================================== SUMMARY ===================================

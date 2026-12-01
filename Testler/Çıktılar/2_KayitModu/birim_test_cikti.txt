@@ -5,19 +5,19 @@ Processing test_02_kayit in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:252: test_ders_dosyalari	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:253: test_ders_kodu_addan	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:254: test_sirali_kayit	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:255: test_uyusmayan_okutma	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:256: test_ayni_parmak_iki_ogrenci	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:257: test_atla_ve_devam	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:258: test_ikinci_ders_ortak_sablon	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:259: test_mod_kurallari	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:260: test_olaylar	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:261: test_kapasite_dolu	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:262: test_sahipsiz_sablon_uzerine_yazilir	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:263: test_isim_uyarisi	[PASSED]
-/Users/gurseluyanik/Desktop/gomuluProjeAsil/Testler/native/test_02_kayit/test_main.cpp:264: test_silme_ve_temizleme	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:252: test_ders_dosyalari	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:253: test_ders_kodu_addan	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:254: test_sirali_kayit	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:255: test_uyusmayan_okutma	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:256: test_ayni_parmak_iki_ogrenci	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:257: test_atla_ve_devam	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:258: test_ikinci_ders_ortak_sablon	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:259: test_mod_kurallari	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:260: test_olaylar	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:261: test_kapasite_dolu	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:262: test_sahipsiz_sablon_uzerine_yazilir	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:263: test_isim_uyarisi	[PASSED]
+Testler/native/test_02_kayit/test_main.cpp:264: test_silme_ve_temizleme	[PASSED]
 --------------- native:test_02_kayit [PASSED] Took 0.69 seconds ---------------
 
 =================================== SUMMARY ===================================
