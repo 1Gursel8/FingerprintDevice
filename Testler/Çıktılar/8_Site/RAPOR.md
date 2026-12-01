@@ -16,14 +16,14 @@ Gerçek cihazda: Mac `Yoklama-D1` ağına bağlanır, yan paneldeki adres `http:
 | Genel bakış | Cihaz ekranının (OLED + LED + buzzer) canlı aynası, son 25 olayın canlı akışı |
 | Dersler | Ders listesi, ders ekleme / öğrenci listesi yükleme (CSV ya da yapıştır), öğrenci + parmak durumu |
 | Kayıt Modu | Ders seç → başlat; canlı ilerleme (sıradaki öğrenci, adım, yeni / ortak / atlanan), atla, bitir |
-| Ders Yoklama | Ders + tarih + **başlangıç saati** → başlat; canlı süre çubuğu (15 / 30 dk), sayaçlar, renkli tablo |
+| Ders Yoklama | Ders + tarih + **başlangıç saati** + **çıkış saati** (arası en az 50 dk) → başlat; canlı süre çubuğu, erken bitirme, sayaçlar, renkli tablo |
 | Sınav | Ders + başlangıç + **satır × sütun** → başlat; giriş penceresi çubuğu, canlı **salon ızgarası**, tablo |
 | Dosyalar ve raporlar | Ders klasöründeki dosyalar, tablo görünümü, **CSV ve Excel indirme**, devamsızlık grafiği |
 
 Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeniler (sayfanın geri kalanı ve formlar etkilenmez). Cihaz yokken sayfalar çökmez, yan panelde "Cihaza bağlı değil" görünür.
 
 ## Testler
-**46/46 test geçti**
+**55/55 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -71,7 +71,16 @@ Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeni
 | test_site::test_yoklama_ret_mesaji_gorunur | GEÇTİ |  |
 | test_site::test_yoklama_acilis_geri_sayimi | GEÇTİ |  |
 | test_site::test_cikis_geri_sayimi_ve_erken_bitirme | GEÇTİ |  |
-| test_site::test_yoklama_formu_sureyi_gonderir | GEÇTİ |  |
+| test_site::test_cikis_saati_cihaza_gider | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-13:45-False-45 dk] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-13:49-False-49 dk] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-13:50-True-50 dk] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-18:00-True-300 dk] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-18:01-False-önce ya da] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-12:30-False-önce ya da] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[13:00-13:00-False-önce ya da] | GEÇTİ |  |
+| test_site::test_cikis_saati_kontrolu[23:30-00:30-True-60 dk] | GEÇTİ |  |
+| test_site::test_cikis_saati_onerisi | GEÇTİ |  |
 | test_site::test_oturumu_bitir_derste_onay_ister | GEÇTİ |  |
 
 ![pytest](pytest.png)

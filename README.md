@@ -24,7 +24,7 @@ ESP32 kütüphaneleri ilk derlemede otomatik indirilir.
 ```bash
 git clone https://github.com/1Gursel8/FingerprintDevice.git
 cd FingerprintDevice
-git checkout DonanımsızV4
+git checkout DonanımV1
 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt          # Windows: .venv\Scripts\pip install -r requirements.txt
@@ -59,9 +59,11 @@ Kapatmak için iki terminalde de `Ctrl+C`.
 
 - **Dersler** sayfasından `.xlsx` (Numara, Ad, Soyad) ya da CSV yüklenir. Örnekler `WindowsKurulum/ornek_excel/`:
   10 kişilik liste ve bu 10 kişinin içinden 5 kişilik liste. Ortak öğrencinin parmağı bir kez kaydedilir.
-- Ders en az 50 dk'dır. 30. dakikada giriş kapanır. **Çıkış okutması** ders bitiminden 15 dk önce → 10 dk sonra arasındadır;
+- Derse **başlangıç ve çıkış saati** girilir; arası en az 50 dk olmalıdır. 30. dakikada giriş kapanır. **Çıkış okutması** ders bitiminden 15 dk önce → 10 dk sonra arasındadır;
   okutmayan Geldi → 0,5, Geç geldi → 1 devamsızlık alır. Oturum bitişten 10 dk sonra kendiliğinden kapanır.
-- **Dersi erken bitir**, 50. dakikadan sonra kullanılabilir. Çıkış okutması hemen açılır.
+- Girişi olmayıp **yalnız çıkış** okutan 0,5 devamsızlık alır.
+- **Dersi erken bitir**, 30. dakikadan (giriş kapanınca) itibaren kullanılabilir. Çıkış okutması hemen açılır, 15 dk açık
+  kalır, sonra oturum kapanır.
 
 ## Gerçek ESP32 ile bağlantı
 

@@ -22,7 +22,7 @@ numara;ad;soyad;durum;saat;devamsizlik;cikis_saati
 99011021;Tuğba;Erdoğan;GELDI;13:09:53;0;13:42:58
 99011022;Yiğit;Akın;GELMEDI;;1;
 99011023;Irmak;Ünal;GEC_GELDI;13:28:20;1;
-99011024;Hakan;Işık;GELMEDI;;1;
+99011024;Hakan;Işık;YALNIZ_CIKIS;;0.5;13:35:07
 99011025;Nur;Bulut;GELMEDI;;1;
 99011026;Deniz;Tekin;GELDI;13:10:47;0;13:52:47
 99011027;Ece;Korkmaz;GELMEDI;;1;

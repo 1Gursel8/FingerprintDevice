@@ -6,13 +6,16 @@ import pandas as pd
 
 # Durum renkleri (yalnız durum için; her zaman etiketle birlikte)
 DURUM_RENK = {"GELDI": "#d7f5dc", "GEC_GELDI": "#fff1c7", "GELMEDI": "#fbd9d9", "BEKLENIYOR": "#f1f1f1",
+              "YALNIZ_CIKIS": "#ffe0c2",
               "GIRDI": "#d7f5dc"}
 DURUM_ETIKET = {"GELDI": "✓ Geldi", "GEC_GELDI": "! Geç geldi", "GELMEDI": "✗ Gelmedi", "BEKLENIYOR": "… Bekleniyor",
+                "YALNIZ_CIKIS": "◐ Yalnız çıkış",
                 "GIRDI": "✓ Girdi"}
 LED_RENK = {"YESIL": "#18c43a", "KIRMIZI": "#e53935", "SARI": "#f9a825", "MAVI": "#2f7cf6", "SONUK_MAVI": "#2c3f73",
             "KAPALI": "#555"}
 OLAY_ETIKET = {"GELDI": "✓ Geldi", "GEC_GELDI": "! Geç geldi", "ZATEN_VAR": "↺ Zaten kayıtlı",
                "CIKIS_ALINDI": "✓ Çıkış alındı", "ZATEN_CIKTI": "↺ Çıkışı zaten alınmış",
+               "YALNIZ_CIKIS": "◐ Yalnız çıkış (0,5)",
                "GIRIS_KAPANDI": "■ Giriş kapandı", "DERS_ERKEN_BITTI": "■ Ders erken bitirildi",
                "DERSTE_YOK": "✗ Derse kayıtlı değil", "TANINMADI": "✗ Eşleşme yok", "TANINDI": "✓ Tanındı",
                "GIRDI": "✓ Girdi", "HENUZ_ACILMADI": "! Giriş açılmadı", "KAPALI": "✗ Giriş kapandı",

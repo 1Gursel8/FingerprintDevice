@@ -25,7 +25,7 @@ APP = rapor.KOK / "Kodlar" / "site" / "app.py"
 # 1) pytest
 p = subprocess.run([sys.executable, "-m", "pytest", str(Path(__file__).parent / "python"), "-v", "-p", "no:warnings"],
                    capture_output=True, text=True, cwd=rapor.KOK)
-(K / "pytest_cikti.txt").write_text(p.stdout + p.stderr, encoding="utf-8")
+(K / "pytest_cikti.txt").write_text((p.stdout + p.stderr).replace(str(rapor.KOK), "."), encoding="utf-8")
 # pytest parametre adlarındaki Türkçe harfleri \u0131 biçiminde yazar → çözülür
 py = [[f"{m[1]}::{m[2].encode().decode('unicode_escape')}", "GEÇTİ" if m[3] == "PASSED" else "KALDI", ""]
       for m in re.finditer(r"(test_\w+)\.py::(\S.*?) (PASSED|FAILED)", p.stdout)]
@@ -161,7 +161,7 @@ rapor.rapor_yaz(K, "Adım 8 — Streamlit sitesi", [
     "| Genel bakış | Cihaz ekranının (OLED + LED + buzzer) canlı aynası, son 25 olayın canlı akışı |\n"
     "| Dersler | Ders listesi, ders ekleme / öğrenci listesi yükleme (CSV ya da yapıştır), öğrenci + parmak durumu |\n"
     "| Kayıt Modu | Ders seç → başlat; canlı ilerleme (sıradaki öğrenci, adım, yeni / ortak / atlanan), atla, bitir |\n"
-    "| Ders Yoklama | Ders + tarih + **başlangıç saati** → başlat; canlı süre çubuğu (15 / 30 dk), sayaçlar, renkli tablo |\n"
+    "| Ders Yoklama | Ders + tarih + **başlangıç saati** + **çıkış saati** (arası en az 50 dk) → başlat; canlı süre çubuğu, erken bitirme, sayaçlar, renkli tablo |\n"
     "| Sınav | Ders + başlangıç + **satır × sütun** → başlat; giriş penceresi çubuğu, canlı **salon ızgarası**, tablo |\n"
     "| Dosyalar ve raporlar | Ders klasöründeki dosyalar, tablo görünümü, **CSV ve Excel indirme**, devamsızlık grafiği |\n\n"
     "Canlı bölümler `st.fragment(run_every=1)` ile her saniye yalnız kendini yeniler (sayfanın geri kalanı ve formlar "

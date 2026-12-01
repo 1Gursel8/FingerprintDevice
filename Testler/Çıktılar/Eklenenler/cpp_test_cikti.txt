@@ -13,7 +13,7 @@ Testler/native/test_04_geri_bildirim/test_main.cpp:145: test_mesaj_sonra_bekleme
 Testler/native/test_04_geri_bildirim/test_main.cpp:146: test_butonlar	[PASSED]
 Testler/native/test_04_geri_bildirim/test_main.cpp:147: test_saat_ayarla	[PASSED]
 Testler/native/test_04_geri_bildirim/test_main.cpp:148: test_gecersiz_saat_uyarisi	[PASSED]
------------ native:test_04_geri_bildirim [PASSED] Took 0.65 seconds -----------
+----------- native:test_04_geri_bildirim [PASSED] Took 1.07 seconds -----------
 
 Processing test_01_okuma in native environment
 --------------------------------------------------------------------------------
@@ -27,7 +27,7 @@ Testler/native/test_01_okuma/test_main.cpp:118: test_kotu_goruntu	[PASSED]
 Testler/native/test_01_okuma/test_main.cpp:119: test_bir_kotu_sonra_iyi	[PASSED]
 Testler/native/test_01_okuma/test_main.cpp:120: test_sensor_hatasi	[PASSED]
 Testler/native/test_01_okuma/test_main.cpp:121: test_ardisik_okutmalar	[PASSED]
---------------- native:test_01_okuma [PASSED] Took 0.66 seconds ---------------
+--------------- native:test_01_okuma [PASSED] Took 0.65 seconds ---------------
 
 Processing test_06_oturma in native environment
 --------------------------------------------------------------------------------
@@ -47,7 +47,7 @@ Testler/native/test_06_oturma/test_main.cpp:229: test_plan_ilk_sinav_rastgele	[P
 Testler/native/test_06_oturma/test_main.cpp:230: test_plan_tam_dolu_salon	[PASSED]
 Testler/native/test_06_oturma/test_main.cpp:231: test_plan_cozumsuz	[PASSED]
 Testler/native/test_06_oturma/test_main.cpp:232: test_plan_matris_esdeger	[PASSED]
---------------- native:test_06_oturma [PASSED] Took 3.27 seconds ---------------
+--------------- native:test_06_oturma [PASSED] Took 3.24 seconds ---------------
 
 Processing test_00_iskelet in native environment
 --------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ Testler/native/test_00_iskelet/test_main.cpp:112: test_csv	[PASSED]
 Testler/native/test_00_iskelet/test_main.cpp:113: test_bellek_depo	[PASSED]
 Testler/native/test_00_iskelet/test_main.cpp:114: test_rastgele	[PASSED]
 Testler/native/test_00_iskelet/test_main.cpp:115: test_sahte_sensor_temel	[PASSED]
--------------- native:test_00_iskelet [PASSED] Took 0.65 seconds --------------
+-------------- native:test_00_iskelet [PASSED] Took 0.67 seconds --------------
 
 Processing test_07_sinav in native environment
 --------------------------------------------------------------------------------
@@ -73,30 +73,35 @@ Testler/native/test_07_sinav/test_main.cpp:188: test_ardisik_sinavlar_cakismasiz
 Testler/native/test_07_sinav/test_main.cpp:189: test_yeniden_baslatma	[PASSED]
 Testler/native/test_07_sinav/test_main.cpp:190: test_salon_dolu	[PASSED]
 Testler/native/test_07_sinav/test_main.cpp:191: test_uyari_ve_tekrar	[PASSED]
---------------- native:test_07_sinav [PASSED] Took 9.45 seconds ---------------
+--------------- native:test_07_sinav [PASSED] Took 9.53 seconds ---------------
 
 Processing test_05_yoklama in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-Testler/native/test_05_yoklama/test_main.cpp:380: test_kural_sinirlari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:381: test_baslat_dosya	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:382: test_ders_senaryosu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:383: test_geldi_ekran	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:384: test_devamsizlik_birikir	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:385: test_yeniden_baslatma	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:386: test_mod_kurallari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:387: test_erken_okutma_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:388: test_ayni_yoklama_tekrar	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:389: test_baslatma_zaman_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:390: test_cikis_sinirlari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:391: test_cikis_devamsizlik_tablosu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:392: test_ders_suresi_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:393: test_erken_bitirme	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:394: test_cikis_yeniden_baslatma	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:395: test_eski_dosya_uyumu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:396: test_gece_yarisi_yeniden_baslatma	[PASSED]
--------------- native:test_05_yoklama [PASSED] Took 0.88 seconds --------------
+Testler/native/test_05_yoklama/test_main.cpp:499: test_kural_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:500: test_baslat_dosya	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:501: test_ders_senaryosu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:502: test_geldi_ekran	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:503: test_devamsizlik_birikir	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:504: test_yeniden_baslatma	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:505: test_mod_kurallari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:506: test_erken_okutma_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:507: test_ayni_yoklama_tekrar	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:508: test_baslatma_zaman_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:509: test_cikis_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:510: test_cikis_devamsizlik_tablosu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:511: test_ders_suresi_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:512: test_erken_bitirme	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:513: test_erken_bitirme_30_45	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:514: test_erken_bitirme_pencere_acikken	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:515: test_yalniz_cikis	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:516: test_yalniz_cikis_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:517: test_v4_dosya_uyumu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:518: test_cikis_yeniden_baslatma	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:519: test_eski_dosya_uyumu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:520: test_gece_yarisi_yeniden_baslatma	[PASSED]
+-------------- native:test_05_yoklama [PASSED] Took 0.92 seconds --------------
 
 Processing test_02_kayit in native environment
 --------------------------------------------------------------------------------
@@ -115,7 +120,7 @@ Testler/native/test_02_kayit/test_main.cpp:261: test_kapasite_dolu	[PASSED]
 Testler/native/test_02_kayit/test_main.cpp:262: test_sahipsiz_sablon_uzerine_yazilir	[PASSED]
 Testler/native/test_02_kayit/test_main.cpp:263: test_isim_uyarisi	[PASSED]
 Testler/native/test_02_kayit/test_main.cpp:264: test_silme_ve_temizleme	[PASSED]
---------------- native:test_02_kayit [PASSED] Took 0.73 seconds ---------------
+--------------- native:test_02_kayit [PASSED] Took 0.65 seconds ---------------
 
 Processing test_03_tanima in native environment
 --------------------------------------------------------------------------------
@@ -129,7 +134,7 @@ Testler/native/test_03_tanima/test_main.cpp:165: test_derse_kayitli	[PASSED]
 Testler/native/test_03_tanima/test_main.cpp:166: test_toplu_dogruluk	[PASSED]
 Testler/native/test_03_tanima/test_main.cpp:167: test_cihaz_bekleme_tanima	[PASSED]
 Testler/native/test_03_tanima/test_main.cpp:168: test_yanlis_kisi_modeli	[PASSED]
---------------- native:test_03_tanima [PASSED] Took 0.70 seconds ---------------
+--------------- native:test_03_tanima [PASSED] Took 0.69 seconds ---------------
 
 Processing test_08_api in native environment
 --------------------------------------------------------------------------------
@@ -142,18 +147,18 @@ Testler/native/test_08_api/test_main.cpp:162: test_sinav_tablo	[PASSED]
 Testler/native/test_08_api/test_main.cpp:163: test_dosyalar	[PASSED]
 Testler/native/test_08_api/test_main.cpp:164: test_hatalar	[PASSED]
 Testler/native/test_08_api/test_main.cpp:165: test_ortak_kayit_gorunumu	[PASSED]
----------------- native:test_08_api [PASSED] Took 0.67 seconds ----------------
+---------------- native:test_08_api [PASSED] Took 0.65 seconds ----------------
 
 =================================== SUMMARY ===================================
 Environment    Test                   Status    Duration
 -------------  ---------------------  --------  ------------
-native         test_04_geri_bildirim  PASSED    00:00:00.651
-native         test_01_okuma          PASSED    00:00:00.655
-native         test_06_oturma         PASSED    00:00:03.268
-native         test_00_iskelet        PASSED    00:00:00.651
-native         test_07_sinav          PASSED    00:00:09.451
-native         test_05_yoklama        PASSED    00:00:00.880
-native         test_02_kayit          PASSED    00:00:00.728
-native         test_03_tanima         PASSED    00:00:00.701
-native         test_08_api            PASSED    00:00:00.666
-================= 89 test cases: 89 succeeded in 00:00:17.650 =================
+native         test_04_geri_bildirim  PASSED    00:00:01.070
+native         test_01_okuma          PASSED    00:00:00.650
+native         test_06_oturma         PASSED    00:00:03.238
+native         test_00_iskelet        PASSED    00:00:00.670
+native         test_07_sinav          PASSED    00:00:09.529
+native         test_05_yoklama        PASSED    00:00:00.923
+native         test_02_kayit          PASSED    00:00:00.649
+native         test_03_tanima         PASSED    00:00:00.695
+native         test_08_api            PASSED    00:00:00.653
+================= 94 test cases: 94 succeeded in 00:00:18.077 =================

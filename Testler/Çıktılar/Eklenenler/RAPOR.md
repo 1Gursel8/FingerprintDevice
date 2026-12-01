@@ -1,5 +1,7 @@
 # Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)
 
+> **DonanımV1** (30. dk'dan sonra erken bitirme, çıkış saati, yalnız çıkış): [DonanimV1/RAPOR.md](DonanimV1/RAPOR.md)
+>
 > **Sürüm 4** (çıkış okutması, Excel yükleme): [V4/RAPOR.md](V4/RAPOR.md)
 
 # Sürüm 3 (dal donanımsızV3)

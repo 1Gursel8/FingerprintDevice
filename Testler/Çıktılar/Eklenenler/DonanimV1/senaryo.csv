@@ -1,0 +1,18 @@
+﻿Adım;Durum;Ayrıntı
+"Formda süre kutusu yok, çıkış saati var; öneri 13:00–13:50";GEÇTİ;
+13:00–13:40 (40 dk): hata yazıyor, başlatma düğmesi pasif;GEÇTİ;
+Çıkış saati (12:30) başlangıçtan önce: hata yazıyor, düğme pasif;GEÇTİ;
+Siteyi atlayıp doğrudan gönderilen 40 dk'yı cihaz da reddediyor;GEÇTİ;Başlangıç ile çıkış saati arası 50–300 dk olmalı (girilen: 40 dk)
+13:00–13:50 (tam 50 dk) siteden başlatıldı;GEÇTİ;13:00–13:50
+Girişler: 2 geldi, 2 geç geldi;GEÇTİ;
+28. dakikada erken bitirme reddedildi;GEÇTİ;"Ders, giriş kapanmadan (30. dk) bitirilemez; en erken 13:30'de bitirilebilir"
+30. dk: girişi olmayanın okutması (çıkış kapalıyken) kabul edilmiyor;GEÇTİ;Mustafa Çelik / Giriş kapandı / Çıkış 13:35'de / 13:30
+Siteden 30. dakikada bitirildi: çıkış hemen açıldı, 15 dk açık;GEÇTİ;bitiş 13:30:08, çıkış 30–45. dk
+Çıkış: 1 geldi ve 1 geç gelen okuttu;GEÇTİ;
+"Girişi olmayan okuttu → yalnız çıkış; ikinci okutması sayılmadı";GEÇTİ;
+Elektrik kesintisi: oturum, 15 dk'lık süre ve yalnız çıkış kaydı korundu;GEÇTİ;
+Bitişten 13 dk sonra hâlâ açık (eski kural 10 dk idi);GEÇTİ;13:43:00
+15 dk dolunca oturum kendiliğinden kapandı;GEÇTİ;13:46:01
+Devamsızlıklar: 0 / 0,5 / 0,5 / 1 / 0,5 (yalnız çıkış) / 1 (hiç okutmadı);GEÇTİ;[0, 0.5, 0.5, 1, 0.5, 1]
+devamsizlik.csv'de yalniz_cikis sütunu var;GEÇTİ;
+Sitede hata kutusu yok;GEÇTİ;

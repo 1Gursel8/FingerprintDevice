@@ -33,5 +33,6 @@ test_koyu_temada_tablo_yazisi_koyu;GEÇTİ;
 test_yoklama_ret_mesaji_gorunur;GEÇTİ;
 test_yoklama_acilis_geri_sayimi;GEÇTİ;
 test_cikis_geri_sayimi_ve_erken_bitirme;GEÇTİ;
-test_yoklama_formu_sureyi_gonderir;GEÇTİ;
+test_cikis_saati_cihaza_gider;GEÇTİ;
+test_cikis_saati_onerisi;GEÇTİ;
 test_oturumu_bitir_derste_onay_ister;GEÇTİ;

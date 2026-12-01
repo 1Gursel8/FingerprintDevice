@@ -39,7 +39,8 @@ void Cihaz::baslat(uint32_t ms, int64_t simdi) {
         std::string tur = d["tur"] | "";
         std::string ders = d["ders"] | "";
         int64_t bas = d["baslangic"] | (int64_t)0;
-        if (tur == "DERS" && yoklama_.devamEt(ders, bas, d["bitis"] | (int64_t)0)) {
+        if (tur == "DERS" && yoklama_.devamEt(ders, bas, d["bitis"] | (int64_t)0, d["cikis_acilis"] | (int64_t)0,
+                                              d["kapanis"] | (int64_t)0)) {
             mod_ = Mod::DERS;
             son_oturum_ = "DERS";
             olayEkle({0, 0, "SISTEM", ders, "", "", "OTURUM_DEVAM", "", "DERS"}, simdi);
@@ -59,6 +60,7 @@ void Cihaz::oturumKaydet() {
     d["tur"] = modAdi(mod_);
     if (mod_ == Mod::DERS) {
         d["ders"] = yoklama_.ders(); d["baslangic"] = yoklama_.baslangic(); d["bitis"] = yoklama_.bitis();
+        d["cikis_acilis"] = yoklama_.cikisAcilis(); d["kapanis"] = yoklama_.kapanis();
     }
     if (mod_ == Mod::SINAV) {
         d["ders"] = sinav_.ders(); d["baslangic"] = sinav_.baslangic();
@@ -76,7 +78,8 @@ void Cihaz::oturumKapat(int64_t simdi, const char* neden) {
         olayEkle({0, 0, "SISTEM", yoklama_.ders(), "", "", "YOKLAMA_KAPANDI", "",
                   std::string(neden) + "; geldi " + std::to_string(yoklama_.sayi(YoklamaDurumu::GELDI)) + ", geç " +
                       std::to_string(yoklama_.sayi(YoklamaDurumu::GEC_GELDI)) + ", gelmedi " +
-                      std::to_string(yoklama_.sayi(YoklamaDurumu::GELMEDI)) + ", çıkış okutan " +
+                      std::to_string(yoklama_.sayi(YoklamaDurumu::GELMEDI)) + ", yalnız çıkış " +
+                      std::to_string(yoklama_.sayi(YoklamaDurumu::YALNIZ_CIKIS)) + ", çıkış okutan " +
                       std::to_string(yoklama_.cikanSayisi())}, simdi);
     }
     if (mod_ == Mod::SINAV) {
@@ -163,7 +166,7 @@ void Cihaz::adim(uint32_t ms, int64_t simdi) {
         olayEkle({0, 0, "SISTEM", yoklama_.ders(), "", "", "GIRIS_KAPANDI", "",
                   "gelmeyen " + std::to_string(yoklama_.sayi(YoklamaDurumu::GELMEDI)) + "; çıkış " +
                       saatMetni(yoklama_.cikisAcilis()) + "-" + saatMetni(yoklama_.kapanis())}, simdi);
-    // Ders yoklaması ders bitiminden 10 dk sonra kendiliğinden kapanır
+    // Ders yoklaması bitişten 10 dk (erken bitirildiyse 15 dk) sonra kendiliğinden kapanır
     if (mod_ == Mod::DERS && yoklama_.suresiDoldu(simdi)) {
         oturumKapat(simdi, "süre doldu");
         goster(mesajYap(Renk::MAVI, LedDesen::SABIT, BipDesen::IKI_KISA, 3000, "YOKLAMA KAPANDI", yoklama_.ders(),
@@ -270,10 +273,15 @@ void Cihaz::dersOkutmasi(const TanimaSonucu& t, uint32_t ms, int64_t simdi) {
             m = mesajYap(Renk::SARI, LedDesen::SABIT, BipDesen::SESSIZ, 2000, o.adSoyad(), "Çıkışınız zaten",
                          "alındı " + saatMetni(satir.cikis), saat);
             break;
+        case OkutmaKarari::YALNIZ_CIKIS:
+            durum = "YALNIZ_CIKIS";
+            m = mesajYap(Renk::SARI, LedDesen::SABIT, BipDesen::IKI_KISA, 2500, o.adSoyad(), "Girişiniz yok",
+                         "YALNIZ ÇIKIŞ (0,5)", saat);
+            break;
         case OkutmaKarari::KAPALI:
             durum = "KAPALI";
             m = mesajYap(Renk::KIRMIZI, LedDesen::YANIP_SONME, BipDesen::ALARM, 2500, o.adSoyad(), "Giriş kapandı",
-                         "", saat);
+                         simdi < yoklama_.cikisAcilis() ? "Çıkış " + saatMetni(yoklama_.cikisAcilis()) + "'de" : "", saat);
             break;
         case OkutmaKarari::HENUZ_ACILMADI:
             durum = "HENUZ_ACILMADI";
@@ -423,8 +431,8 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
             return cevap(false, "Bu başlangıç için giriş süresi (30 dk) dolmuş (cihaz saati " + saatMetni(simdi) + ")");
         int sure = d["sure_dk"] | MIN_DERS_DK;
         if (sure < MIN_DERS_DK || sure > MAX_DERS_DK)
-            return cevap(false, "Ders süresi " + std::to_string(MIN_DERS_DK) + "–" + std::to_string(MAX_DERS_DK) +
-                                    " dk olmalı");
+            return cevap(false, "Başlangıç ile çıkış saati arası " + std::to_string(MIN_DERS_DK) + "–" +
+                                    std::to_string(MAX_DERS_DK) + " dk olmalı (girilen: " + std::to_string(sure) + " dk)");
         if (depo_.var("/" + ders + "/yoklama_" + dosyaDamgasi(bas) + ".csv"))
             return cevap(false, "Bu ders için " + saatMetni(bas) + " başlangıçlı yoklama zaten alınmış; başka bir saat seçin");
         if (!yoklama_.baslat(ders, bas, sure)) return cevap(false, "Ders bulunamadı: " + ders);
@@ -445,16 +453,18 @@ std::string Cihaz::komut(const std::string& json, uint32_t ms, int64_t simdi) {
             case ErkenBitirme::ZATEN_BITTI:
                 return cevap(false, "Ders zaten bitti; çıkış okutması " + saatMetni(yoklama_.kapanis()) + "'e kadar açık");
             case ErkenBitirme::SURE_DOLMADI:
-                return cevap(false, "Ders en az " + std::to_string(MIN_DERS_DK) + " dk sürmeli; en erken " +
-                                        saatMetni(yoklama_.baslangic() + MIN_DERS_DK * 60) + "'de bitirilebilir");
+                return cevap(false, "Ders, giriş kapanmadan (" + std::to_string(ERKEN_BITIRME_DK) +
+                                        ". dk) bitirilemez; en erken " +
+                                        saatMetni(yoklama_.baslangic() + ERKEN_BITIRME_DK * 60) + "'de bitirilebilir");
             case ErkenBitirme::TAMAM: break;
         }
-        oturumKaydet();   // yeni bitiş: elektrik kesilse de korunur
+        oturumKaydet();   // yeni bitiş ve çıkış penceresi: elektrik kesilse de korunur
         olayEkle({0, 0, "SISTEM", yoklama_.ders(), "", "", "DERS_ERKEN_BITTI", "",
                   "çıkış " + saatMetni(yoklama_.kapanis()) + "'e kadar"}, simdi);
         goster(mesajYap(Renk::MAVI, LedDesen::SABIT, BipDesen::IKI_KISA, 3000, "DERS BİTTİ", yoklama_.ders(),
                         "Çıkış okutun", saatMetni(yoklama_.kapanis()) + "'e kadar"), ms);
-        return cevap(true, "Ders bitirildi; çıkış okutması " + saatMetni(yoklama_.kapanis()) + "'e kadar açık");
+        return cevap(true, "Ders bitirildi; çıkış okutması " + std::to_string(ERKEN_CIKIS_DK) + " dk (" +
+                               saatMetni(yoklama_.kapanis()) + "'e kadar) açık");
     }
     if (k == "sinav_baslat") {
         if (mod_ != Mod::BEKLEME) return cevap(false, std::string("Önce açık modu bitirin: ") + modAdi(mod_));

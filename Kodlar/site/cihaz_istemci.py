@@ -98,11 +98,11 @@ class CihazIstemci:
         return self.komut("kayit_baslat", ders=ders)
 
     def yoklama_baslat(self, ders, baslangic, sure_dk=50):
-        """baslangic: 'YYYY-AA-GG SS:DD'; sure_dk: ders süresi (50–300 dk)"""
+        """baslangic: 'YYYY-AA-GG SS:DD'; sure_dk: başlangıç ile çıkış saati arası (50–300 dk)"""
         return self.komut("yoklama_baslat", ders=ders, baslangic=baslangic, sure_dk=int(sure_dk))
 
     def ders_erken_bitir(self):
-        """Dersi şimdi bitirir (en erken 50. dk): çıkış okutması hemen açılır, oturum 10 dk sonra kapanır."""
+        """Dersi şimdi bitirir (en erken 30. dk): çıkış okutması hemen açılır, 15 dk sonra oturum kapanır."""
         return self.komut("ders_erken_bitir")
 
     def sinav_baslat(self, ders, baslangic, satir, sutun):

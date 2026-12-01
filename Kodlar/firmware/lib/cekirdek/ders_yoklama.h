@@ -6,7 +6,9 @@
 //   30 dk    → GİRİŞ kapanır; okutmayanlar GELMEDİ (1 devamsızlık). Oturum açık kalır (çıkış beklenir).
 // Çıkış okutması (V4, KARARLAR R4d): ders bitiminden 15 dk önce açılır, 10 dk sonra kapanır.
 //   Çıkış okutmayan: GELDİ → 0,5 · GEÇ GELDİ → 1 devamsızlık. Oturum bitişten 10 dk sonra kendiliğinden kapanır.
-// Ders süresi en az 50 dk; "erken bitir" de en erken 50. dakikada yapılır: bitiş = şimdi, çıkış hemen açılır.
+//   Girişi olmayıp yalnız çıkış okutan: YALNIZ_CIKIS → 0,5 devamsızlık (DonanımV1, R4f).
+// Ders en az 50 dk olacak şekilde BAŞLATILIR. "Erken bitir" ise 30. dakikadan (giriş kapanınca) itibaren yapılabilir:
+// bitiş = şimdi, çıkış hemen açılır ve 15 dk açık kalır (DonanımV1, R4e).
 // Tablo her okutmada /<DERS>/yoklama_<YYYYMMDD_HHMM>.csv dosyasına yazılır; kapanışta /<DERS>/devamsizlik.csv güncellenir.
 #pragma once
 #include <string>
@@ -19,15 +21,17 @@ namespace cekirdek {
 constexpr int YOKLAMA_ONCE_DK = 15;   // yoklama başlangıçtan bu kadar önce açılır
 constexpr int GELDI_SINIRI_DK = 15;
 constexpr int GEC_SINIRI_DK = 30;     // giriş bu dakikada kapanır
-constexpr int MIN_DERS_DK = 50;       // ders süresi (erken bitirme dahil) en az
+constexpr int MIN_DERS_DK = 50;       // ders en az bu kadar sürecek şekilde başlatılır
 constexpr int MAX_DERS_DK = 300;      // yanlış girişe karşı üst sınır
 constexpr int CIKIS_ONCE_DK = 15;     // çıkış okutması bitişten bu kadar önce açılır
 constexpr int CIKIS_SONRA_DK = 10;    // ... ve bu kadar sonra kapanır (oturum da kapanır)
+constexpr int ERKEN_BITIRME_DK = GEC_SINIRI_DK;   // en erken bu dakikada bitirilebilir (giriş kapandıktan sonra)
+constexpr int ERKEN_CIKIS_DK = 15;    // erken bitirilince çıkış okutması bu kadar açık kalır
 
-enum class YoklamaDurumu { BEKLENIYOR, GELDI, GEC_GELDI, GELMEDI };
-const char* yoklamaDurumKodu(YoklamaDurumu d);    // dosyada: BEKLENIYOR, GELDI, GEC_GELDI, GELMEDI
+enum class YoklamaDurumu { BEKLENIYOR, GELDI, GEC_GELDI, GELMEDI, YALNIZ_CIKIS };   // YALNIZ_CIKIS: girişi yok, çıkışı var
+const char* yoklamaDurumKodu(YoklamaDurumu d);    // dosyada: BEKLENIYOR, GELDI, GEC_GELDI, GELMEDI, YALNIZ_CIKIS
 const char* yoklamaDurumMetni(YoklamaDurumu d);   // ekranda: "GELDİ", "GEÇ GELDİ" ...
-double devamsizlikDegeri(YoklamaDurumu d, bool cikis);   // GELDİ 0/0,5 · GEÇ 0,5/1 · GELMEDİ 1 (çıkış var/yok)
+double devamsizlikDegeri(YoklamaDurumu d, bool cikis);   // GELDİ 0/0,5 · GEÇ 0,5/1 (çıkış var/yok) · YALNIZ ÇIKIŞ 0,5 · GELMEDİ 1
 YoklamaDurumu yoklamaDurumCoz(const std::string& kod);
 
 // Saf kural: başlangıçtan bu yana geçen saniyeye göre karar (GELMEDI = giriş kapalı)
@@ -41,7 +45,7 @@ struct YoklamaSatiri {
 };
 
 enum class OkutmaKarari { GELDI, GEC_GELDI, ZATEN_VAR, KAPALI, DERSTE_YOK, HENUZ_ACILMADI,
-                          CIKIS_ALINDI, ZATEN_CIKTI };
+                          CIKIS_ALINDI, ZATEN_CIKTI, YALNIZ_CIKIS };
 enum class ErkenBitirme { TAMAM, SURE_DOLMADI, ZATEN_BITTI };
 
 class DersYoklama {
@@ -50,11 +54,13 @@ public:
 
     bool baslat(const std::string& ders, int64_t baslangic, int sure_dk = MIN_DERS_DK);   // ders yoksa false
     // Yeniden başlatmada dosyadan tabloyu kurar. bitis: ders bitişi (0 = eski kayıt → başlangıç + 50 dk)
-    bool devamEt(const std::string& ders, int64_t baslangic, int64_t bitis = 0);
+    // cikis_acilis / kapanis: erken bitirilen dersin çıkış penceresi (0 = eski kayıt → bitişe göre hesaplanır)
+    bool devamEt(const std::string& ders, int64_t baslangic, int64_t bitis = 0, int64_t cikis_acilis = 0,
+                 int64_t kapanis = 0);
     OkutmaKarari okutma(const std::string& numara, int64_t simdi, YoklamaSatiri& satir);
     // 30. dakikada girişi kapatır (okutmayanlar GELMEDİ olur, tablo yazılır); bu çağrıda kapandıysa true
     bool girisiKapat(int64_t simdi);
-    // Dersi şimdi bitirir: çıkış okutması hemen açılır, oturum 10 dk sonra kapanır (en erken 50. dakikada)
+    // Dersi şimdi bitirir: çıkış okutması hemen açılır, 15 dk sonra oturum kapanır (en erken 30. dakikada)
     ErkenBitirme erkenBitir(int64_t simdi);
     bool suresiDoldu(int64_t simdi) const { return acik_ && simdi >= kapanis(); }
     void kapat();
@@ -63,8 +69,8 @@ public:
     const std::string& ders() const { return ders_; }
     int64_t baslangic() const { return baslangic_; }
     int64_t bitis() const { return bitis_; }                                      // ders bitişi
-    int64_t cikisAcilis() const { return bitis_ - CIKIS_ONCE_DK * 60; }
-    int64_t kapanis() const { return bitis_ + CIKIS_SONRA_DK * 60; }              // oturum kapanışı
+    int64_t cikisAcilis() const { return cikis_acilis_; }                         // çıkış okutmasının açılışı
+    int64_t kapanis() const { return kapanis_; }                                  // çıkışın ve oturumun kapanışı
     bool cikisAcik(int64_t simdi) const { return simdi >= cikisAcilis() && simdi < kapanis(); }
     int cikanSayisi() const;
     // Kesinleşmiş devamsızlık: çıkış okuttu / gelmedi / oturum kapandı. Henüz belli değilse false
@@ -74,6 +80,7 @@ public:
     int sayi(YoklamaDurumu d) const;
 
 private:
+    void bitisAyarla(int64_t bitis);   // planlanan bitiş ve ona bağlı çıkış penceresi
     bool tabloyuYaz();
     void devamsizlikGuncelle();
     Veri& veri_;
@@ -82,6 +89,8 @@ private:
     std::string ders_;
     int64_t baslangic_ = 0;
     int64_t bitis_ = 0;
+    int64_t cikis_acilis_ = 0;
+    int64_t kapanis_ = 0;
     bool giris_kapandi_ = false;
     std::vector<YoklamaSatiri> tablo_;
 };

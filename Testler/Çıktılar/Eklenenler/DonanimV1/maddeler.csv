@@ -1,0 +1,8 @@
+﻿Madde;Testler;Durum
+"Erken bitirme en erken 30. dk; çıkış 15 dk açık (30–45)";test_erken_bitirme_30_45, test_erken_bitirme, test_erken_bitirme_ve_sure_siniri, test_cikis_geri_sayimi_ve_erken_bitirme;GEÇTİ
+Çıkış zaten açıkken erken bitirme: alınanlar kalır, yine 15 dk;test_erken_bitirme_pencere_acikken;GEÇTİ
+Elektrik kesilse de 15 dk ve yalnız çıkış kaydı korunur;test_cikis_yeniden_baslatma;GEÇTİ
+Ders en az 50 dk olacak şekilde başlatılır (cihaz + site);test_ders_suresi_siniri, test_cikis_saati_kontrolu;GEÇTİ
+Süre yerine çıkış saati girilir;test_cikis_saati_cihaza_gider, test_cikis_saati_onerisi;GEÇTİ
+Yalnız çıkış okutan → 0,5;test_yalniz_cikis, test_yalniz_cikis_sinirlari, test_kural_sinirlari, test_cikis_akisi_ve_devamsizlik;GEÇTİ
+V3 ve V4 dosyaları yeni sürümde okunur;test_eski_dosya_uyumu, test_v4_dosya_uyumu;GEÇTİ

@@ -12,10 +12,10 @@ Testler/native/test_08_api/test_main.cpp:162: test_sinav_tablo	[PASSED]
 Testler/native/test_08_api/test_main.cpp:163: test_dosyalar	[PASSED]
 Testler/native/test_08_api/test_main.cpp:164: test_hatalar	[PASSED]
 Testler/native/test_08_api/test_main.cpp:165: test_ortak_kayit_gorunumu	[PASSED]
----------------- native:test_08_api [PASSED] Took 0.66 seconds ----------------
+---------------- native:test_08_api [PASSED] Took 0.68 seconds ----------------
 
 =================================== SUMMARY ===================================
 Environment    Test         Status    Duration
 -------------  -----------  --------  ------------
-native         test_08_api  PASSED    00:00:00.658
-================== 7 test cases: 7 succeeded in 00:00:00.658 ==================
+native         test_08_api  PASSED    00:00:00.677
+================== 7 test cases: 7 succeeded in 00:00:00.677 ==================

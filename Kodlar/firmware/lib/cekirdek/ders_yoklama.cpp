@@ -8,13 +8,14 @@
 namespace cekirdek {
 
 static const char* YOKLAMA_BASLIK = "numara;ad;soyad;durum;saat;devamsizlik;cikis_saati";
-static const char* DEVAMSIZLIK_BASLIK = "numara;ad;soyad;toplam_devamsizlik;oturum;geldi;gec_geldi;gelmedi;cikis_yok";
+static const char* DEVAMSIZLIK_BASLIK = "numara;ad;soyad;toplam_devamsizlik;oturum;geldi;gec_geldi;gelmedi;cikis_yok;yalniz_cikis";
 
 const char* yoklamaDurumKodu(YoklamaDurumu d) {
     switch (d) {
         case YoklamaDurumu::GELDI: return "GELDI";
         case YoklamaDurumu::GEC_GELDI: return "GEC_GELDI";
         case YoklamaDurumu::GELMEDI: return "GELMEDI";
+        case YoklamaDurumu::YALNIZ_CIKIS: return "YALNIZ_CIKIS";
         default: return "BEKLENIYOR";
     }
 }
@@ -24,6 +25,7 @@ const char* yoklamaDurumMetni(YoklamaDurumu d) {
         case YoklamaDurumu::GELDI: return "GELDİ";
         case YoklamaDurumu::GEC_GELDI: return "GEÇ GELDİ";
         case YoklamaDurumu::GELMEDI: return "GELMEDİ";
+        case YoklamaDurumu::YALNIZ_CIKIS: return "YALNIZ ÇIKIŞ";
         default: return "BEKLENİYOR";
     }
 }
@@ -33,6 +35,7 @@ double devamsizlikDegeri(YoklamaDurumu d, bool cikis) {
         case YoklamaDurumu::GELDI: return cikis ? 0.0 : 0.5;
         case YoklamaDurumu::GEC_GELDI: return cikis ? 0.5 : 1.0;
         case YoklamaDurumu::GELMEDI: return 1.0;
+        case YoklamaDurumu::YALNIZ_CIKIS: return 0.5;
         default: return 0.0;
     }
 }
@@ -41,6 +44,7 @@ YoklamaDurumu yoklamaDurumCoz(const std::string& kod) {
     if (kod == "GELDI") return YoklamaDurumu::GELDI;
     if (kod == "GEC_GELDI") return YoklamaDurumu::GEC_GELDI;
     if (kod == "GELMEDI") return YoklamaDurumu::GELMEDI;
+    if (kod == "YALNIZ_CIKIS") return YoklamaDurumu::YALNIZ_CIKIS;
     return YoklamaDurumu::BEKLENIYOR;
 }
 
@@ -82,12 +86,18 @@ static int64_t saattenEpoch(int64_t baslangic, const std::string& saat) {
     return e;
 }
 
+void DersYoklama::bitisAyarla(int64_t bitis) {
+    bitis_ = bitis;
+    cikis_acilis_ = bitis - CIKIS_ONCE_DK * 60;
+    kapanis_ = bitis + CIKIS_SONRA_DK * 60;
+}
+
 bool DersYoklama::baslat(const std::string& ders, int64_t baslangic, int sure_dk) {
     Ders d;
     if (!veri_.dersBul(ders, d)) return false;
     ders_ = ders;
     baslangic_ = baslangic;
-    bitis_ = baslangic + (int64_t)sure_dk * 60;
+    bitisAyarla(baslangic + (int64_t)sure_dk * 60);
     giris_kapandi_ = false;
     tablo_.clear();
     for (auto& o : veri_.ogrenciler(ders)) tablo_.push_back({o, YoklamaDurumu::BEKLENIYOR, 0, 0});
@@ -95,12 +105,17 @@ bool DersYoklama::baslat(const std::string& ders, int64_t baslangic, int sure_dk
     return tabloyuYaz();
 }
 
-bool DersYoklama::devamEt(const std::string& ders, int64_t baslangic, int64_t bitis) {
+bool DersYoklama::devamEt(const std::string& ders, int64_t baslangic, int64_t bitis, int64_t cikis_acilis,
+                          int64_t kapanis) {
     // Önce mevcut dosyayı oku (baslat() tabloyu BEKLENIYOR olarak yeniden yazacağı için)
     std::string icerik;
     bool dosya_var = depo_.oku("/" + ders + "/yoklama_" + dosyaDamgasi(baslangic) + ".csv", icerik);
     if (!baslat(ders, baslangic)) return false;
-    if (bitis > baslangic) bitis_ = bitis;
+    if (bitis > baslangic) bitisAyarla(bitis);
+    if (cikis_acilis > baslangic && kapanis > cikis_acilis) {
+        cikis_acilis_ = cikis_acilis;
+        kapanis_ = kapanis;
+    }
     if (!dosya_var) return true;
     // dosyadaki durumları ve saatleri geri yükle
     auto satirlar = csvCoz(icerik);
@@ -121,9 +136,9 @@ OkutmaKarari DersYoklama::okutma(const std::string& numara, int64_t simdi, Yokla
     for (auto& x : tablo_) if (x.ogrenci.numara == numara) s = &x;
     if (!s) return OkutmaKarari::DERSTE_YOK;
     satir = *s;
+    if (s->cikis) return OkutmaKarari::ZATEN_CIKTI;
     if (s->durum == YoklamaDurumu::GELDI || s->durum == YoklamaDurumu::GEC_GELDI) {
         // Girişi var: ikinci okutma çıkış penceresindeyse çıkıştır
-        if (s->cikis) return OkutmaKarari::ZATEN_CIKTI;
         if (!cikisAcik(simdi)) return OkutmaKarari::ZATEN_VAR;
         s->cikis = simdi;
         tabloyuYaz();   // önce dosya, sonra geri bildirim
@@ -132,7 +147,15 @@ OkutmaKarari DersYoklama::okutma(const std::string& numara, int64_t simdi, Yokla
     }
     if (simdi - baslangic_ < -YOKLAMA_ONCE_DK * 60) return OkutmaKarari::HENUZ_ACILMADI;
     YoklamaDurumu karar = yoklamaKurali(simdi - baslangic_);
-    if (karar == YoklamaDurumu::GELMEDI) return OkutmaKarari::KAPALI;
+    if (karar == YoklamaDurumu::GELMEDI) {
+        // Giriş kapalı ve girişi yok: çıkış penceresindeyse yalnız çıkışı yazılır (0,5 devamsızlık)
+        if (!cikisAcik(simdi)) return OkutmaKarari::KAPALI;
+        s->durum = YoklamaDurumu::YALNIZ_CIKIS;
+        s->cikis = simdi;
+        tabloyuYaz();
+        satir = *s;
+        return OkutmaKarari::YALNIZ_CIKIS;
+    }
     s->durum = karar;
     s->zaman = simdi;
     tabloyuYaz();   // önce dosya, sonra geri bildirim
@@ -151,8 +174,10 @@ bool DersYoklama::girisiKapat(int64_t simdi) {
 
 ErkenBitirme DersYoklama::erkenBitir(int64_t simdi) {
     if (simdi >= bitis_) return ErkenBitirme::ZATEN_BITTI;
-    if (simdi - baslangic_ < MIN_DERS_DK * 60) return ErkenBitirme::SURE_DOLMADI;
+    if (simdi - baslangic_ < ERKEN_BITIRME_DK * 60) return ErkenBitirme::SURE_DOLMADI;
     bitis_ = simdi;
+    if (simdi < cikis_acilis_) cikis_acilis_ = simdi;   // planlanan pencere zaten açıldıysa açılışı değişmez
+    kapanis_ = simdi + ERKEN_CIKIS_DK * 60;
     return ErkenBitirme::TAMAM;
 }
 
@@ -187,7 +212,7 @@ void DersYoklama::devamsizlikGuncelle() {
     std::vector<Satir> yeni{alanlaraBol(DEVAMSIZLIK_BASLIK)};
     for (auto& s : tablo_) {
         double toplam = 0;
-        int oturum = 0, geldi = 0, gec = 0, gelmedi = 0, cikis_yok = 0;
+        int oturum = 0, geldi = 0, gec = 0, gelmedi = 0, cikis_yok = 0, yalniz_cikis = 0;
         for (size_t i = 1; i < eski.size(); i++)
             if (eski[i].size() >= 8 && eski[i][0] == s.ogrenci.numara) {
                 toplam = std::atof(eski[i][3].c_str());
@@ -196,6 +221,7 @@ void DersYoklama::devamsizlikGuncelle() {
                 gec = std::atoi(eski[i][6].c_str());
                 gelmedi = std::atoi(eski[i][7].c_str());
                 if (eski[i].size() >= 9) cikis_yok = std::atoi(eski[i][8].c_str());   // V4 öncesi dosyada yok → 0
+                if (eski[i].size() >= 10) yalniz_cikis = std::atoi(eski[i][9].c_str());   // V4 dosyasında yok → 0
             }
         toplam += devamsizlikDegeri(s.durum, s.cikis != 0);
         oturum++;
@@ -203,9 +229,10 @@ void DersYoklama::devamsizlikGuncelle() {
         gec += s.durum == YoklamaDurumu::GEC_GELDI;
         gelmedi += s.durum == YoklamaDurumu::GELMEDI;
         cikis_yok += s.durum != YoklamaDurumu::GELMEDI && !s.cikis;
+        yalniz_cikis += s.durum == YoklamaDurumu::YALNIZ_CIKIS;
         yeni.push_back({s.ogrenci.numara, s.ogrenci.ad, s.ogrenci.soyad, devamsizlikMetni(toplam),
                         std::to_string(oturum), std::to_string(geldi), std::to_string(gec), std::to_string(gelmedi),
-                        std::to_string(cikis_yok)});
+                        std::to_string(cikis_yok), std::to_string(yalniz_cikis)});
     }
     depo_.yaz(yol, csvYaz(yeni));
 }

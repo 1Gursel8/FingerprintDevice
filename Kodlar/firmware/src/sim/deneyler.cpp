@@ -249,7 +249,7 @@ static void deneyDesen() {
 
 // ---------------- Adım 5: ders yoklama deneyi ----------------
 // İki ders kaydedilir; BLM4021 için N haftalık oturum. Her oturumda öğrencilerin geliş zamanı rastgele:
-// %65 zamanında (−8..15 dk), %20 geç (15..30), %5 çok geç (30..40, yoklama kapalı), %10 gelmez.
+// %65 zamanında (−8..15 dk), %20 geç (15..30), %5 çok geç (30..40: giriş kapalı, 35'ten sonra yalnız çıkış), %10 gelmez.
 // Ek: 3 öğrenci iki kez okutur, 2 başka ders öğrencisi ve 1 kayıtsız parmak denenir.
 // Dosyalar: <klasor>/cihaz (cihaz dosyaları), plan.csv, olaylar.csv, canli.csv (30 sn'de bir tablo sayaçları)
 static void deneyYoklama(const std::string& veri, const std::string& klasor, int oturum_sayisi, uint32_t tohum) {
@@ -344,6 +344,79 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
         std::printf("oturum %d: %s geldi=%d gec=%d gelmedi=%d\n", k + 1, c.yoklama().dosya().c_str(),
                     c.yoklama().sayi(YoklamaDurumu::GELDI), c.yoklama().sayi(YoklamaDurumu::GEC_GELDI),
                     c.yoklama().sayi(YoklamaDurumu::GELMEDI));
+    }
+}
+
+// ---------------- DonanımV1: erken bitirme + yalnız çıkış deneyi ----------------
+// N oturum; her oturumda ders süresi (50/60/90/110), erken bitirme denemesinin anı ve okutmalar rastgeledir.
+// Öğrencilerin %25'i girişte okutmaz; herkes sonradan 0–2 kez daha okutur (giriş kapalı / çıkış / pencere dışı).
+// Dosyalar: <klasor>/oturumlar.csv, okutmalar.csv (karar anı ve sonucu), sonuc.csv (kapanıştaki tablo), cihaz/
+static void deneyErken(const std::string& veri, const std::string& klasor, int oturum_sayisi, uint32_t tohum) {
+    SahteSensor sensor(162, tohum);
+    DiskDepo depo(klasor + "/cihaz");
+    SahteGeriBildirim gb;
+    Cihaz c(sensor, gb, depo);
+    Rastgele r(tohum * 31 + 7);
+    uint32_t ms = 0;
+    int64_t simdi = epochYap({2026, 11, 30, 9, 0, 0});
+    c.baslat(ms, simdi);
+    auto ilerle = [&](int64_t sn) { for (int64_t i = 0; i < sn * 10; i++) { ms += 100; if (i % 10 == 9) simdi++; c.adim(ms, simdi); } };
+    auto okut = [&](int parmak) { sensor.parmakKoy(parmak); ilerle(1); sensor.parmakKaldir(); ilerle(1); };
+    dersYukle(c, sentetikOku(veri), "BLM4021", "Gömülü Sistemler", ms, simdi);
+    c.komut("{\"komut\":\"kayit_baslat\",\"ders\":\"BLM4021\"}", ms, simdi);
+    while (c.kayit().aktif()) okut(parmakNo(c.kayit().durum().ogrenci.numara));
+    c.komut("{\"komut\":\"kayit_bitir\"}", ms, simdi);
+
+    std::ofstream ot(klasor + "/oturumlar.csv"), ok(klasor + "/okutmalar.csv"), so(klasor + "/sonuc.csv");
+    ot << "oturum;sure_dk;deneme_sn;kabul;bitis_sn;kapanis_sn\n";
+    ok << "oturum;gecen_sn;numara;durum\n";
+    so << "oturum;numara;durum;giris_sn;cikis_sn;devamsizlik\n";
+    const int sureler[] = {50, 60, 90, 110};
+    for (int k = 0; k < oturum_sayisi; k++) {
+        const int64_t bas = epochYap({2026, 12, 1, 13, 0, 0}) + (int64_t)k * 86400;
+        const int sure = sureler[r.aralik(4)];
+        // Erken bitirme denemesi: %20 30. dk'dan önce (ret), %15 planlanan bitişten sonra (ret), %65 arada (kabul)
+        const double x = r.ondalik();
+        const int64_t deneme = x < 0.20 ? 5 * 60 + (int64_t)r.aralik(25 * 60 - 10)
+                               : x < 0.35 ? sure * 60 + (int64_t)r.aralik(9 * 60)
+                                          : 30 * 60 + (int64_t)r.aralik((uint32_t)(sure - 31) * 60);
+        simdi = bas - 10 * 60;
+        c.komut("{\"komut\":\"yoklama_baslat\",\"ders\":\"BLM4021\",\"baslangic\":\"" +
+                    tarihSaatMetni(bas).substr(0, 16) + "\",\"sure_dk\":" + std::to_string(sure) + "}", ms, simdi);
+        std::vector<std::pair<int64_t, std::string>> g;
+        for (auto& s : c.yoklama().tablo()) {
+            const std::string& n = s.ogrenci.numara;
+            if (r.ondalik() < 0.75) g.push_back({-8 * 60 + (int64_t)r.aralik(38 * 60), n});
+            for (uint32_t i = r.aralik(3); i > 0; i--) g.push_back({28 * 60 + (int64_t)r.aralik((uint32_t)(sure - 17) * 60), n});
+        }
+        std::sort(g.begin(), g.end());
+        bool denendi = false, kabul = false;
+        size_t i = 0;
+        long son = c.sonOlayNo();
+        int64_t kapandi = 0;
+        while (c.mod() == Mod::DERS) {
+            int64_t gecen = simdi - bas;
+            if (!denendi && gecen >= deneme) {
+                denendi = true;
+                kabul = c.komut("{\"komut\":\"ders_erken_bitir\"}", ms, simdi).find("true") != std::string::npos;
+                ot << k + 1 << ";" << sure << ";" << gecen << ";" << kabul << ";";
+            } else if (i < g.size() && gecen >= g[i].first) {
+                okut(parmakNo(g[i++].second));
+            } else {
+                ilerle(1);
+            }
+            for (auto& o : c.olaylar()) {
+                if (o.no <= son) continue;
+                son = o.no;
+                if (o.tur == "YOKLAMA") ok << k + 1 << ";" << (o.zaman - bas) << ";" << o.numara << ";" << o.durum << "\n";
+                if (o.durum == "YOKLAMA_KAPANDI") kapandi = o.zaman - bas;
+            }
+        }
+        ot << (c.yoklama().bitis() - bas) << ";" << kapandi << "\n";
+        for (auto& s : c.yoklama().tablo())
+            so << k + 1 << ";" << s.ogrenci.numara << ";" << yoklamaDurumKodu(s.durum) << ";"
+               << (s.zaman ? std::to_string(s.zaman - bas) : "") << ";" << (s.cikis ? std::to_string(s.cikis - bas) : "")
+               << ";" << devamsizlikDegeri(s.durum, s.cikis != 0) << "\n";
     }
 }
 
@@ -488,6 +561,10 @@ int deneyCalistir(int argc, char** argv) {
         deneyTanima(argv[3], argc > 4 ? std::atoi(argv[4]) : 5, argc > 5 ? std::atof(argv[5]) : 0,
                     argc > 6 ? std::atof(argv[6]) : 0, argc > 7 ? std::atof(argv[7]) : 0,
                     argc > 8 ? std::atoi(argv[8]) : 42);
+        return 0;
+    }
+    if (ad == "erken" && argc >= 5) {
+        deneyErken(argv[3], argv[4], argc > 5 ? std::atoi(argv[5]) : 40, argc > 6 ? std::atoi(argv[6]) : 42);
         return 0;
     }
     if (ad == "yoklama" && argc >= 5) {

@@ -67,7 +67,7 @@ def test_otomatik_kapanis_ve_devamsizlik(sanal_cihaz):
     assert c.durum()["mod"] == "BEKLEME"
     assert "devamsizlik.csv" in c.dosyalar("BLM4021")
     dv = c.dosya("/BLM4021/devamsizlik.csv")
-    assert dv.count(";1;1;0;0;1;0") == 30   # herkes gelmedi: toplam 1, 1 oturum, 0 geldi, 0 geç, 1 gelmedi, 0 çıkışsız
+    assert dv.count(";1;1;0;0;1;0;0") == 30   # toplam 1, 1 oturum, 0 geldi, 0 geç, 1 gelmedi, 0 çıkışsız, 0 yalnız çıkış
 
 
 def test_sinav_koltuk(sanal_cihaz):
@@ -173,7 +173,7 @@ def test_baslatma_sinirlari(sanal_cihaz):
 
 
 def test_cikis_akisi_ve_devamsizlik(sanal_cihaz):
-    """Geldi/geç × çıkış var/yok + gelmedi: beş durum gerçek HTTP akışıyla."""
+    """Geldi/geç × çıkış var/yok + yalnız çıkış + gelmedi: altı durum gerçek HTTP akışıyla."""
     c = sanal_cihaz   # saat 12:50
     r = c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 90)
     assert r["ok"] and "14:15–14:40" in r["mesaj"]
@@ -185,17 +185,20 @@ def test_cikis_akisi_ve_devamsizlik(sanal_cihaz):
     assert okut("99011003") == "GEC_GELDI" and okut("99011004") == "GEC_GELDI"
     c.zaman_ilerlet(30 * 60)                     # 13:50
     assert okut("99011001") == "ZATEN_VAR"       # çıkış henüz açılmadı
+    assert okut("99011005") == "KAPALI"          # girişi yok, çıkış da açılmadı
     c.zaman_ilerlet(30 * 60)                     # 14:20
     time.sleep(0.3)
     assert c.durum()["oturum"]["cikis_acik"] is True
     assert okut("99011001") == "CIKIS_ALINDI" and okut("99011003") == "CIKIS_ALINDI"
-    assert okut("99011001") == "ZATEN_CIKTI" and okut("99011005") == "KAPALI"
-    assert c.durum()["oturum"]["cikan"] == 2
+    assert okut("99011001") == "ZATEN_CIKTI" and okut("99011005") == "YALNIZ_CIKIS"
+    o = c.durum()["oturum"]
+    assert o["cikan"] == 3 and o["yalniz_cikis"] == 1
     c.zaman_ilerlet(21 * 60)                     # 14:41 → kapanır
     time.sleep(0.5)
     assert c.durum()["mod"] == "BEKLEME"
     dev = {s["numara"]: s["devamsizlik"] for s in c.tablo()["satirlar"]}
-    assert [dev[f"9901100{i}"] for i in range(1, 6)] == [0, 0.5, 0.5, 1, 1]
+    assert [dev[f"9901100{i}"] for i in range(1, 7)] == [0, 0.5, 0.5, 1, 0.5, 1]
+    assert "99011005;" in c.dosya(c.tablo()["dosya"]) and ";YALNIZ_CIKIS;;0.5;14:2" in c.dosya(c.tablo()["dosya"])
 
 
 def test_erken_bitirme_ve_sure_siniri(sanal_cihaz):
@@ -203,12 +206,17 @@ def test_erken_bitirme_ve_sure_siniri(sanal_cihaz):
     assert "50–300" in c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 40)["mesaj"]
     assert c.ders_erken_bitir()["ok"] is False
     assert c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 120)["ok"]
-    c.zaman_ilerlet(40 * 60)                     # 13:30
-    assert "en erken 13:50" in c.ders_erken_bitir()["mesaj"]
-    c.zaman_ilerlet(25 * 60)                     # 13:55
-    assert c.ders_erken_bitir()["ok"]
+    c.zaman_ilerlet(39 * 60)                     # 13:29
+    assert "en erken 13:30" in c.ders_erken_bitir()["mesaj"]
+    c.zaman_ilerlet(2 * 60)                      # 13:31
+    r = c.ders_erken_bitir()
+    assert r["ok"] and "15 dk" in r["mesaj"]
     o = c.durum()["oturum"]
-    assert o["cikis_acik"] is True and o["bitis"].startswith("2026-12-04 13:55")
-    c.zaman_ilerlet(10 * 60)
+    assert o["cikis_acik"] is True and o["bitis"].startswith("2026-12-04 13:31")
+    assert o["kapanis_sn"] - o["bitis_sn"] == 15 * 60
+    c.zaman_ilerlet(14 * 60)                     # bitiş + 14 dk: hâlâ açık
+    time.sleep(0.5)
+    assert c.durum()["mod"] == "DERS" and c.durum()["oturum"]["cikis_acik"]
+    c.zaman_ilerlet(60)                          # bitiş + 15 dk
     time.sleep(0.5)
     assert c.durum()["mod"] == "BEKLEME"

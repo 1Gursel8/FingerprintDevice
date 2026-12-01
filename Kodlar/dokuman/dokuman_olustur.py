@@ -288,7 +288,7 @@ p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
 p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
-p(f"Sürüm 4 (dal DonanımsızV4): {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + çıkış okutması; "
+p(f"Sürüm DonanımV1: {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + çıkış okutması; "
   "devre kuruldu, bu sürümün donanım testi (Adım 10) sürüyor.", "kapak2")
 p(f"Otomatik testler: C++ birim {C_GECEN}/{C_TOPLAM} · Python (site + haberleşme) {PY[0]}/{PY[1]}", "kapak2")
 hikaye.append(PageBreak())
@@ -314,7 +314,7 @@ tablo([["Mod", "Ne yapar"],
                             "mesajı + kırmızı LED yanıp söner + buzzer öter."],
        ["Ders Yoklama", "Başlangıçtan 15 dk önce açılır; ilk 15 dk GELDİ (0 devamsızlık), sonraki 15 dk GEÇ GELDİ (0,5); "
                         "30. dakikada giriş kapanır, okutmayan GELMEDİ (1). Çıkış okutması zorunludur (bitiş "
-                        "−15 … +10 dk); okutmayan GELDİ 0,5, GEÇ GELDİ 1 devamsızlık alır. Tablo cihazda ve sitede canlı güncellenir."],
+                        "−15 … +10 dk); okutmayan GELDİ 0,5, GEÇ GELDİ 1; girişi olmayıp yalnız çıkış okutan 0,5 devamsızlık alır. Tablo cihazda ve sitede canlı güncellenir."],
        ["Sınav", "Salon (satır × sütun) siteden girilir. Başlangıçtan 15 dk önce ile 5 dk sonra arası okutma = "
                  "yoklama + koltuk. Önceki sınavlarda sağ/sol/ön/arka komşu olanlar yine komşu olmaz."]],
       [3.2, 13.3])
@@ -390,20 +390,20 @@ p(f"400'er okutmalık dört gürültü seviyesinde (kötü görüntü, yanlış 
 hikaye.append(PageBreak())
 h2("3.4 Ders Yoklama Modu (Adım 5)")
 gorsel(SEK / "zaman.png", 16.5, "Şekil 7 — Ders ve sınav zaman kuralları")
-maddeler(["Site: ders + <b>başlangıç saati</b> (<font name='Mono'>yoklama_baslat</font>). Oturum o saate göre işler; "
+maddeler(["Site: ders + <b>başlangıç ve çıkış saati</b> (<font name='Mono'>yoklama_baslat</font>). Oturum o saate göre işler; "
           "yoklama başlangıçtan <b>en erken 15 dk önce</b> açılır (daha önceki okutma \"henüz açılmadı\").",
           "Her okutmada <font name='Mono'>/&lt;DERS&gt;/yoklama_YYYYMMDD_HHMM.csv</font> yeniden yazılır "
           "(numara;ad;soyad;durum;saat;devamsizlik;cikis_saati).",
-          "30. dakikada yalnız giriş kapanır: BEKLENİYOR olanlar GELMEDİ (1). Ders süresi en az 50 dk'dır.",
+          "30. dakikada yalnız giriş kapanır: BEKLENİYOR olanlar GELMEDİ (1). Başlangıç ile çıkış saati arası en az 50 dk olmalıdır.",
           "<b>Çıkış okutması</b> ders bitiminden 15 dk önce açılır, 10 dk sonra kapanır. Okutan: GELDİ 0, GEÇ GELDİ 0,5; "
-          "okutmayan: 0,5 ve 1. Girişi olmayan çıkış okutamaz.",
-          "<b>Dersi erken bitir</b> (<font name='Mono'>ders_erken_bitir</font>): en erken 50. dakikada; bitiş o an olur, "
-          "çıkış hemen açılır.",
-          "Bitişten 10 dk sonra oturum kendiliğinden kapanır; <font name='Mono'>/&lt;DERS&gt;/devamsizlik.csv"
+          "okutmayan: 0,5 ve 1. Girişi olmayıp yalnız çıkış okutan: YALNIZ ÇIKIŞ, 0,5.",
+          "<b>Dersi erken bitir</b> (<font name='Mono'>ders_erken_bitir</font>): en erken 30. dakikada (giriş kapanınca); bitiş o an olur, "
+          "çıkış hemen açılır ve 15 dk açık kalır.",
+          "Bitişten 10 dk (erken bitirmede 15 dk) sonra oturum kendiliğinden kapanır; <font name='Mono'>/&lt;DERS&gt;/devamsizlik.csv"
           "</font> dönem toplamına eklenir.",
           "İkinci okutma \"Zaten kayıtlı\", başka dersin öğrencisi \"Bu derse kayıtlı değilsiniz\"."])
 gorsel(CIK / "5_DersYoklama" / "oturum1_zaman_cizelgesi.png", 16.5,
-       "Şekil 8 — Simülasyon: bir dersin tüm okutmaları ve kararları (5 haftalık simülasyonda 9/9 bağımsız kontrol)")
+       "Şekil 8 — Simülasyon: bir dersin tüm okutmaları ve kararları (5 haftalık simülasyonda 10/10 bağımsız kontrol)")
 h2("3.5 Sınav Modu (Adım 6b)")
 maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'>sinav_baslat</font>). Cihaz o dersin "
           "<font name='Mono'>sinav_gecmisi.csv</font>'sini okuyup <b>oturma planını</b> hazırlar ve "
@@ -414,7 +414,7 @@ maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'
           "Elektrik kesilirse aynı plan ve girenler dosyalardan geri yüklenir."])
 gorsel(CIK / "6b_SinavModu" / "sinav_duzenleri.png", 16.5,
        "Şekil 9 — Simülasyon: 4 ardışık sınavın gerçek oturma düzenleri (hiçbirinde çakışma yok)")
-h2("3.6 Yönetim ve güvenlik (sürüm 2–4)")
+h2("3.6 Yönetim ve güvenlik")
 tablo([["Konu", "Davranış"],
        ["Saat güvenliği", "Saat 2025'ten eskiyse (RTC pilsiz + elektrik kesintisi) OLED'de \"SAATİ EŞİTLEYİN\" ve sarı LED, "
                           "sitede uyarı; saat eşitlenmeden yoklama/sınav başlatılamaz."],

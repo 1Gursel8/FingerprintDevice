@@ -31,7 +31,7 @@ cpp, _, ham_cpp = rapor.pio_test("test_0*")
 rapor.sim_derle()
 p = subprocess.run([sys.executable, "-m", "pytest", str(Path(__file__).parent / "python"), "-v", "-p", "no:warnings"],
                    capture_output=True, text=True, cwd=rapor.KOK)
-(K / "pytest_cikti.txt").write_text(p.stdout, encoding="utf-8")
+(K / "pytest_cikti.txt").write_text(p.stdout.replace(str(rapor.KOK), "."), encoding="utf-8")
 py = {m[1]: m[2] for m in re.finditer(r"::(\S+?) (PASSED|FAILED)", p.stdout)}
 sonuc = {t[0]: t[1] for t in cpp}
 sonuc.update({k: "GEÇTİ" if v == "PASSED" else "KALDI" for k, v in py.items()})
@@ -325,6 +325,8 @@ fig.savefig(K / "v3_baslatma_araligi.png")
 plt.close(fig)
 
 rapor.rapor_yaz(K, "Eklenenler — Sürüm 2 (donanımsızV2) ve Sürüm 3 (donanımsızV3)", [
+    "> **DonanımV1** (30. dk'dan sonra erken bitirme, çıkış saati, yalnız çıkış): "
+    "[DonanimV1/RAPOR.md](DonanimV1/RAPOR.md)\n>\n"
     "> **Sürüm 4** (çıkış okutması, Excel yükleme): [V4/RAPOR.md](V4/RAPOR.md)",
     f"# Sürüm 3 (dal donanımsızV3)\n{md_v3}\n![v3](v3_tablosu.png)\n\n![aralık](v3_baslatma_araligi.png)\n\n"
     f"### Cihazın cevapları (canlı deneme)\n{md_v3c}\n![cevaplar](v3_cihaz_cevaplari.png)\n\n"

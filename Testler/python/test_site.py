@@ -1,5 +1,6 @@
 """test_site.py — Adım 8: Streamlit sitesi (AppTest) + sanal cihaz.
 Her sayfa çalıştırılır; formlar doldurulup gönderilir; sonuç cihazdan (API) doğrulanır."""
+import datetime as dt
 import os
 import time
 from pathlib import Path
@@ -16,6 +17,16 @@ def site(adres, sayfa=None):
     if sayfa:
         at.sidebar.radio[0].set_value(sayfa).run()
     return at
+
+
+def saat(metin):
+    return dt.time.fromisoformat(metin)
+
+
+def yoklama_baslat_tikla(at):
+    at.run()                                 # saat/tarih seçimi işlenir (form yok), sonra düğmeye basılır
+    assert not at.button(key="yok_baslat").disabled
+    at.button(key="yok_baslat").click().run()
 
 
 def hatasiz(at):
@@ -63,7 +74,7 @@ def test_yoklama_baslat_ve_canli_tablo(sanal_cihaz):
     at = site(sanal_cihaz.adres, "Ders Yoklama")
     at.time_input(key="yok_s").set_value(__import__("datetime").time(13, 0))
     at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 4))
-    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    yoklama_baslat_tikla(at)
     hatasiz(at)
     assert sanal_cihaz.durum()["mod"] == "DERS"
     sanal_cihaz.sahte_okut("99011001")
@@ -164,13 +175,13 @@ def test_yoklama_ret_mesaji_gorunur(sanal_cihaz):
     at = site(sanal_cihaz.adres, "Ders Yoklama")
     at.time_input(key="yok_s").set_value(__import__("datetime").time(13, 0))
     at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 4))
-    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    yoklama_baslat_tikla(at)
     hatasiz(at)
     assert any("zaten alınmış" in e.value for e in at.error)
     assert any("Son yoklama" in h.value for h in at.subheader)
     # ertesi gün → reddedilir, mesaj görünür
     at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 5))
-    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    yoklama_baslat_tikla(at)
     assert any("en fazla 30 dk" in e.value for e in at.error)
 
 
@@ -184,30 +195,71 @@ def test_yoklama_acilis_geri_sayimi(sanal_cihaz):
 def test_cikis_geri_sayimi_ve_erken_bitirme(sanal_cihaz):
     c = sanal_cihaz
     c.yoklama_baslat("BLM4021", "2026-12-04 13:00", 120)
-    c.zaman_ilerlet(45 * 60)                                  # 13:35: giriş kapandı, ders sürüyor
+    c.zaman_ilerlet(39 * 60)                                  # 13:29: giriş hâlâ açık
     at = site(c.adres, "Ders Yoklama")
     hatasiz(at)
-    assert any("Çıkış okutması" in i.value and "15:00" in i.value for i in at.info)
-    assert at.button(key="erken_bitir").disabled              # 50 dk dolmadı
-    c.zaman_ilerlet(20 * 60)                                  # 13:55
+    assert at.button(key="erken_bitir").disabled and at.checkbox(key="erken_onay").disabled
+    assert any("sonra bitirilebilir" in i.value for i in at.info)
+    c.zaman_ilerlet(2 * 60)                                   # 13:31: giriş kapandı, ders sürüyor
     at.run()
+    hatasiz(at)
+    assert any("Çıkış okutması" in i.value and "15:00" in i.value for i in at.info)
+    assert any(m.label == "Gelmedi" and m.value == "30" for m in at.metric)   # giriş kapandı: artık "Bekleniyor" değil
     assert at.button(key="erken_bitir").disabled              # onay kutusu işaretli değil
     at.checkbox(key="erken_onay").check().run()
     at.button(key="erken_bitir").click().run()
     hatasiz(at)
     o = c.durum()["oturum"]
-    assert o["cikis_acik"] and o["bitis"].startswith("2026-12-04 13:55")
+    assert o["cikis_acik"] and o["bitis"].startswith("2026-12-04 13:31")
+    assert o["kapanis_sn"] - o["bitis_sn"] == 900             # 15 dk
+    c.sahte_okut("99011009")                                  # girişi yok → yalnız çıkış
+    time.sleep(1.5)
+    at.run()
+    assert any(m.label == "Yalnız çıkış" and m.value == "1" for m in at.metric)
+    assert "◐ Yalnız çıkış" in set(at.dataframe[0].value["durum"])
 
 
-def test_yoklama_formu_sureyi_gonderir(sanal_cihaz):
+def test_cikis_saati_cihaza_gider(sanal_cihaz):
+    """Süre değil çıkış saati girilir; aradaki süre (110 dk) cihaza gönderilir."""
     at = site(sanal_cihaz.adres, "Ders Yoklama")
-    assert at.number_input(key="yok_sure").min == 50
-    at.time_input(key="yok_s").set_value(__import__("datetime").time(13, 0))
-    at.date_input(key="yok_t").set_value(__import__("datetime").date(2026, 12, 4))
-    at.number_input(key="yok_sure").set_value(110)
-    at.button(key="FormSubmitter:yoklama-Yoklamayı başlat").click().run()
+    assert not [n for n in at.number_input if "süre" in n.label.lower()]
+    at.date_input(key="yok_t").set_value(dt.date(2026, 12, 4))
+    at.time_input(key="yok_s").set_value(saat("13:00"))
+    at.time_input(key="yok_c").set_value(saat("14:50"))
+    yoklama_baslat_tikla(at)
     hatasiz(at)
-    assert sanal_cihaz.durum()["oturum"]["sure_dk"] == 110
+    o = sanal_cihaz.durum()["oturum"]
+    assert o["sure_dk"] == 110 and o["bitis"].startswith("2026-12-04 14:50")
+
+
+@pytest.mark.parametrize("bas, cikis, uygun, metin", [
+    ("13:00", "13:45", False, "45 dk"), ("13:00", "13:49", False, "49 dk"), ("13:00", "13:50", True, "50 dk"),
+    ("13:00", "18:00", True, "300 dk"), ("13:00", "18:01", False, "önce ya da"),
+    ("13:00", "12:30", False, "önce ya da"), ("13:00", "13:00", False, "önce ya da"),
+    ("23:30", "00:30", True, "60 dk")])
+def test_cikis_saati_kontrolu(sanal_cihaz, bas, cikis, uygun, metin):
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    at.time_input(key="yok_s").set_value(saat(bas)).run()      # tarayıcıdaki gibi sırayla
+    at.time_input(key="yok_c").set_value(saat(cikis)).run()
+    hatasiz(at)
+    assert at.button(key="yok_baslat").disabled is not uygun
+    kutular = at.success if uygun else at.error
+    assert any(metin in k.value for k in kutular)
+
+
+def test_cikis_saati_onerisi(sanal_cihaz):
+    """Öneri başlangıç + 50 dk'dır ve başlangıcı izler; elle girilen çıkış saati ise değişmez."""
+    at = site(sanal_cihaz.adres, "Ders Yoklama")
+    assert at.time_input(key="yok_c").value == saat("13:45")      # cihaz saati 12:50 → başlangıç 12:55
+    at.time_input(key="yok_s").set_value(saat("13:10")).run()
+    assert at.time_input(key="yok_c").value == saat("14:00")
+    at.time_input(key="yok_c").set_value(saat("15:00")).run()
+    at.time_input(key="yok_s").set_value(saat("13:20")).run()
+    assert at.time_input(key="yok_c").value == saat("15:00")
+    at.sidebar.radio[0].set_value("Dersler").run()                # sayfadan çıkıp dönünce öneri yenilenir
+    at.sidebar.radio[0].set_value("Ders Yoklama").run()
+    hatasiz(at)
+    assert at.time_input(key="yok_c").value == saat("13:45")
 
 
 def test_oturumu_bitir_derste_onay_ister(sanal_cihaz):

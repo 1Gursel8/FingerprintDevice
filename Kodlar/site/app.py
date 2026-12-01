@@ -23,6 +23,7 @@ st.set_page_config(page_title="Parmak İzi Yoklama", page_icon="🖐️", layout
 st.markdown(g.CSS, unsafe_allow_html=True)
 
 SAYFALAR = ["Genel bakış", "Dersler", "Kayıt Modu", "Ders Yoklama", "Sınav", "Dosyalar ve raporlar"]
+MIN_DERS_DK, MAX_DERS_DK = 50, 300   # ders_yoklama.h ile aynı (cihaz da ayrıca kontrol eder)
 VARSAYILAN_ADRES = os.environ.get("CIHAZ_ADRES", "http://127.0.0.1:8080")
 
 
@@ -77,14 +78,50 @@ def ders_secimi(anahtar):
     return secenek[st.selectbox("Ders", list(secenek), key=anahtar)]
 
 
-def baslangic_secimi(anahtar, durum):
-    """Başlangıç tarih + saati (varsayılan: cihaz saatinin bir sonraki 5 dakikası)."""
+def baslangic_secimi(anahtar, durum, kolonlar=None):
+    """Başlangıç tarih + saati (varsayılan: cihaz saatinin bir sonraki 5 dakikası). Döner: datetime"""
     s = cihaz_saati(durum)
     s = (s + dt.timedelta(minutes=5 - s.minute % 5)).replace(second=0)
-    a, b = st.columns(2)
+    a, b = kolonlar or st.columns(2)
     tarih = a.date_input("Tarih", s.date(), key=anahtar + "_t")
     saat = b.time_input("Başlangıç saati", s.time(), step=300, key=anahtar + "_s")
-    return f"{tarih:%Y-%m-%d} {saat:%H:%M}"
+    return dt.datetime.combine(tarih, saat)
+
+
+def cikis_saati_secimi(anahtar, kolon, bas):
+    """Dersin çıkış saati. Elle değiştirilmediği sürece başlangıç + 50 dk'yı izler. Döner: ders süresi (dk)"""
+    ss, elle = st.session_state, anahtar + "_elle"
+    if anahtar not in ss:
+        ss[elle] = False
+    if not ss[elle]:
+        ss[anahtar] = (bas + dt.timedelta(minutes=MIN_DERS_DK)).time()
+    cikis = kolon.time_input("Çıkış saati (ders bitişi)", step=300, key=anahtar,
+                             on_change=lambda: ss.update({elle: True}))
+    if cikis is None:
+        return None
+    bitis = dt.datetime.combine(bas.date(), cikis)
+    if bitis <= bas:   # gece yarısını aşan ders (ör. 23:30–00:30); yanlış girişte süre 300 dk'yı aşar ve reddedilir
+        bitis += dt.timedelta(days=1)
+    return int((bitis - bas).total_seconds() // 60)
+
+
+def sure_kontrolu(bas, sure):
+    """Başlangıç–çıkış arasını gösterir; ders başlatılabiliyorsa True."""
+    if sure is None:
+        st.error("Çıkış saatini girin.")
+        return False
+    bitis = bas + dt.timedelta(minutes=sure)
+    if sure < MIN_DERS_DK:
+        st.error(f"Ders en az **{MIN_DERS_DK} dk** olmalı: {bas:%H:%M}–{bitis:%H:%M} arası **{sure} dk**. "
+                 f"Çıkış saati en erken **{bas + dt.timedelta(minutes=MIN_DERS_DK):%H:%M}** olabilir.")
+        return False
+    if sure > MAX_DERS_DK:
+        st.error(f"Çıkış saati ({bitis:%H:%M}) başlangıçtan ({bas:%H:%M}) önce ya da ders {MAX_DERS_DK // 60} saatten "
+                 "uzun. Çıkış saatini düzeltin.")
+        return False
+    st.success(f"Ders **{bas:%H:%M}–{bitis:%H:%M}**, **{sure} dk** · çıkış okutması "
+               f"{bitis - dt.timedelta(minutes=15):%H:%M}–{bitis + dt.timedelta(minutes=10):%H:%M}")
+    return True
 
 
 # ------------------------------------------------------------------ yan panel
@@ -295,19 +332,23 @@ def sayfa_yoklama():
     st.caption("Yoklama başlangıçtan **15 dk önce** açılır · ilk 15 dk **Geldi** (0 devamsızlık) · 15–30 dk "
                "**Geç geldi** (0,5) · 30. dakikada giriş kapanır, okutmayanlar **Gelmedi** (1).  \n"
                "**Çıkış okutması zorunlu:** ders bitiminden **15 dk önce** açılır, **10 dk sonra** kapanır. Çıkış "
-               "okutmayan: Geldi → **0,5**, Geç geldi → **1** devamsızlık. Oturum bitişten 10 dk sonra kendiliğinden "
-               "kapanır.")
+               "okutmayan: Geldi → **0,5**, Geç geldi → **1** devamsızlık. Girişi olmayıp **yalnız çıkış** okutan: **0,5**. "
+               "Oturum bitişten 10 dk sonra kendiliğinden kapanır.  \n"
+               "**Erken bitirme:** 30. dakikadan itibaren yapılabilir; çıkış okutması hemen açılır ve **15 dk** açık kalır.")
     c = istemci()
     d = guvenli(c.durum) or {}
     if d.get("mod") not in ("DERS", "SINAV", "KAYIT"):
-        with st.form("yoklama"):
+        # Form değil: çıkış saati değişince ders süresi hemen kontrol edilir
+        with st.container(border=True):
             kod = ders_secimi("yok_ders")
-            bas = baslangic_secimi("yok", d)
-            sure = st.number_input("Ders süresi (dakika, en az 50)", 50, 300, 50, step=5, key="yok_sure")
+            k1, k2, k3 = st.columns(3)
+            bas = baslangic_secimi("yok", d, (k1, k2))
+            sure = cikis_saati_secimi("yok_c", k3, bas)
+            uygun = sure_kontrolu(bas, sure)
             st.caption("Başlangıç en fazla **30 dk sonrası** olabilir; aynı ders için aynı başlangıç saati ikinci kez "
                        "kullanılamaz.")
-            if st.form_submit_button("Yoklamayı başlat", type="primary") and kod:
-                komut_ve_yenile(guvenli(c.yoklama_baslat, kod, bas, sure))
+            if st.button("Yoklamayı başlat", type="primary", key="yok_baslat", disabled=not (kod and uygun)):
+                komut_ve_yenile(guvenli(c.yoklama_baslat, kod, f"{bas:%Y-%m-%d %H:%M}", sure))
     elif d.get("mod") != "DERS":
         st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
 
@@ -321,8 +362,8 @@ def sayfa_yoklama():
         o = d.get("oturum") if d.get("mod") == "DERS" else None
         satir = t["satirlar"]
         say = pd.Series([s["durum"] for s in satir]).value_counts()
-        if o and "cikis_acilis_sn" not in o:
-            st.error("Karttaki yazılım eski (çıkış okutması yok). Karta bu sürümün yazılımını yükleyin: "
+        if o and "erken_bitir_sn" not in o:
+            st.error("Karttaki yazılım eski (yeni erken bitirme ve yalnız çıkış kuralları yok). Karta bu sürümün yazılımını yükleyin: "
                      "`pio run -e esp32dev -t upload`")
             return
         if o:
@@ -354,24 +395,26 @@ def sayfa_yoklama():
             st.caption(f"Ders {o['baslangic'][11:16]}–{o['bitis'][11:16]} ({o['sure_dk']} dk)")
             if gecen < o["bitis_sn"]:
                 with st.expander("Dersi erken bitir"):
-                    st.caption("Ders bitişi **şimdi** olur: çıkış okutması hemen açılır, 10 dk sonra oturum kapanır. "
-                               "Ders en az 50 dk sürmelidir.")
-                    erken = gecen >= o["min_ders_sn"]
+                    st.caption("Ders bitişi **şimdi** olur: çıkış okutması hemen açılır ve **15 dk** açık kalır, sonra "
+                               "oturum kapanır. Geldi / geç geldi ile karışmaması için en erken **30. dakikada** "
+                               "(giriş kapanınca) bitirilebilir.")
+                    erken = gecen >= o["erken_bitir_sn"]
                     if not erken:
-                        k50 = o["min_ders_sn"] - gecen
-                        st.info(f"En erken {k50 // 60} dk {k50 % 60} sn sonra bitirilebilir.")
+                        kalan = o["erken_bitir_sn"] - gecen
+                        st.info(f"En erken {kalan // 60} dk {kalan % 60} sn sonra bitirilebilir.")
                     onay = st.checkbox("Dersi şimdi bitirmek istiyorum", key="erken_onay", disabled=not erken)
                     if st.button("Dersi erken bitir", key="erken_bitir", type="primary", disabled=not (erken and onay)):
                         komut_ve_yenile(guvenli(c.ders_erken_bitir))
         else:
             st.subheader(f"Son yoklama: {t['ders']} — {t['baslangic'][:16]} (kapandı)")
             st.caption("Bu, kapanmış son yoklamadır. Yeni yoklama için yukarıdaki formu kullanın.")
-        m = st.columns(5)
+        m = st.columns(6)
         m[0].metric("Geldi", int(say.get("GELDI", 0)))
         m[1].metric("Geç geldi", int(say.get("GEC_GELDI", 0)))
-        m[2].metric("Bekleniyor" if o else "Gelmedi", int(say.get("BEKLENIYOR", 0) + say.get("GELMEDI", 0)))
-        m[3].metric("Çıkış okutan", sum(1 for s in satir if s.get("cikis_saati")))
-        m[4].metric("Toplam devamsızlık", sayi(sum(s.get('devamsizlik', 0) for s in satir)))
+        m[2].metric("Bekleniyor" if o and o["gecen_sn"] < o["giris_kapanis_sn"] else "Gelmedi", int(say.get("BEKLENIYOR", 0) + say.get("GELMEDI", 0)))
+        m[3].metric("Yalnız çıkış", int(say.get("YALNIZ_CIKIS", 0)))
+        m[4].metric("Çıkış okutan", sum(1 for s in satir if s.get("cikis_saati")))
+        m[5].metric("Toplam devamsızlık", sayi(sum(s.get('devamsizlik', 0) for s in satir)))
         st.dataframe(g.durum_tablosu(satir, ["numara", "ad", "soyad", "durum", "saat", "cikis_saati",
                                              "devamsizlik"]),
                      hide_index=True, width="stretch", height=min(38 * len(satir) + 40, 640))
@@ -403,7 +446,7 @@ def sayfa_sinav():
                 st.caption(f"{n} öğrenci · {satir * sutun} koltuk")
         st.caption("Başlangıç en fazla **30 dk sonrası** olabilir; giriş başlangıçtan 15 dk önce açılır.")
         if st.button("Sınavı başlat", type="primary", key="sin_baslat", disabled=yetersiz) and kod:
-            komut_ve_yenile(guvenli(c.sinav_baslat, kod, bas, int(satir), int(sutun)))
+            komut_ve_yenile(guvenli(c.sinav_baslat, kod, f"{bas:%Y-%m-%d %H:%M}", int(satir), int(sutun)))
     elif d.get("mod") != "SINAV":
         st.warning(f"Cihaz şu an {d.get('mod')} modunda.")
 

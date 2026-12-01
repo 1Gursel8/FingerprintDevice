@@ -1,4 +1,5 @@
 """eklenenler_v4.py — Sürüm 4 (dal DonanımsızV4): çıkış okutması, erken bitirme, Excel içe aktarma.
+NOT: V4 kurallarına göredir; yalnız DonanımsızV4 dalında çalıştırılır. Yeni kurallar: eklenenler_donanim_v1.py
 Çalıştırma (macOS, proje kökünde): .venv/bin/python Testler/eklenenler_v4.py
 Sanal cihaz + gerçek Streamlit + Chrome: örnek Excel dosyaları siteye yüklenir, parmaklar kaydedilir, ders baştan
 sona (giriş, çıkış, erken bitirme, otomatik kapanış) yürütülür. Çıktılar: Testler/Çıktılar/Eklenenler/V4/"""

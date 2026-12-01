@@ -1,0 +1,8 @@
+﻿Kontrol;Durum;Ayrıntı
+S1 Erken bitirme yalnız 30. dk ile planlanan bitiş arasında kabul edildi;GEÇTİ;"27 kabul; 5 çok erken, 8 bitişten sonra ret"
+S2 Oturum erken bitirmede 15 dk, normal derste bitişten 10 dk sonra kapandı;GEÇTİ;40 oturum, en çok 0 sn fark
+S3 Her okutmanın kararı beklenenle aynı;GEÇTİ;1872 okutma, 0 hata
+S4 Yedi karar türünün hepsi denendi;GEÇTİ;en az görülen: ZATEN_CIKTI (96)
+S5 Kapanıştaki durum ve devamsızlık beklenenle aynı;GEÇTİ;1200 öğrenci-ders, 0 hata
+"S6 Yalnız çıkış okutan herkes 0,5 aldı; giriş saati yok";GEÇTİ;104 kayıt
+"S7 devamsizlik.csv toplamları doğru; geldi + geç + gelmedi + yalnız çıkış = ders sayısı";GEÇTİ;30 öğrenci

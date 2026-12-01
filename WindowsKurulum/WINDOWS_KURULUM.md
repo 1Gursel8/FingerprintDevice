@@ -4,12 +4,12 @@ Bu belge, projenin Windows PC'sinde çalışan **Claude Code** içindir. Devre k
 
 1. Bilgisayarı hazırlamak ve programı derlemek.
 2. Karta yükleme yapmak, **her parçayı tek tek test etmek** ve devrede sorun olup olmadığını bulmak.
-3. V4 ana programını karta yükleyip USB üzerinden doğrulamak.
+3. DonanımV1 ana programını karta yükleyip USB üzerinden doğrulamak.
 4. Sonuçları `WindowsKurulum/KONTROL_RAPORU.md` dosyasına yazıp **durmak**.
 
 Wi-Fi bağlantısını ve Wi-Fi testlerini **kullanıcı kendisi yapacak** (§10). Kullanıcı eklemelere bundan sonra geçecek.
 
-> V4, gerçek kartta ve Windows'ta **henüz hiç çalıştırılmadı**. Mac'te sanal cihazla test edildi, ESP32 için derlendi.
+> DonanımV1, gerçek kartta ve Windows'ta **henüz hiç çalıştırılmadı**. Mac'te sanal cihazla test edildi, ESP32 için derlendi.
 > Önceki donanım testleri (30.11.2026) eski sürümle yapıldı. Devre o zaman çalışıyordu, ama taşınırken kablo oynamış olabilir.
 
 ---
@@ -140,14 +140,16 @@ GitHub girişi istenir ve girişi kullanıcı yapar. Şifre ya da token isteme, 
 ```powershell
 New-Item -ItemType Directory -Force C:\proje | Out-Null
 Set-Location C:\proje
-git clone -b "DonanımsızV4" https://github.com/1Gursel8/FingerprintDevice.git
+git clone -b "DonanımV1" https://github.com/1Gursel8/FingerprintDevice.git
 Set-Location C:\proje\FingerprintDevice
 git branch --show-current
 git status --short
 ```
 
-Beklenen: dal `DonanımsızV4`, `git status` boş. Proje zaten indirildiyse yeniden indirme, bulunduğu klasörü kullan. Dal adı
-terminalde bozuk çıkarsa `git branch -r` listesindeki V4 dalına geç. Proje başka klasördeyse aşağıdaki
+Beklenen: dal `DonanımV1`, `git status` boş. Proje zaten indirildiyse yeniden indirme, bulunduğu klasörü kullan; başka
+daldaysa (ör. `DonanımsızV4`) önce `git status`'a bak, sonra `git fetch origin` ve `git switch DonanımV1` ile geç. Dal
+değişince **karta yeniden yükle** (§7): kurallar kartta çalışır. Dal adı
+terminalde bozuk çıkarsa `git branch -r` listesindeki `Donan…mV1` dalına geç. Proje başka klasördeyse aşağıdaki
 `C:\proje\FingerprintDevice` yollarını değiştir.
 
 ### 4.3 Python
@@ -321,7 +323,7 @@ Kimse kablolara dokunmadan **her taramada 3 cihaz** çıkmalı ve kart yeniden b
 
 ---
 
-## 7. Ana program (V4)
+## 7. Ana program (DonanımV1)
 
 **Bu adım atlanmaz.** Aksi halde kartta test programı kalır.
 
@@ -439,30 +441,31 @@ Set-Location C:\proje\FingerprintDevice
 .venv\Scripts\python.exe WindowsKurulum\araclar\saat_ilerlet.py 22
 ```
 
-Aşağıda A, B ve C, `TEST10` dersinde parmağı kaydedilmiş üç öğrencidir. Adımları arada uzun süre beklemeden uygulayın.
+Aşağıda A, B, C ve D, `TEST10` dersinde parmağı kaydedilmiş dört öğrencidir. Adımları arada uzun süre beklemeden uygulayın.
 
 **Deneme 1: 50 dakikalık ders**
 
 | # | Yapılacak | Beklenen |
 |---|---|---|
-| 1 | `TEST10` için yoklama başlatın: önerilen başlangıç saati (en çok 5 dk sonrası), süre 50 | Geri sayım görünür |
+| 1 | `TEST10` için yoklama başlatın: önerilen başlangıç saati (en çok 5 dk sonrası). Çıkış saatini önce 40 dk, sonra 50 dk sonrası yapın | 40 dk'da düğme pasif; 50 dk'da ders başlar, geri sayım görünür |
 | 2 | A ve B okutsun | İkisi de **Geldi** |
 | 3 | `saat_ilerlet.py 22`, sonra C okutsun | **Geç geldi** |
-| 4 | `saat_ilerlet.py 20`, sonra A ve C okutsun; B okutmasın | "ÇIKIŞ OKUTMASI AÇIK"; A ve C → **Çıkış alındı** |
+| 4 | `saat_ilerlet.py 20`, sonra A, C ve girişi olmayan D okutsun; B okutmasın | "ÇIKIŞ OKUTMASI AÇIK"; A ve C → **Çıkış alındı**, D → **Yalnız çıkış** |
 | 5 | `saat_ilerlet.py 30` | Oturum birkaç saniye içinde kendiliğinden kapanır |
-| 6 | Son yoklama tablosuna bakın | A **0**, B **0,5**, C **0,5**, gelmeyenler **1** |
+| 6 | Son yoklama tablosuna bakın | A **0**, B **0,5**, C **0,5**, D **0,5**, hiç okutmayanlar **1** |
 | 7 | `saat_ilerlet.py --esitle` | Saat bilgisayarınkiyle aynı olur |
 
-**Deneme 2: erken bitirme.** Aynı ders için ilk denemedekinden **farklı bir başlangıç saati** seçin (aynı saat reddedilir) ve süreyi 90 yapın.
+**Deneme 2: erken bitirme.** Aynı ders için ilk denemedekinden **farklı bir başlangıç saati** seçin (aynı saat reddedilir) ve çıkış saatini başlangıçtan 90 dk sonra yapın.
 
 | # | Yapılacak | Beklenen |
 |---|---|---|
 | 1 | Yoklamayı başlatın; A okutsun | **Geldi** |
 | 2 | "Dersi erken bitir" bölümünü açın | Düğme pasif, kalan süre yazar |
-| 3 | `saat_ilerlet.py 63` (başlangıç en çok 10 dk sonrasıysa) | Düğme etkin. Çıkış henüz kapalı |
-| 4 | Onay kutusunu işaretleyip **Dersi erken bitir**'e basın | Çıkış okutması hemen açılır |
-| 5 | A okutsun, sonra `saat_ilerlet.py 12` | **Çıkış alındı**; oturum kapanır, A'nın devamsızlığı 0 |
-| 6 | `saat_ilerlet.py --esitle` | Saat düzelir |
+| 3 | `saat_ilerlet.py 42` (başlangıç en çok 10 dk sonrasıysa; 30. dk geçilir) | Düğme etkin. Çıkış henüz kapalı |
+| 4 | Onay kutusunu işaretleyip **Dersi erken bitir**'e basın | Çıkış okutması hemen açılır, **15 dk** sayar |
+| 5 | A okutsun, sonra `saat_ilerlet.py 12` | **Çıkış alındı**; oturum **hâlâ açık** |
+| 6 | `saat_ilerlet.py 4` | Oturum kapanır, A'nın devamsızlığı 0 |
+| 7 | `saat_ilerlet.py --esitle` | Saat düzelir |
 
 Geç gelip çıkış okutmayanın devamsızlığı **1** olur. Bunu denemek için Deneme 1'i başka bir başlangıç saatiyle yineleyin ve C'ye
 çıkış okutmayın.
@@ -475,7 +478,7 @@ Geç gelip çıkış okutmayanın devamsızlığı **1** olur. Bunu denemek içi
   RTC pilsiz olduğundan saat sıfırlanır; **Saati eşitle** gerekir.
 - Saati ileri aldığınız her denemeden sonra, **oturum kapandıktan sonra** `--esitle` yapın.
 
-Arka arkaya derslerde: oturum, ders bitiminden 10 dk sonrasına kadar açık kalır. Sonraki yoklama ancak bu oturum kapanınca başlatılabilir.
+Arka arkaya derslerde: oturum, ders bitiminden 10 dk (erken bitirilirse 15 dk) sonrasına kadar açık kalır. Sonraki yoklama ancak bu oturum kapanınca başlatılabilir.
 
 Deneme bitince Ctrl+C ile siteyi kapatıp internetli ağınıza dönün. Sonra Claude Code'a neyin çalıştığını, neyin çalışmadığını ve
 eklemek istediklerinizi yazın.

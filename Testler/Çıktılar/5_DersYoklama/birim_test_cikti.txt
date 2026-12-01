@@ -5,27 +5,32 @@ Processing test_05_yoklama in native environment
 --------------------------------------------------------------------------------
 Building...
 Testing...
-Testler/native/test_05_yoklama/test_main.cpp:380: test_kural_sinirlari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:381: test_baslat_dosya	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:382: test_ders_senaryosu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:383: test_geldi_ekran	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:384: test_devamsizlik_birikir	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:385: test_yeniden_baslatma	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:386: test_mod_kurallari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:387: test_erken_okutma_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:388: test_ayni_yoklama_tekrar	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:389: test_baslatma_zaman_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:390: test_cikis_sinirlari	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:391: test_cikis_devamsizlik_tablosu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:392: test_ders_suresi_siniri	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:393: test_erken_bitirme	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:394: test_cikis_yeniden_baslatma	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:395: test_eski_dosya_uyumu	[PASSED]
-Testler/native/test_05_yoklama/test_main.cpp:396: test_gece_yarisi_yeniden_baslatma	[PASSED]
--------------- native:test_05_yoklama [PASSED] Took 1.25 seconds --------------
+Testler/native/test_05_yoklama/test_main.cpp:499: test_kural_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:500: test_baslat_dosya	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:501: test_ders_senaryosu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:502: test_geldi_ekran	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:503: test_devamsizlik_birikir	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:504: test_yeniden_baslatma	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:505: test_mod_kurallari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:506: test_erken_okutma_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:507: test_ayni_yoklama_tekrar	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:508: test_baslatma_zaman_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:509: test_cikis_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:510: test_cikis_devamsizlik_tablosu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:511: test_ders_suresi_siniri	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:512: test_erken_bitirme	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:513: test_erken_bitirme_30_45	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:514: test_erken_bitirme_pencere_acikken	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:515: test_yalniz_cikis	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:516: test_yalniz_cikis_sinirlari	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:517: test_v4_dosya_uyumu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:518: test_cikis_yeniden_baslatma	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:519: test_eski_dosya_uyumu	[PASSED]
+Testler/native/test_05_yoklama/test_main.cpp:520: test_gece_yarisi_yeniden_baslatma	[PASSED]
+-------------- native:test_05_yoklama [PASSED] Took 0.74 seconds --------------
 
 =================================== SUMMARY ===================================
 Environment    Test             Status    Duration
 -------------  ---------------  --------  ------------
-native         test_05_yoklama  PASSED    00:00:01.247
-================= 17 test cases: 17 succeeded in 00:00:01.247 =================
+native         test_05_yoklama  PASSED    00:00:00.741
+================= 22 test cases: 22 succeeded in 00:00:00.741 =================

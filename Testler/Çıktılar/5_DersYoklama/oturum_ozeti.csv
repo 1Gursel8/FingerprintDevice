@@ -1,6 +1,6 @@
-﻿Oturum;Dosya;Geldi;Geç geldi;Gelmedi (1);Çıkış okutan;Çıkış okutmayan (+0,5);Toplam devamsızlık
-1;yoklama_20261201_1300.csv;19;3;8;12;10;14.5
-2;yoklama_20261208_1300.csv;20;6;4;22;4;9
-3;yoklama_20261215_1300.csv;21;5;4;22;4;8.5
-4;yoklama_20261222_1300.csv;20;4;6;20;4;10
-5;yoklama_20261229_1300.csv;20;8;2;24;4;8
+﻿Oturum;Dosya;Geldi;Geç geldi;Gelmedi (1);Yalnız çıkış (0,5);Çıkış okutan;Çıkış okutmayan (+0,5);Toplam devamsızlık
+1;yoklama_20261201_1300.csv;19;3;8;0;12;10;14.5
+2;yoklama_20261208_1300.csv;20;6;2;2;24;4;8
+3;yoklama_20261215_1300.csv;21;5;4;0;22;4;8.5
+4;yoklama_20261222_1300.csv;20;4;5;1;21;4;9.5
+5;yoklama_20261229_1300.csv;20;8;1;1;25;4;7.5

@@ -39,7 +39,7 @@
 ![birim](birim_testleri.png)
 
 ## Python ↔ sanal cihaz (gerçek HTTP)
-**36/36 test geçti**
+**37/37 test geçti**
 
 | Test | Durum | Ayrıntı |
 |---|---|---|
@@ -77,7 +77,8 @@
 | test_yoklama_ret_mesaji_gorunur | GEÇTİ |  |
 | test_yoklama_acilis_geri_sayimi | GEÇTİ |  |
 | test_cikis_geri_sayimi_ve_erken_bitirme | GEÇTİ |  |
-| test_yoklama_formu_sureyi_gonderir | GEÇTİ |  |
+| test_cikis_saati_cihaza_gider | GEÇTİ |  |
+| test_cikis_saati_onerisi | GEÇTİ |  |
 | test_oturumu_bitir_derste_onay_ister | GEÇTİ |  |
 
 ![pytest](pytest.png)
@@ -85,20 +86,20 @@
 ## Ölçümler
 | Uç | İstek | Ort. ms | p95 ms | En çok ms | Cevap KB |
 |---|---|---|---|---|---|
-| GET /api/durum | 200 | 0.81 | 1.49 | 3.4 | 0.6 |
-| GET /api/olaylar?sonra=0 | 200 | 0.66 | 0.73 | 0.9 | 2.4 |
-| GET /api/dersler | 200 | 0.95 | 1.06 | 1.2 | 0.2 |
-| GET /api/ogrenciler?ders=BLM4021 | 200 | 1.02 | 1.13 | 1.3 | 3.7 |
-| GET /api/tablo | 200 | 0.75 | 0.84 | 1.2 | 3.5 |
-| GET /api/dosya (yoklama CSV) | 200 | 1.32 | 1.44 | 4.7 | 1.1 |
-| POST /api/komut (hatalı komut) | 200 | 0.48 | 0.53 | 0.6 | 0.0 |
+| GET /api/durum | 200 | 0.86 | 1.59 | 4.0 | 0.7 |
+| GET /api/olaylar?sonra=0 | 200 | 0.66 | 0.72 | 1.1 | 2.4 |
+| GET /api/dersler | 200 | 0.94 | 1.04 | 1.1 | 0.2 |
+| GET /api/ogrenciler?ders=BLM4021 | 200 | 1.00 | 1.08 | 1.2 | 3.7 |
+| GET /api/tablo | 200 | 0.77 | 0.84 | 1.0 | 3.5 |
+| GET /api/dosya (yoklama CSV) | 200 | 1.31 | 1.43 | 1.6 | 1.1 |
+| POST /api/komut (hatalı komut) | 200 | 0.50 | 0.56 | 3.5 | 0.0 |
 
 ![uçlar](uc_olcumleri.png)
 
 | Ölçüt | Sonuç | Ayrıntı | Durum (hedef ≤ 3 sn) |
 |---|---|---|---|
-| 2000 ardışık GET /api/durum | 0 hata | 1580 istek/sn | GEÇTİ |
-| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 808 ms | en çok 1289 ms | GEÇTİ |
+| 2000 ardışık GET /api/durum | 0 hata | 1563 istek/sn | GEÇTİ |
+| Okutma → sitede görünme (1 sn sorgulama, 20 ölçüm) | ort 864 ms | en çok 1356 ms | GEÇTİ |
 
 
 ![canlı](canli_akis_gecikmesi.png)

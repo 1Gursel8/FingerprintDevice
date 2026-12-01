@@ -32,7 +32,7 @@ rapor.tablo_png(testler, ["Test", "Durum", "Ayrıntı"], K / "birim_testleri.png
 # 2) pytest
 p = subprocess.run([sys.executable, "-m", "pytest", str(Path(__file__).parent / "python"), "-v"],
                    capture_output=True, text=True, cwd=rapor.KOK)
-(K / "pytest_cikti.txt").write_text(p.stdout + p.stderr, encoding="utf-8")
+(K / "pytest_cikti.txt").write_text((p.stdout + p.stderr).replace(str(rapor.KOK), "."), encoding="utf-8")
 py = [[m[1], "GEÇTİ" if m[2] == "PASSED" else "KALDI", ""]
       for m in re.finditer(r"::(\w+) (PASSED|FAILED)", p.stdout) for m in [(None, m[1], m[2])]]
 md_py = rapor.tablo_kaydet(py, ["Test", "Durum", "Ayrıntı"], K / "pytest.csv")

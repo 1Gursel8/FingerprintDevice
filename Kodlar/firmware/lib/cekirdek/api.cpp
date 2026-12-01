@@ -83,13 +83,14 @@ static ApiYanit durum(Cihaz& c, uint32_t ms, int64_t simdi) {
         o["cikis_acilis_sn"] = y.cikisAcilis() - y.baslangic();
         o["bitis_sn"] = y.bitis() - y.baslangic();
         o["kapanis_sn"] = y.kapanis() - y.baslangic();
-        o["min_ders_sn"] = MIN_DERS_DK * 60;
+        o["erken_bitir_sn"] = ERKEN_BITIRME_DK * 60;
         o["cikis_acik"] = y.cikisAcik(simdi);
         o["cikan"] = y.cikanSayisi();
         o["toplam"] = (int)y.tablo().size();
         o["geldi"] = y.sayi(YoklamaDurumu::GELDI);
         o["gec_geldi"] = y.sayi(YoklamaDurumu::GEC_GELDI);
         o["bekleniyor"] = y.sayi(YoklamaDurumu::BEKLENIYOR);
+        o["yalniz_cikis"] = y.sayi(YoklamaDurumu::YALNIZ_CIKIS);
     }
     if (c.mod() == Mod::SINAV) {
         SinavModu& s = c.sinav();

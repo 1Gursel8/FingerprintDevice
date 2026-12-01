@@ -2,7 +2,7 @@ numara;ad;soyad;durum;saat;devamsizlik;cikis_saati
 99011001;Ahmet;Yılmaz;GELDI;13:06:35;0;13:50:21
 99011002;Ayşe;Demir;GELDI;13:13:04;0;13:51:56
 99011003;Mehmet;Kaya;GELDI;13:09:24;0;13:47:04
-99011004;Zeynep;Şahin;GELMEDI;;1;
+99011004;Zeynep;Şahin;YALNIZ_CIKIS;;0.5;13:36:18
 99011005;Mustafa;Çelik;GELDI;12:58:07;0;13:40:48
 99011006;Elif;Yıldız;GELDI;12:58:47;0;13:53:59
 99011007;Emre;Öztürk;GELDI;12:55:13;0;13:38:05
@@ -15,7 +15,7 @@ numara;ad;soyad;durum;saat;devamsizlik;cikis_saati
 99011014;Çağrı;Kara;GEC_GELDI;13:25:15;0.5;13:41:42
 99011015;Ümit;Koç;GELDI;13:10:05;0;13:57:05
 99011016;Özge;Kurt;GEC_GELDI;13:28:25;0.5;13:50:31
-99011017;Barış;Özdemir;GELMEDI;;1;
+99011017;Barış;Özdemir;YALNIZ_CIKIS;;0.5;13:39:12
 99011018;Derya;Şimşek;GELDI;13:07:57;0;13:49:40
 99011019;Kerem;Polat;GELDI;13:13:09;0.5;
 99011020;Selin;Güneş;GELDI;13:10:59;0;13:53:52
