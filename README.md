@@ -22,7 +22,7 @@ Bütün kurallar: [Planlama/KARARLAR.md](Planlama/KARARLAR.md)
 
 ## Devre
 
-ESP32 DevKit V1, DY50 parmak izi sensörü (AS608 ailesi), SSD1306 OLED, DS3231 saat modülü, RGB LED ve aktif buzzer
+ESP32 DevKit V1, AS608 parmak izi sensörü, SSD1306 OLED, DS3231 saat modülü, RGB LED ve aktif buzzer
 kullanıldı. Bütün modüller 3V3 hattından beslenir.
 
 ![Devre şeması](Devre/devre_semasi.png)

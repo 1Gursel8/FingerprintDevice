@@ -166,7 +166,7 @@ def sekil_sistem():
     fig, ax = plt.subplots(figsize=(11, 5.2))
     ax.axis("off"); ax.set_xlim(0, 11); ax.set_ylim(0, 5.2)
     kutu(ax, 3.9, 1.6, 2.6, 2.0, "ESP32\n(C++ / Arduino)\nkurallar · dosyalar\nWi-Fi AP · web API", RENK[0], boyut=9)
-    cev = [("DY50 parmak izi\n(şablonları kendi\niçinde saklar/arar)", 0.2, 3.9, "UART2 57600"),
+    cev = [("AS608 parmak izi\n(şablonları kendi\niçinde saklar/arar)", 0.2, 3.9, "UART2 57600"),
            ("OLED 128×64", 0.2, 2.65, "I²C"), ("DS3231 saat", 0.2, 1.55, "I²C"),
            ("RGB LED + buzzer", 0.2, 0.45, "PWM / GPIO")]
     for metin, x, y, bag in cev:
@@ -284,7 +284,7 @@ p("Parmak İzi Tabanlı Akıllı Yoklama ve<br/>Sınav Oturma Düzeni Sistemi", 
 hikaye.append(Spacer(1, 0.6 * cm))
 p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
-p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + DY50 (AS608 ailesi) + Streamlit", "kapak2")
+p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
 p("Hazırlayanlar: Gürsel Uyanık, Enes İpek", "kapak2")
 p(f"Güncelleme: {dt.date.today():%d.%m.%Y} · Sistem breadboard üzerindeki devrede uçtan uca denendi.", "kapak2")
@@ -339,7 +339,7 @@ p("Tüm modüller ESP32'nin <b>3V3</b> çıkışından beslenir (5 V rayı kurul
   "<font name='Mono'>src/config.h</font> içinde tanımlanır.")
 gorsel(KOK / "Devre" / "devre_semasi.png", 14.5, "Devre şeması (3V3 etiketleri ve GND sembolleri ortak hatlardır)")
 tablo([["Modül", "Bağlantı", "ESP32 pini", "Kodda"],
-       ["DY50 parmak izi (AS608 ailesi)", "UART2 (57600 baud); RX hattında 1 kΩ", "RX2=16, TX2=17 (T-OUT=27, kullanılmaz)", "As608Sensor"],
+       ["AS608 parmak izi", "UART2 (57600 baud); RX hattında 1 kΩ", "RX2=16, TX2=17 (T-OUT=27, kullanılmaz)", "As608Sensor"],
        ["OLED SSD1306 128×64", "I²C 0x3C", "SDA=21, SCL=22", "OledGeriBildirim (U8g2)"],
        ["DS3231 saat (pilli)", "I²C 0x68", "SDA=21, SCL=22", "saat_rtc (RTClib)"],
        ["RGB LED (ortak katot)", "PWM (LEDC 5 kHz, 8 bit); renklerde 100 Ω, katotta 220 Ω", "R=25, G=26, B=32", "OledGeriBildirim"],

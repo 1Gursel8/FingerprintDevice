@@ -93,7 +93,7 @@ ax.plot(41.2, 28, "o", ms=4, color=SDA, zorder=6)
 
 # Parmak izi sensörü
 kutu(MOD, 0.6, 16.6, 13.8, "#eaf7ec")
-yaz(61.9, 13.2, "DY50", 8, YAZI, "right", weight="bold")
+yaz(61.9, 13.2, "AS608", 8, YAZI, "right", weight="bold")
 yaz(61.9, 11.5, "parmak izi", hiza="right")
 yaz(61.9, 10.1, "57600 baud", hiza="right")
 pin(MOD, 13, "V+", 1), v3(MOD, 13, -1)

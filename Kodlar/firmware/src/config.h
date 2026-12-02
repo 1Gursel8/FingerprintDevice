@@ -7,7 +7,7 @@
 #define PIN_FP_TX        17   // ESP32 TX2  -> AS608 RX
 #define PIN_FP_TOUCH     27   // AS608 TOUCH/WAK (INPUT_PULLDOWN)
 #define FP_BAUD          57600
-#define FP_TOUCH_AKTIF_SEVIYE LOW // 30.11.2026 ölçümü: parmak varken 0, yokken 1 (DY50, T-OUT)
+#define FP_TOUCH_AKTIF_SEVIYE LOW // 30.11.2026 ölçümü: parmak varken 0, yokken 1 (AS608, T-OUT)
 #define FP_TOUCH_VAR     0    // 0: parmak 100 ms'de bir getImage() ile algılanır (gerçek devrede kullanılan ayar);
                               // 1: T-OUT pini kullanılır (seviye yukarıdaki FP_TOUCH_AKTIF_SEVIYE)
 

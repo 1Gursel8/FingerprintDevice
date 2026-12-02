@@ -14,7 +14,7 @@ Cihaz breadboard üzerinde kuruldu. ESP32 ve modüller masada durur, breadboard'
 | Parça | Görevi |
 |---|---|
 | ESP32 DevKit V1 (30 pin, ESP-WROOM-32, CP2102) | Ana kart |
-| DY50 optik parmak izi sensörü (AS608 ailesi, 150 şablon) | Parmak izini okur, saklar ve karşılaştırır |
+| AS608 optik parmak izi sensörü (150 şablon) | Parmak izini okur, saklar ve karşılaştırır |
 | 0,96" OLED (SSD1306, 128×64, I²C) | Öğrenciye ve hocaya mesaj gösterir |
 | DS3231 saat modülü (pilli) | Tarih ve saati tutar |
 | 5 mm RGB LED (ortak katot) | Renkli durum ışığı |
@@ -28,10 +28,10 @@ Pin numaraları kodda yalnız [config.h](../Kodlar/firmware/src/config.h) dosyas
 
 | Modül | Modül pini | ESP32 | Not |
 |---|---|---|---|
-| DY50 | TX | D16 (RX2) | UART2, 57600 baud |
-| DY50 | RX | D17 (TX2) | Arada 1 kΩ; TX ve RX ters takılırsa akımı sınırlar |
-| DY50 | T-OUT | D27 | Bağlı, ama program kullanmıyor (`FP_TOUCH_VAR 0`) |
-| DY50 | V+ ve T-3V3 | 3V3 | |
+| AS608 | TX | D16 (RX2) | UART2, 57600 baud |
+| AS608 | RX | D17 (TX2) | Arada 1 kΩ; TX ve RX ters takılırsa akımı sınırlar |
+| AS608 | T-OUT | D27 | Bağlı, ama program kullanmıyor (`FP_TOUCH_VAR 0`) |
+| AS608 | V+ ve T-3V3 | 3V3 | |
 | OLED | SDA / SCL | D21 / D22 | I²C adresi 0x3C |
 | DS3231 | SDA / SCL | D21 / D22 | OLED ile aynı hat; saat 0x68, modüldeki EEPROM 0x57 (kullanılmıyor) |
 | RGB LED | Kırmızı | D25 | 100 Ω |
@@ -68,7 +68,7 @@ denedik. Ardından DonanımV1 sürümünü karta yükleyip sistemi siteyle birli
 | RGB LED | `ornek_04_rgb_led` | Renkler doğru |
 | Buzzer | `ornek_05_buzzer` | HIGH seviyesinde ötüyor, ses desenleri doğru |
 | DS3231 | `ornek_07_rtc` | Saat ayarlandı ve ilerledi |
-| DY50 | `ornek_08_as608` | Bağlantı kuruldu, kapasite 150; kayıt ve arama çalıştı |
+| AS608 | `ornek_08_as608` | Bağlantı kuruldu, kapasite 150; kayıt ve arama çalıştı |
 
 **Uçtan uca denenen işlevler:** parmak kaydı, derse giriş ve çıkış okutması, dersi erken bitirme, yalnız çıkış okutma, sınav ve
 koltuk atama, Excel işlemleri, elektrik kesintisinden sonra oturuma devam etme. Hepsi çalıştı. Devrede ısınma görülmedi.
