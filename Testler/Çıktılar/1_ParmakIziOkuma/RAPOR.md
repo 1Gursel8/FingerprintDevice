@@ -4,7 +4,7 @@
 - `lib/cekirdek/parmak_okuyucu.{h,cpp}`: bloklamayan durum makinesi. Her 100 ms'de sensöre bakar; parmak varsa GenImg → Img2Tz(tampon). Başarılıysa **HAZIR**; kötü görüntüde 3 kez dener, olmazsa **KOTU_GORUNTU** ("tekrar okutun"); parmak kalkana kadar aynı okutmayı ikinci kez işlemez (**KALKTI**).
 - `src/donanim/as608_sensor.{h,cpp}`: gerçek AS608 sürücüsü (Adafruit Fingerprint; UART2 57600, TOUCH pini GPIO27).
 - `src/main.cpp`: Adım 1 sürümü — okutma olaylarını ve süresini seri porta yazar. `esp32_sahte` ortamında seri porttan `parmak <n>` / `kaldir` ile sensörsüz denenebilir.
-- `SahteSensor`'a komut süresi modeli eklendi (GenImg 200, Img2Tz 100, Search 150 ms — varsayım, Adım 10'da ölçülecek).
+- `SahteSensor`'a komut süresi modeli eklendi (GenImg 200, Img2Tz 100, Search 150 ms — varsayım; gerçek sensörde ölçülmedi).
 
 ## Birim testleri
 **8/8 test geçti**

@@ -4,11 +4,11 @@
 //   0–15 dk  → GELDİ      (0 devamsızlık)
 //   15–30 dk → GEÇ GELDİ  (0,5 devamsızlık)
 //   30 dk    → GİRİŞ kapanır; okutmayanlar GELMEDİ (1 devamsızlık). Oturum açık kalır (çıkış beklenir).
-// Çıkış okutması (V4, KARARLAR R4d): ders bitiminden 15 dk önce açılır, 10 dk sonra kapanır.
+// Çıkış okutması (KARARLAR R4d): ders bitiminden 15 dk önce açılır, 10 dk sonra kapanır.
 //   Çıkış okutmayan: GELDİ → 0,5 · GEÇ GELDİ → 1 devamsızlık. Oturum bitişten 10 dk sonra kendiliğinden kapanır.
-//   Girişi olmayıp yalnız çıkış okutan: YALNIZ_CIKIS → 0,5 devamsızlık (DonanımV1, R4f).
+//   Girişi olmayıp yalnız çıkış okutan: YALNIZ_CIKIS → 0,5 devamsızlık (R4f).
 // Ders en az 50 dk olacak şekilde BAŞLATILIR. "Erken bitir" ise 30. dakikadan (giriş kapanınca) itibaren yapılabilir:
-// bitiş = şimdi, çıkış hemen açılır ve 15 dk açık kalır (DonanımV1, R4e).
+// bitiş = şimdi, çıkış hemen açılır ve 15 dk açık kalır (R4e).
 // Tablo her okutmada /<DERS>/yoklama_<YYYYMMDD_HHMM>.csv dosyasına yazılır; kapanışta /<DERS>/devamsizlik.csv güncellenir.
 #pragma once
 #include <string>

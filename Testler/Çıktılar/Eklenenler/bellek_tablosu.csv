@@ -1,5 +1,0 @@
-﻿Kalem;Önce;Sonra
-Olay günlüğü (≈250 B/olay);300 olay ≈ 73 KB;120 olay ≈ 29 KB
-Sınav geçmişi, 60 öğrenci, 10 sınav;84 KB (küme);3.5 KB (matris)
-Sınav geçmişi, 200 öğrenci, 10 sınav;281 KB (küme);39 KB (matris)
-Geçmiş dosyasını okuma;tüm dosya tek string;satır satır (akış)

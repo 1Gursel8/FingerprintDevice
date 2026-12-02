@@ -1,4 +1,4 @@
-"""seri.py: ESP32'nin seri portunu etkileşimsiz okuyan araç (Claude Code ve betikler için).
+"""seri.py: ESP32'nin seri portunu etkileşimsiz okuyan araç.
 
 `pio device monitor` etkileşimlidir; bu araç belirli süre dinler, isterse komut gönderir ve çıkar.
 Port RTS/DTR KAPALI açılır (aksi halde bu kart reset durumunda kalabiliyor).

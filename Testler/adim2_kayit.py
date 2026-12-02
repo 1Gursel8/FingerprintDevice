@@ -176,7 +176,7 @@ rapor.rapor_yaz(K, "Adım 2 — Kayıt Modu", [
     "öğrenciye kayıtlı mı diye sensörde aranır) → kaldır → okutma 2 → RegModel → ilk boş şablon numarasına Store → "
     "**önce dosyalar yazılır, sonra** \"KAYDEDİLDİ\". Uyuşmazlıkta aynı öğrenci baştan. Başka derste şablonu olan öğrenci "
     "okutma yapmadan aynı şablonu alır. Atla / bitir komutları; yeniden başlatınca ilk kayıtsız öğrenciden devam eder.\n"
-    "- `lib/cekirdek/cihaz.{h,cpp}`: modları yöneten sınıf (BEKLEME, KAYIT; sonraki adımlarda DERS, SINAV), ekran "
+    "- `lib/cekirdek/cihaz.{h,cpp}`: modları yöneten sınıf (BEKLEME, KAYIT, DERS, SINAV), ekran "
     "zamanlaması, olay günlüğü, JSON komutları: `ders_ekle`, `kayit_baslat`, `kayit_atla`, `kayit_bitir`.\n"
     "- Sanal cihaz: `DiskDepo` (cihaz dosyalarını Mac'te bir klasöre yazar), sentetik veri "
     "(`Testler/veri/sentetik_ogrenciler.csv`: 40 öğrenci, BLM4021: 1–30, BLM3011: 21–40).",

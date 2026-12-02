@@ -1,6 +1,6 @@
 # Adım 9 — Sistem ve kod yapısı dokümanı
 
-**Doküman:** `Kodlar/dokuman/Sistem_ve_Kod_Dokumani.pdf` (kopyası bu klasörde), 18 sayfa.
+**Doküman:** `Kodlar/dokuman/Sistem_ve_Kod_Dokumani.pdf` (kopyası bu klasörde), 19 sayfa.
 
 Üretici betik: `.venv/bin/python Kodlar/dokuman/dokuman_olustur.py` — satır ve test sayıları dosyalardan otomatik toplanır, şekiller yeniden çizilir, adım görselleri `Testler/Çıktılar/` altından alınır; kod değişince yeniden çalıştırmak yeterlidir.
 
@@ -10,7 +10,7 @@
 ## Denetim
 | Kontrol | Durum | Ayrıntı |
 |---|---|---|
-| PDF üretildi | GEÇTİ | 1829 KB, 18 sayfa |
+| PDF üretildi | GEÇTİ | 2962 KB, 19 sayfa |
 | Tüm ana bölümler var | GEÇTİ | 9 bölüm |
 | Türkçe harfler doğru (ç ğ ı İ ö ş ü Ş) | GEÇTİ |  |
 | Görseller gömülü | GEÇTİ | 15 görsel |

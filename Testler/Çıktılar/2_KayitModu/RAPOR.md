@@ -3,7 +3,7 @@
 ## Ne yapıldı
 - `lib/cekirdek/veri.{h,cpp}`: dosya biçimleri. `/dersler.csv` (kod;ad), **ders koduyla klasör** `/<DERS>/ogrenciler.csv` (sablon_id;numara;ad;soyad; 0 = henüz kayıtsız), `/sablonlar.csv` (sensördeki her şablonun sahibi). Ders kodu verilmezse ders adından üretilir ("Gömülü Sistemler" → `GOMULUSISTEMLER`).
 - `lib/cekirdek/kayit_modu.{h,cpp}`: dersin listesini **sırayla** dolaşır. Her öğrenci: okutma 1 (parmak başka öğrenciye kayıtlı mı diye sensörde aranır) → kaldır → okutma 2 → RegModel → ilk boş şablon numarasına Store → **önce dosyalar yazılır, sonra** "KAYDEDİLDİ". Uyuşmazlıkta aynı öğrenci baştan. Başka derste şablonu olan öğrenci okutma yapmadan aynı şablonu alır. Atla / bitir komutları; yeniden başlatınca ilk kayıtsız öğrenciden devam eder.
-- `lib/cekirdek/cihaz.{h,cpp}`: modları yöneten sınıf (BEKLEME, KAYIT; sonraki adımlarda DERS, SINAV), ekran zamanlaması, olay günlüğü, JSON komutları: `ders_ekle`, `kayit_baslat`, `kayit_atla`, `kayit_bitir`.
+- `lib/cekirdek/cihaz.{h,cpp}`: modları yöneten sınıf (BEKLEME, KAYIT, DERS, SINAV), ekran zamanlaması, olay günlüğü, JSON komutları: `ders_ekle`, `kayit_baslat`, `kayit_atla`, `kayit_bitir`.
 - Sanal cihaz: `DiskDepo` (cihaz dosyalarını Mac'te bir klasöre yazar), sentetik veri (`Testler/veri/sentetik_ogrenciler.csv`: 40 öğrenci, BLM4021: 1–30, BLM3011: 21–40).
 
 ## Birim testleri

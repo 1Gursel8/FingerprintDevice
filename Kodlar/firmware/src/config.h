@@ -1,14 +1,14 @@
 // config.h — pinler ve sabitler.
-// Pinler yeniKonusma/DEVRE_YAPISI.md Bölüm 3 ile BİREBİR aynıdır; değişiklik önce o belgede yapılır.
+// Pin tablosu ve devre şeması: Devre/DEVRE.md (bağlantı değişirse ikisi birlikte güncellenir).
 #pragma once
 
-// ---- Pinler: DEVRE_YAPISI.md Bölüm 3 ile birebir aynı olmalı ----
+// ---- Pinler (Devre/DEVRE.md §1) ----
 #define PIN_FP_RX        16   // ESP32 RX2  <- AS608 TX
 #define PIN_FP_TX        17   // ESP32 TX2  -> AS608 RX
 #define PIN_FP_TOUCH     27   // AS608 TOUCH/WAK (INPUT_PULLDOWN)
 #define FP_BAUD          57600
 #define FP_TOUCH_AKTIF_SEVIYE LOW // 30.11.2026 ölçümü: parmak varken 0, yokken 1 (DY50, T-OUT)
-#define FP_TOUCH_VAR     0    // 0: parmak 100 ms'de bir getImage() ile algılanır (donanım testinde bildirilen "TOUCH 0" ayarı);
+#define FP_TOUCH_VAR     0    // 0: parmak 100 ms'de bir getImage() ile algılanır (gerçek devrede kullanılan ayar);
                               // 1: T-OUT pini kullanılır (seviye yukarıdaki FP_TOUCH_AKTIF_SEVIYE)
 
 #define PIN_I2C_SDA      21
@@ -23,8 +23,8 @@
 #define PIN_BUZZER       13
 #define BUZZER_AKTIF_SEVIYE HIGH // Robotistan modülü HIGH ile öter; muadilde ölçülerek değiştir
 
-#define PIN_BTN1         14   // INPUT_PULLUP, basınca LOW (cihaz bilgisi)
-#define PIN_BTN2         33   // INPUT_PULLUP, basınca LOW (kayıtta: öğrenciyi atla)
+#define PIN_BTN1         14   // isteğe bağlı, devrede yok: INPUT_PULLUP, basınca LOW (cihaz bilgisi)
+#define PIN_BTN2         33   // isteğe bağlı, devrede yok: INPUT_PULLUP, basınca LOW (kayıtta: öğrenciyi atla)
 
 // GPIO 5, 18, 19, 23 boş bırakılır (ileride SD kart için)
 
@@ -37,4 +37,4 @@
 
 // ---- Wi-Fi erişim noktası ----
 #define WIFI_AD          "Yoklama-D1"
-#define WIFI_SIFRE       "yoklama123"   // sentetik/test şifresi; demo öncesi değiştirilebilir
+#define WIFI_SIFRE       "yoklama123"   // cihazın açtığı ağın şifresi; değişirse programı karta yeniden yükleyin

@@ -1,9 +1,9 @@
 # Adım 5 — Ders Yoklama Modu
 
 ## Ne yapıldı
-- `lib/cekirdek/ders_yoklama.{h,cpp}`: saf kural `yoklamaKurali()`, tablo, dosyalar. Site ders + **başlangıç saati** gönderir (`yoklama_baslat`), oturum o saate göre işler; 30. dakikada giriş kapanır, çıkış okutması bitişten 15 dk önce açılır, oturum **bitişten 10 dk sonra** kapanır (V4). Ders en az 50 dk olacak şekilde başlatılır; `ders_erken_bitir` en erken 30. dakikada, çıkış 15 dk açık kalır (DonanımV1).
+- `lib/cekirdek/ders_yoklama.{h,cpp}`: saf kural `yoklamaKurali()`, tablo, dosyalar. Site ders + **başlangıç saati** gönderir (`yoklama_baslat`), oturum o saate göre işler; 30. dakikada giriş kapanır, çıkış okutması bitişten 15 dk önce açılır, oturum **bitişten 10 dk sonra** kapanır. Ders en az 50 dk olacak şekilde başlatılır; `ders_erken_bitir` en erken 30. dakikada, çıkış 15 dk açık kalır.
 - Dosyalar: `/<DERS>/yoklama_<YYYYMMDD_HHMM>.csv` (numara;ad;soyad;durum;saat;devamsizlik;cikis_saati) **her okutmada** yeniden yazılır (önce dosya, sonra geri bildirim); kapanışta `/<DERS>/devamsizlik.csv` (dönem toplamı) güncellenir.
-- `Cihaz`: DERS modu, `yoklama_baslat` / `oturum_bitir` komutları, bekleme ekranında canlı sayaç, `YOKLAMA` olayları (siteye canlı akış bunlardan olacak), `/oturum.json` ile **elektrik kesilse de oturum sürer**.
+- `Cihaz`: DERS modu, `yoklama_baslat` / `oturum_bitir` komutları, bekleme ekranında canlı sayaç, `YOKLAMA` olayları (siteye canlı akış bunlardan gider), `/oturum.json` ile **elektrik kesilse de oturum sürer**.
 - Bulunan hata: yeniden başlatmada `devamEt()` tabloyu okumadan önce eziyordu — birim testi yakaladı, düzeltildi.
 
 ## Kurallar

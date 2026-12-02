@@ -1,5 +1,0 @@
-﻿#;Sorun;Yapılan;Testler;Durum
-V3-1;"İkinci yoklama ""açılmıyor"", eski tablo kalıyor";"Ret sebebi (ör. aynı başlangıç) sayfa yenilendikten sonra da gösterilir; kapanmış tablo ""Son yoklama""";test_yoklama_ret_mesaji_gorunur;GEÇTİ
-V3-2;Koltuk yetmezse sınav yine de başlıyordu;"Cihaz reddeder; sitede düğme pasif";test_salon_dolu, test_baslatma_sinirlari, test_sinav_koltuk_yetersiz_uyarisi;GEÇTİ
-V3-3;Ertesi güne başlatılabiliyordu (dev sayaç);"Başlangıç en fazla 30 dk sonrası; süresi dolmuşsa reddedilir";test_baslatma_zaman_siniri, test_uyari_ve_tekrar, test_baslatma_sinirlari, test_yoklama_ret_mesaji_gorunur;GEÇTİ
-V3-4;"Yoklamada ""X dk sonra açılacak"" yoktu";"Geri sayım + açılış saati; çubuk −15 dk'dan başlar";test_yoklama_acilis_geri_sayimi;GEÇTİ

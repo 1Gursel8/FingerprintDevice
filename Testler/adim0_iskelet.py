@@ -67,7 +67,7 @@ rapor.rapor_yaz(K, "Adım 0 — İskelet ve geliştirme ortamı", [
     "## Ne yapıldı\n"
     "- PlatformIO projesi (`Kodlar/firmware`): `esp32dev`, `esp32_sahte`, `native` (birim testleri), `sim` (sanal cihaz), "
     "8 donanım modül test programı (`ornek_*`).\n"
-    "- `src/config.h`: pinler `DEVRE_YAPISI.md` §3 ile birebir.\n"
+    "- `src/config.h`: pinler [Devre/DEVRE.md](../../../Devre/DEVRE.md) §1 ile aynı.\n"
     "- Çekirdek arayüzler: `ISensor` (AS608 komutları), `IGeriBildirim`, `IDepo`; yardımcılar: zaman, CSV, rastgele, RAM deposu.\n"
     "- `SahteSensor`: AS608 gibi şablonları kendi içinde tutar; kötü görüntü / yanlış red / yanlış kabul oranları ayarlanabilir.",
     "![mimari](mimari.png)",

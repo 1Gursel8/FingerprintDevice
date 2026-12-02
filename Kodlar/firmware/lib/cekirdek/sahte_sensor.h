@@ -24,7 +24,7 @@ public:
                                                              // (kayıtsız → yanlış kabul, kayıtlı → yanlış kişi)
     const std::map<int, int>& sablonlar() const { return sablonlar_; }   // id → parmak
     int komutSayisi() const { return komut_sayisi_; }
-    // Sanal süre modeli: her komut AS608'in tipik süresi kadar "zaman harcar" (varsayım; Adım 10'da ölçülür)
+    // Sanal süre modeli: her komut AS608'in tipik süresi kadar "zaman harcar" (varsayım; gerçek sensörde ölçülmedi)
     uint32_t sanalSureMs() const { return sanal_ms_; }
     static constexpr uint32_t GORUNTU_MS = 200, OZELLIK_MS = 100, ARAMA_MS = 150, MODEL_MS = 100, KAYDET_MS = 50;
 

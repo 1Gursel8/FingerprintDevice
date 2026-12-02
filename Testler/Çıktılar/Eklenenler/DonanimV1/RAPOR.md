@@ -1,6 +1,6 @@
 # DonanımV1
 
-Testler: C++ **94/94**, Python **55/55**. Simülasyon kontrolleri: **7/7**. Uçtan uca: **17/17**. Gerçek kartta denenmedi.
+Testler: C++ **94/94**, Python **55/55**. Simülasyon kontrolleri: **7/7**. Uçtan uca: **17/17**. Bu sayılar bilgisayardaki testlerdendir. Gerçek devre denemeleri: [Devre/DEVRE.md](../../../../Devre/DEVRE.md).
 
 ## Ne değişti
 1. **Erken bitirme:** en erken 30. dakikada (eskiden 50). Çıkış hemen açılır ve **15 dk** açık kalır (eskiden 10).

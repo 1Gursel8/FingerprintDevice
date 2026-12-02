@@ -50,7 +50,7 @@
 
 ![sonuçlar](tanima_sonuclari.png)
 
-**Yorum:** Gürültüsüzde sonuç %100 doğrudur. Gürültü arttıkça ölçülen yanlış red / yanlış kabul oranları ayarlanan sensör hata oranlarını izler: hatalar sistemden değil sensörden gelir. Gerçek AS608'in oranları Adım 10'da ölçülecek.
+**Yorum:** Gürültüsüzde sonuç %100 doğrudur. Gürültü arttıkça ölçülen yanlış red / yanlış kabul oranları ayarlanan sensör hata oranlarını izler: hatalar sistemden değil sensörden gelir. Gerçek sensörün tanıma oranı ölçülmedi.
 
 ### Geri bildirim doğruluğu
 Her okutmada ekran satırı, LED rengi, LED deseni ve buzzer deseni sonuca göre beklenenle karşılaştırıldı.

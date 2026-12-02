@@ -166,7 +166,7 @@ rapor.rapor_yaz(K, "Adım 4 — Sentetik verilerle sınama, ekran, LED ve buzzer
     "FAR (kayıtsız parmağın rastgele bir şablonla eşleşmesi).\n\n"
     f"{md_ozet}\n![özet](tanima_ozeti.png)\n\n![sonuçlar](tanima_sonuclari.png)\n\n"
     "**Yorum:** Gürültüsüzde sonuç %100 doğrudur. Gürültü arttıkça ölçülen yanlış red / yanlış kabul oranları ayarlanan "
-    "sensör hata oranlarını izler: hatalar sistemden değil sensörden gelir. Gerçek AS608'in oranları Adım 10'da ölçülecek.",
+    "sensör hata oranlarını izler: hatalar sistemden değil sensörden gelir. Gerçek sensörün tanıma oranı ölçülmedi.",
     f"### Geri bildirim doğruluğu\nHer okutmada ekran satırı, LED rengi, LED deseni ve buzzer deseni sonuca göre "
     f"beklenenle karşılaştırıldı.\n\n{md_t}\n![tutarlılık](geri_bildirim_dogrulugu.png)",
 ])

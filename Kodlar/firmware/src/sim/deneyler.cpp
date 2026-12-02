@@ -347,7 +347,7 @@ static void deneyYoklama(const std::string& veri, const std::string& klasor, int
     }
 }
 
-// ---------------- DonanımV1: erken bitirme + yalnız çıkış deneyi ----------------
+// ---------------- Erken bitirme + yalnız çıkış deneyi ----------------
 // N oturum; her oturumda ders süresi (50/60/90/110), erken bitirme denemesinin anı ve okutmalar rastgeledir.
 // Öğrencilerin %25'i girişte okutmaz; herkes sonradan 0–2 kez daha okutur (giriş kapalı / çıkış / pencere dışı).
 // Dosyalar: <klasor>/oturumlar.csv, okutmalar.csv (karar anı ve sonucu), sonuc.csv (kapanıştaki tablo), cihaz/

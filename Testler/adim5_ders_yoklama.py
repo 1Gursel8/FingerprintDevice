@@ -182,7 +182,7 @@ ax.axvline(30, color=rapor.MUREKKEP, lw=1, ls="--")
 ax.set_xlabel("başlangıçtan itibaren dakika"); ax.set_ylabel("öğrenci sayısı")
 ax.set_xlim(-10, 62); ax.set_ylim(0, len(ders))
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
-ax.set_title("Oturum 1 — tablonun canlı güncellenmesi (30 sn aralıkla; site Adım 8'de aynı veriyi gösterecek)",
+ax.set_title("Oturum 1 — tablonun canlı güncellenmesi (30 sn aralıkla; site de aynı veriyi gösterir)",
              loc="left", fontsize=10)
 fig.savefig(K / "canli_tablo.png")
 plt.close(fig)
@@ -247,12 +247,12 @@ rapor.rapor_yaz(K, "Adım 5 — Ders Yoklama Modu", [
     "## Ne yapıldı\n"
     "- `lib/cekirdek/ders_yoklama.{h,cpp}`: saf kural `yoklamaKurali()`, tablo, dosyalar. Site ders + **başlangıç saati** "
     "gönderir (`yoklama_baslat`), oturum o saate göre işler; 30. dakikada giriş kapanır, "
-    "çıkış okutması bitişten 15 dk önce açılır, oturum **bitişten 10 dk sonra** kapanır (V4). Ders en az 50 dk "
-    "olacak şekilde başlatılır; `ders_erken_bitir` en erken 30. dakikada, çıkış 15 dk açık kalır (DonanımV1).\n"
+    "çıkış okutması bitişten 15 dk önce açılır, oturum **bitişten 10 dk sonra** kapanır. Ders en az 50 dk "
+    "olacak şekilde başlatılır; `ders_erken_bitir` en erken 30. dakikada, çıkış 15 dk açık kalır.\n"
     "- Dosyalar: `/<DERS>/yoklama_<YYYYMMDD_HHMM>.csv` (numara;ad;soyad;durum;saat;devamsizlik;cikis_saati) **her okutmada** yeniden "
     "yazılır (önce dosya, sonra geri bildirim); kapanışta `/<DERS>/devamsizlik.csv` (dönem toplamı) güncellenir.\n"
     "- `Cihaz`: DERS modu, `yoklama_baslat` / `oturum_bitir` komutları, bekleme ekranında canlı sayaç, `YOKLAMA` olayları "
-    "(siteye canlı akış bunlardan olacak), `/oturum.json` ile **elektrik kesilse de oturum sürer**.\n"
+    "(siteye canlı akış bunlardan gider), `/oturum.json` ile **elektrik kesilse de oturum sürer**.\n"
     "- Bulunan hata: yeniden başlatmada `devamEt()` tabloyu okumadan önce eziyordu — birim testi yakaladı, düzeltildi.",
     f"## Kurallar\n{kural_md}\n![ekranlar](ekranlar.png)",
     f"## Birim testleri\n{rapor.ozet_satiri(testler)}\n\n{md_test}\n![birim](birim_testleri.png)",

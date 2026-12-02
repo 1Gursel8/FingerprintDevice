@@ -108,7 +108,7 @@ rapor.rapor_yaz(K, "Adım 1 — Parmak izi okuyucudan veri alma", [
     "- `src/donanim/as608_sensor.{h,cpp}`: gerçek AS608 sürücüsü (Adafruit Fingerprint; UART2 57600, TOUCH pini GPIO27).\n"
     "- `src/main.cpp`: Adım 1 sürümü — okutma olaylarını ve süresini seri porta yazar. `esp32_sahte` ortamında seri porttan "
     "`parmak <n>` / `kaldir` ile sensörsüz denenebilir.\n"
-    "- `SahteSensor`'a komut süresi modeli eklendi (GenImg 200, Img2Tz 100, Search 150 ms — varsayım, Adım 10'da ölçülecek).",
+    "- `SahteSensor`'a komut süresi modeli eklendi (GenImg 200, Img2Tz 100, Search 150 ms — varsayım; gerçek sensörde ölçülmedi).",
     f"## Birim testleri\n{rapor.ozet_satiri(testler)}\n\n{md_test}\n![birim](birim_testleri.png)",
     f"## Sentetik okuma deneyi\nHer senaryoda {N} okutma; parmak rastgele anda konur, 0,6–1,6 sn tutulur. "
     "\"Kötü görüntü oranı\": her görüntü denemesinin başarısız olma olasılığı (kuru/kirli/kısmi parmak).\n\n"

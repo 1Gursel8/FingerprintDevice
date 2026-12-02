@@ -1,4 +1,4 @@
-"""test_excel.py — öğrenci listesini Excel'den içe aktarma (V4).
+"""test_excel.py — öğrenci listesini Excel'den içe aktarma.
 Örnek dosyalar: WindowsKurulum/ornek_excel/ (5 kişilik liste, 10 kişilik listenin alt kümesi)."""
 import io
 import time

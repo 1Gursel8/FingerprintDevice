@@ -3,7 +3,7 @@
 1) API birim testleri (test_08_api, C++)  2) Python istemci + gerçek HTTP ile sanal cihaz testleri (pytest)
 3) Ölçümler: uç başına cevap süresi ve boyutu, 2000 ardışık istek, okutma → sitede görünme süresi (1 sn sorgulama)
 Çıktılar: Testler/Çıktılar/7_Haberlesme/
-Not: ölçümler Mac içi (127.0.0.1); Wi-Fi üzerinden gerçek ESP32 süreleri Adım 10'da ölçülecek.
+Not: ölçümler bilgisayar içindedir (127.0.0.1); gerçek ESP32'de Wi-Fi süresi ölçülmedi.
 """
 import re
 import subprocess
@@ -184,7 +184,7 @@ rapor.rapor_yaz(K, "Adım 7 — ESP32 ↔ Mac haberleşme altyapısı", [
     f"## Python ↔ sanal cihaz (gerçek HTTP)\n{rapor.ozet_satiri(py)}\n\n{md_py}\n![pytest](pytest.png)",
     f"## Ölçümler\n{md_olc}\n![uçlar](uc_olcumleri.png)\n\n{md_kar}\n\n![canlı](canli_akis_gecikmesi.png)\n\n"
     "**Not:** Bu süreler Mac içidir (127.0.0.1). ESP32 + Wi-Fi'de cevaplar daha yavaş olacaktır (tipik 20–100 ms); "
-    "hedef \"okutmadan sonra sitede ≤ 3 sn\" için 1 sn sorgulama yeterli pay bırakır. Adım 10'da gerçek cihazla ölçülecek.",
+    "hedef \"okutmadan sonra sitede ≤ 3 sn\" için 1 sn sorgulama yeterli pay bırakır. Gerçek cihazda Wi-Fi süresi ölçülmedi.",
 ])
 print("Birim:", rapor.ozet_satiri(testler), "| pytest:", rapor.ozet_satiri(py))
 for s in olcumler + kararlilik:

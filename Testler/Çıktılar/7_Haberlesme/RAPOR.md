@@ -104,4 +104,4 @@
 
 ![canlı](canli_akis_gecikmesi.png)
 
-**Not:** Bu süreler Mac içidir (127.0.0.1). ESP32 + Wi-Fi'de cevaplar daha yavaş olacaktır (tipik 20–100 ms); hedef "okutmadan sonra sitede ≤ 3 sn" için 1 sn sorgulama yeterli pay bırakır. Adım 10'da gerçek cihazla ölçülecek.
+**Not:** Bu süreler Mac içidir (127.0.0.1). ESP32 + Wi-Fi'de cevaplar daha yavaş olacaktır (tipik 20–100 ms); hedef "okutmadan sonra sitede ≤ 3 sn" için 1 sn sorgulama yeterli pay bırakır. Gerçek cihazda Wi-Fi süresi ölçülmedi.

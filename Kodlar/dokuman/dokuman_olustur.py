@@ -166,7 +166,7 @@ def sekil_sistem():
     fig, ax = plt.subplots(figsize=(11, 5.2))
     ax.axis("off"); ax.set_xlim(0, 11); ax.set_ylim(0, 5.2)
     kutu(ax, 3.9, 1.6, 2.6, 2.0, "ESP32\n(C++ / Arduino)\nkurallar · dosyalar\nWi-Fi AP · web API", RENK[0], boyut=9)
-    cev = [("AS608 parmak izi\n(şablonları kendi\niçinde saklar/arar)", 0.2, 3.9, "UART2 57600"),
+    cev = [("DY50 parmak izi\n(şablonları kendi\niçinde saklar/arar)", 0.2, 3.9, "UART2 57600"),
            ("OLED 128×64", 0.2, 2.65, "I²C"), ("DS3231 saat", 0.2, 1.55, "I²C"),
            ("RGB LED + buzzer", 0.2, 0.45, "PWM / GPIO")]
     for metin, x, y, bag in cev:
@@ -174,15 +174,13 @@ def sekil_sistem():
         ok(ax, 2.62, y + 0.47, 3.88, 2.6, bag, cift=True)
     kutu(ax, 4.1, 0.2, 2.2, 0.8, "LittleFS (flash)\nders klasörleri, CSV", RENK[6], boyut=7.8)
     ok(ax, 5.2, 1.58, 5.2, 1.02)
-    kutu(ax, 8.2, 2.9, 2.6, 1.3, "Mac: Streamlit sitesi\n(hoca: mod seçimi,\ncanlı tablolar, indirme)",
+    kutu(ax, 8.2, 2.9, 2.6, 1.3, "Bilgisayar: Streamlit sitesi\n(hoca: mod seçimi,\ncanlı tablolar, indirme)",
          RENK[1], boyut=8)
-    kutu(ax, 8.2, 1.0, 2.6, 1.3, "Mac: sanal ESP32\n(aynı çekirdek kod)\ngeliştirme ve test", RENK[3],
+    kutu(ax, 8.2, 1.0, 2.6, 1.3, "Bilgisayar: sanal ESP32\n(aynı çekirdek kod)\ngeliştirme ve test", RENK[3],
          yazi="#111", boyut=8)
     ok(ax, 6.52, 2.9, 8.18, 3.5, "Wi-Fi 'Yoklama-D1'\nHTTP + JSON", cift=True)
     ok(ax, 9.5, 2.88, 9.5, 2.32, "", cift=True)
     ax.text(9.6, 2.55, "127.0.0.1", fontsize=7.5, color="#333")
-    kutu(ax, 4.0, 4.3, 2.4, 0.75, "BTN1 bilgi · BTN2 atla", RENK[5], boyut=7.8)
-    ok(ax, 5.2, 4.28, 5.2, 3.62, "GPIO", cift=False)
     ax.set_title("Sistemin genel yapısı", loc="left", fontsize=12, weight="bold")
     fig.savefig(SEK / "sistem.png", dpi=170, bbox_inches="tight")
     plt.close(fig)
@@ -192,7 +190,7 @@ def sekil_katman():
     fig, ax = plt.subplots(figsize=(12, 6.4))
     ax.axis("off"); ax.set_xlim(0, 12); ax.set_ylim(0, 6.4)
     ax.add_patch(FancyBboxPatch((0.1, 2.55), 11.8, 3.55, boxstyle="round,pad=0.02", fc="#eef3fb", ec="#9bbbe6", lw=1.5))
-    ax.text(0.25, 5.85, "lib/cekirdek — saf C++ (Arduino.h yok): Mac'te test edilir, ESP32'de aynen çalışır",
+    ax.text(0.25, 5.85, "lib/cekirdek — saf C++ (Arduino.h yok): bilgisayarda test edilir, ESP32'de aynen çalışır",
             fontsize=10, weight="bold", color="#1b64be")
     ust = [("cihaz\nmodlar · ekran\nolaylar · komut", RENK[0]), ("api\nHTTP → JSON", RENK[0]),
            ("kayit_modu\nsıralı kayıt", RENK[6]), ("ders_yoklama\n15/30 dk", RENK[6]),
@@ -207,7 +205,7 @@ def sekil_katman():
         kutu(ax, x, 1.75, 2.8, 0.6, metin + " (arayüz)", RENK[1], boyut=9)
     kutu(ax, 0.1, 0.1, 5.8, 1.35, "ESP32 — src/donanim\nAs608Sensor · OledGeriBildirim\nLittleFsDepo · saat_rtc · web",
          RENK[5], boyut=8.5)
-    kutu(ax, 6.1, 0.1, 5.8, 1.35, "Mac — src/sim + testler\nSahteSensor · SahteGeriBildirim\nDiskDepo · BellekDepo · HTTP",
+    kutu(ax, 6.1, 0.1, 5.8, 1.35, "Bilgisayar — src/sim + testler\nSahteSensor · SahteGeriBildirim\nDiskDepo · BellekDepo · HTTP",
          RENK[3], yazi="#111", boyut=8.5)
     ax.set_title("Kod katmanları: iş mantığı donanımdan arayüzlerle ayrılır", loc="left", fontsize=12, weight="bold")
     fig.savefig(SEK / "katmanlar.png", dpi=170, bbox_inches="tight")
@@ -286,10 +284,10 @@ p("Parmak İzi Tabanlı Akıllı Yoklama ve<br/>Sınav Oturma Düzeni Sistemi", 
 hikaye.append(Spacer(1, 0.6 * cm))
 p("Sistem Yapısı ve Kod Yapısı Dokümanı", "kapak2")
 hikaye.append(Spacer(1, 0.3 * cm))
-p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + AS608 + Streamlit", "kapak2")
+p("YTÜ BLM4021 Gömülü Sistemler · ESP32 + DY50 (AS608 ailesi) + Streamlit", "kapak2")
 hikaye.append(Spacer(1, 4 * cm))
-p(f"Sürüm DonanımV1: {dt.date.today():%d.%m.%Y} · Yazılım adımları 0–9 + çıkış okutması; "
-  "devre kuruldu, bu sürümün donanım testi (Adım 10) sürüyor.", "kapak2")
+p("Hazırlayanlar: Gürsel Uyanık, Enes İpek", "kapak2")
+p(f"Güncelleme: {dt.date.today():%d.%m.%Y} · Sistem breadboard üzerindeki devrede uçtan uca denendi.", "kapak2")
 p(f"Otomatik testler: C++ birim {C_GECEN}/{C_TOPLAM} · Python (site + haberleşme) {PY[0]}/{PY[1]}", "kapak2")
 hikaye.append(PageBreak())
 
@@ -304,7 +302,7 @@ hikaye.append(PageBreak())
 # 1 -------------------------------------------------------------------------
 h1("1. Projeye genel bakış")
 p("Sınıf kapısına konan cihaz, öğrencinin <b>parmak izini</b> okuyarak kim olduğunu bulur; seçilen moda göre "
-  "<b>ders yoklaması</b> alır ya da <b>sınavda yoklama + oturma yeri</b> verir. Hoca, Mac'inde açtığı "
+  "<b>ders yoklaması</b> alır ya da <b>sınavda yoklama + oturma yeri</b> verir. Hoca, bilgisayarında açtığı "
   "<b>Streamlit sitesinden</b> modu ve dersi seçer, başlangıç saatini girer; okutmaları ve tabloları canlı izler, "
   "sonuçları CSV ya da Excel olarak indirir.")
 tablo([["Mod", "Ne yapar"],
@@ -321,33 +319,34 @@ tablo([["Mod", "Ne yapar"],
 h2("1.1 Temel tasarım kararları")
 tablo([["Konu", "Karar", "Neden"],
        ["Dil (ESP32)", "C++ (Arduino-ESP32 2.0.17, PlatformIO)", "Hızlı, makineye yakın, olgun kütüphaneler; "
-        "saf C++ iş mantığı Mac'te test edilebilir"],
+        "saf C++ iş mantığı bilgisayarda test edilebilir"],
        ["Haberleşme", "Wi-Fi: ESP32 kendi ağını açar (AP), HTTP + JSON", "macOS'ta Bluetooth seri port güvenilmez; "
         "Wi-Fi internet ve okul ağı gerektirmez, Python'dan kolay"],
-       ["Site", "Mac'te Python + Streamlit", "Arayüz hızlı yazılır; ESP32 yalnız JSON API sunar"],
-       ["Parmak izi eşleştirme", "AS608 kendi içinde (Search)", "Algoritma sensörün içindedir; ESP32 şablon no → "
+       ["Site", "Bilgisayarda Python + Streamlit", "Arayüz hızlı yazılır; ESP32 yalnız JSON API sunar"],
+       ["Parmak izi eşleştirme", "Sensörün içinde (Search)", "Algoritma sensörün içindedir; ESP32 şablon no → "
         "öğrenci eşlemesini tutar"],
        ["Veri", "ESP32 flash'ında LittleFS, CSV dosyaları", "Ek donanım yok; Excel'de açılabilir"],
        ["Oturma", "Sınav başında plan (rastgele + yerel arama)", "Tam dolu salonda bile çakışmasız (bölüm 4)"],
-       ["Test", "Sahte sensör + sanal ESP32 (Mac)", "Donanım gelmeden tüm akış sentetik veriyle denendi"]],
+       ["Test", "Sahte sensör + sanal ESP32 + gerçek devre", "Akış önce sentetik veriyle, sonra gerçek devrede denendi"]],
       [3.0, 5.7, 7.8])
 gorsel(SEK / "sistem.png", 16.5, "Şekil 1 — Donanım bileşenleri, cihaz ve bilgisayar tarafı")
 hikaye.append(PageBreak())
 
 # 2 -------------------------------------------------------------------------
 h1("2. Donanım")
-p("Tüm modüller ESP32'nin <b>3V3</b> çıkışından beslenir (5 V rayı kurulmaz). Pinlerin tek kaynağı "
-  "<font name='Mono'>yeniKonusma/DEVRE_YAPISI.md</font> §3'tür; kodda yalnız "
+p("Tüm modüller ESP32'nin <b>3V3</b> çıkışından beslenir (5 V rayı kurulmaz). Ayrıntılı bağlantı tablosu "
+  "<font name='Mono'>Devre/DEVRE.md</font> dosyasındadır; kodda pinler yalnız "
   "<font name='Mono'>src/config.h</font> içinde tanımlanır.")
+gorsel(KOK / "Devre" / "devre_semasi.png", 14.5, "Devre şeması (3V3 etiketleri ve GND sembolleri ortak hatlardır)")
 tablo([["Modül", "Bağlantı", "ESP32 pini", "Kodda"],
-       ["AS608 parmak izi", "UART2 (57600 baud), TOUCH", "RX2=16, TX2=17, TOUCH=27", "As608Sensor"],
+       ["DY50 parmak izi (AS608 ailesi)", "UART2 (57600 baud); RX hattında 1 kΩ", "RX2=16, TX2=17 (T-OUT=27, kullanılmaz)", "As608Sensor"],
        ["OLED SSD1306 128×64", "I²C 0x3C", "SDA=21, SCL=22", "OledGeriBildirim (U8g2)"],
-       ["DS3231 saat", "I²C 0x68", "SDA=21, SCL=22", "saat_rtc (RTClib)"],
-       ["RGB LED (ortak katot)", "PWM (LEDC 5 kHz, 8 bit)", "R=25, G=26, B=32", "OledGeriBildirim"],
-       ["Aktif buzzer", "GPIO", "13", "OledGeriBildirim"],
-       ["BTN1 / BTN2", "GPIO, INPUT_PULLUP", "14 / 33", "main.cpp (40 ms debounce)"]],
+       ["DS3231 saat (pilli)", "I²C 0x68", "SDA=21, SCL=22", "saat_rtc (RTClib)"],
+       ["RGB LED (ortak katot)", "PWM (LEDC 5 kHz, 8 bit); renklerde 100 Ω, katotta 220 Ω", "R=25, G=26, B=32", "OledGeriBildirim"],
+       ["Aktif buzzer", "GPIO, HIGH seviyesinde öter", "13", "OledGeriBildirim"]],
       [3.6, 4.2, 4.3, 4.4])
-p("<b>AS608 nasıl çalışır?</b> Sensör parmağın görüntüsünü alır (<i>GenImg</i>), özellik çıkarır (<i>Img2Tz</i>) ve "
+gorsel(KOK / "Devre" / "devre_fotografi.jpg", 11.5, "Breadboard üzerindeki devre")
+p("<b>Parmak izi sensörü nasıl çalışır?</b> Sensör parmağın görüntüsünü alır (<i>GenImg</i>), özellik çıkarır (<i>Img2Tz</i>) ve "
   "kendi flash belleğindeki tüm şablonlarla karşılaştırır (<i>Search</i>); ESP32'ye yalnız şablon numarası ve "
   "eşleşme skoru döner. Kayıtta iki okutmadan model oluşturulur (<i>RegModel</i>) ve bir numaraya yazılır "
   "(<i>Store</i>). Bu yüzden \"hafızadaki parmak izleri\" sensörün içindedir; ESP32 "
@@ -357,23 +356,23 @@ p("<b>AS608 nasıl çalışır?</b> Sensör parmağın görüntüsünü alır (<
 h1("3. Sistem davranışı")
 gorsel(SEK / "modlar.png", 16.5, "Şekil 2 — Modlar ve geçişler")
 gorsel(SEK / "akis.png", 16.5, "Şekil 3 — Bir okutma: önce dosyaya yazılır, sonra geri bildirim verilir")
-h2("3.1 Parmak izi okuma (Adım 1)")
+h2("3.1 Parmak izi okuma")
 p("<font name='Mono'>ParmakOkuyucu</font> bloklamayan bir durum makinesidir: <font name='Mono'>loop()</font> her turda "
   "çağırır, sensöre en çok 100 ms'de bir bakılır. Parmak varsa görüntü alınır ve özellik çıkarılır → <b>HAZIR</b>. "
   "Kötü görüntüde 3 kez denenir, olmazsa <b>KOTU_GORUNTU</b> (\"tekrar okutun\"). Parmak kalkana kadar aynı okutma "
   "ikinci kez işlenmez (<b>KALKTI</b>). Sentetik deneyde %30 kötü görüntü oranında bile okutmaların ≥ %98'i okundu.")
 gorsel(CIK / "1_ParmakIziOkuma" / "okuma_zaman_cizelgesi.png", 15, "Şekil 4 — Okuma durum makinesinin olayları")
-h2("3.2 Kayıt Modu (Adım 2)")
+h2("3.2 Kayıt Modu")
 maddeler(["Site dersi ve öğrenci listesini (numara;ad;soyad) gönderir → <font name='Mono'>/&lt;DERS&gt;/ogrenciler.csv"
           "</font>, şablon no başlangıçta 0.",
           "Kayıt başlayınca listede şablonu 0 olan ilk öğrenciye gelinir; OLED'de ad, numara, \"Parmak okutun (1/2)\".",
           "Okutma 1 → sensörde aranır: parmak <b>başka öğrenciye kayıtlıysa reddedilir</b>. Kaldır → okutma 2 → "
           "RegModel (uyuşmazsa aynı öğrenci baştan) → ilk boş şablon numarasına Store.",
           "<b>Önce</b> ders dosyası ve <font name='Mono'>/sablonlar.csv</font> yazılır, <b>sonra</b> \"KAYDEDİLDİ\".",
-          "Öğrencinin başka dersten şablonu varsa okutma istenmez, aynı şablon kullanılır. BTN2 / site: atla."])
+          "Öğrencinin başka dersten şablonu varsa okutma istenmez, aynı şablon kullanılır. Öğrenci siteden atlanabilir."])
 gorsel(CIK / "2_KayitModu" / "kayit_haritasi.png", 16.5,
        "Şekil 5 — İki dersin kaydı sonrası dosyalar (simülasyon): ortak öğrenciler aynı şablonu paylaşır")
-h2("3.3 Karşılaştırma ve geri bildirim (Adım 3–4)")
+h2("3.3 Karşılaştırma ve geri bildirim")
 tablo([["Durum", "Ekran", "LED", "Buzzer"],
        ["Eşleşme var", "Ad Soyad / numara / EŞLEŞME VAR / saat", "Yeşil, sabit", "Sessiz"],
        ["Eşleşme yok", "EŞLEŞME YOK / Parmak izi tanınmadı", "Kırmızı, 250 ms yanıp söner", "200 ms öt / 200 ms sus"],
@@ -388,7 +387,7 @@ p(f"400'er okutmalık dört gürültü seviyesinde (kötü görüntü, yanlış 
   f"buzzer çıktısı beklenenle karşılaştırıldı: 1600/1600 doğru. Gürültüsüz durumda kayıtlı öğrencilerin %100'ü "
   f"doğru kişiye eşlendi, kayıtsızların %100'ü reddedildi.")
 hikaye.append(PageBreak())
-h2("3.4 Ders Yoklama Modu (Adım 5)")
+h2("3.4 Ders Yoklama Modu")
 gorsel(SEK / "zaman.png", 16.5, "Şekil 7 — Ders ve sınav zaman kuralları")
 maddeler(["Site: ders + <b>başlangıç ve çıkış saati</b> (<font name='Mono'>yoklama_baslat</font>). Oturum o saate göre işler; "
           "yoklama başlangıçtan <b>en erken 15 dk önce</b> açılır (daha önceki okutma \"henüz açılmadı\").",
@@ -404,7 +403,7 @@ maddeler(["Site: ders + <b>başlangıç ve çıkış saati</b> (<font name='Mono
           "İkinci okutma \"Zaten kayıtlı\", başka dersin öğrencisi \"Bu derse kayıtlı değilsiniz\"."])
 gorsel(CIK / "5_DersYoklama" / "oturum1_zaman_cizelgesi.png", 16.5,
        "Şekil 8 — Simülasyon: bir dersin tüm okutmaları ve kararları (5 haftalık simülasyonda 10/10 bağımsız kontrol)")
-h2("3.5 Sınav Modu (Adım 6b)")
+h2("3.5 Sınav Modu")
 maddeler(["Site: ders + başlangıç + salon satır × sütun (<font name='Mono'>sinav_baslat</font>). Cihaz o dersin "
           "<font name='Mono'>sinav_gecmisi.csv</font>'sini okuyup <b>oturma planını</b> hazırlar ve "
           "<font name='Mono'>sinav_…_plan.csv</font>'ye yazar.",
@@ -425,12 +424,12 @@ tablo([["Konu", "Davranış"],
        ["Sensörü temizle", "Onaylı (EVET) komut: tüm parmak izleri ve şablon tablosu silinir. Kayıtta sahibi olmayan "
                            "şablon artık engel değildir, üzerine yazılır."],
        ["Tekrar oturum", "Aynı ders ve başlangıç saatiyle ikinci yoklama/sınav reddedilir."],
-       ["Başlatma aralığı (V3)", "Başlangıç en fazla 30 dk sonrası olabilir; süresi dolmuş başlangıç (yoklamada +30, "
+       ["Başlatma aralığı", "Başlangıç en fazla 30 dk sonrası olabilir; süresi dolmuş başlangıç (yoklamada +30, "
                                  "sınavda +5 dk) reddedilir. Sitede ret sebebi görünür, yoklamada açılış geri sayımı."],
-       ["Koltuk yetersiz (V3)", "Öğrenci sayısı koltuk sayısından fazlaysa sınav başlamaz; sitede düğme pasif."],
-       ["Excel'den liste (V4)", "Öğrenci listesi .xlsx (Numara, Ad, Soyad) ya da CSV olarak yüklenir; okunan ve atlanan "
+       ["Koltuk yetersiz", "Öğrenci sayısı koltuk sayısından fazlaysa sınav başlamaz; sitede düğme pasif."],
+       ["Excel'den liste", "Öğrenci listesi .xlsx (Numara, Ad, Soyad) ya da CSV olarak yüklenir; okunan ve atlanan "
                                 "satır sayısı gösterilir. Örnekler: WindowsKurulum/ornek_excel."],
-       ["Oturumu bitir (V4)", "Ders açıkken onay ister: çıkış okutmalarını beklemeden kapatır, okutmayanlara devamsızlık yazar."],
+       ["Oturumu bitir", "Ders açıkken onay ister: çıkış okutmalarını beklemeden kapatır, okutmayanlara devamsızlık yazar."],
        ["Bellek", "Olay günlüğü en çok 120 olay; sınav geçmişi satır satır okunup N×N bayt matrisine yazılır."]],
       [3.4, 13.1])
 hikaye.append(PageBreak())
@@ -470,19 +469,21 @@ kod("""Kodlar/
   firmware/                      PlatformIO projesi
     platformio.ini               ortamlar: esp32dev, esp32_sahte, native, sim, ornek_01..08
     src/main.cpp                 ESP32 ana program: kurulum + loop()
-    src/config.h                 pinler ve sabitler (DEVRE_YAPISI.md §3 ile birebir)
+    src/config.h                 pinler ve sabitler (Devre/DEVRE.md §1 ile aynı)
     src/donanim/                 gerçek donanım: as608, oled+led+buzzer, littlefs, rtc, web
     src/sim/                     sanal ESP32 (HTTP sunucu) + toplu deneyler + disk deposu
-    lib/cekirdek/                saf C++ iş mantığı (Mac'te test edilir, ESP32'de aynen çalışır)
-    examples/01..08              donanım modül test programları (Adım 10)
+    lib/cekirdek/                saf C++ iş mantığı (bilgisayarda test edilir, ESP32'de aynen çalışır)
+    examples/01..08              donanım modül test programları
   site/                          Streamlit sitesi: app.py, gorunum.py, cihaz_istemci.py
   dokuman/                       bu doküman ve üretici betik
 Testler/
   native/test_00..08/            C++ birim testleri (Unity, pio test -e native)
   python/                        pytest: haberleşme + site (AppTest)
-  adim0..8_*.py                  her adımın test + rapor betiği;  veri/  sentetik öğrenci verisi
+  adim0..9_*.py, eklenenler_*    test + rapor betikleri;  veri/  sentetik öğrenci verisi
   Çıktılar/<adım>/               RAPOR.md, CSV tablolar, PNG görseller
-Planlama/                        DURUM (checkpoint), KARARLAR, ADIMLAR, DONANIM_ICIN""")
+Devre/                           şema, fotoğraf, bağlantılar ve gerçek devre testleri
+Planlama/KARARLAR.md             teknik kararlar ve sistemin kuralları
+WindowsKurulum/                  Windows kılavuzu, araçlar, örnek Excel dosyaları""")
 gorsel(SEK / "katmanlar.png", 16.5, "Şekil 12 — Katmanlar ve arayüzler")
 
 h2("5.2 Çekirdek modüller (lib/cekirdek)")
@@ -513,7 +514,7 @@ for ad, ac in ACIKLAMA.items():
 tablo(sat, [3.4, 11.6, 1.5])
 
 h2("5.3 Donanım, sanal cihaz ve site")
-DIGER = [("src/main.cpp", "Kurulum sırası; loop(): seri komut → butonlar → web → cihaz.adim()"),
+DIGER = [("src/main.cpp", "Kurulum sırası; loop(): seri komut → web → cihaz.adim()"),
          ("src/config.h", "Pinler, LEDC kanalları, Wi-Fi adı/şifresi"),
          ("src/donanim/as608_sensor.cpp", "ISensor'ı Adafruit Fingerprint ile uygular; kod çevirisi"),
          ("src/donanim/oled_geri_bildirim.cpp", "U8g2 ile ekran (Türkçe _te font), LEDC PWM, buzzer; desen uygulama"),
@@ -533,7 +534,7 @@ h2("5.4 Ana döngü ve bloklamama")
 kod("""void loop() {
     uint32_t ms = millis();  int64_t simdi = saat::simdi();
     seri port satırı varsa → JSON komut / "GET /api/..." / (sahte sensörde) parmak <n>
-    btn1.basildi(ms) → cihaz.buton(1)         btn2.basildi(ms) → cihaz.buton(2)   // 40 ms debounce
+    btn1 / btn2: isteğe bağlı butonlar (devrede yok)
     web::adim(ms, simdi);                       // WebServer.handleClient(): istek → apiIsle()
     cihaz.adim(ms, simdi);                      // kapanışlar, okuyucu, mod kuralı, ekran, LED
 }""")
@@ -547,11 +548,11 @@ tablo([["Dosya", "Biçim (';' ayırıcı, UTF-8)", "Ne zaman yazılır"],
        ["/sablonlar.csv", "sablon_id;numara;ad;soyad", "her yeni parmak kaydında"],
        ["/&lt;DERS&gt;/ogrenciler.csv", "sablon_id;numara;ad;soyad (0 = kayıtsız)", "ders_ekle, kayıt"],
        ["/&lt;DERS&gt;/yoklama_&lt;tarih_saat&gt;.csv", "numara;ad;soyad;durum;saat;devamsizlik;cikis_saati", "her okutma, kapanış"],
-       ["/&lt;DERS&gt;/devamsizlik.csv", "numara;ad;soyad;toplam;oturum;geldi;gec;gelmedi;cikis_yok", "yoklama kapanışı"],
+       ["/&lt;DERS&gt;/devamsizlik.csv", "numara;ad;soyad;toplam;oturum;geldi;gec;gelmedi;cikis_yok;yalniz_cikis", "yoklama kapanışı"],
        ["/&lt;DERS&gt;/sinav_&lt;tarih_saat&gt;.csv", "numara;ad;soyad;durum;koltuk;saat", "her giriş, kapanış"],
        ["/&lt;DERS&gt;/sinav_&lt;tarih_saat&gt;_plan.csv", "koltuk;numara", "sınav başlangıcı"],
        ["/&lt;DERS&gt;/sinav_gecmisi.csv", "numara1;numara2;sinav", "sınav kapanışı (oturanların komşu çiftleri)"],
-       ["/oturum.json", "{tur, ders, baslangic, bitis, satir, sutun}", "açık oturum varken (yeniden başlatma için)"]],
+       ["/oturum.json", "{tur, ders, baslangic}; derste bitis, cikis_acilis, kapanis; sınavda satir, sutun", "açık oturum varken (yeniden başlatma için)"]],
       [5.3, 6.4, 4.8])
 
 h2("5.6 HTTP API")
@@ -575,7 +576,7 @@ hikaye.append(PageBreak())
 
 # 6 -------------------------------------------------------------------------
 h1("6. Site (Streamlit)")
-p("Site bilgisayarda (Mac ya da Windows) çalışır ve yalnız cihazın API'sini kullanır: adres gerçek cihaz (<font name='Mono'>http://192.168.4.1"
+p("Site bilgisayarda çalışır ve yalnız cihazın API'sini kullanır: adres gerçek cihaz (<font name='Mono'>http://192.168.4.1"
   "</font>) ya da sanal cihaz (<font name='Mono'>http://127.0.0.1:8080</font>) olabilir. Canlı bölümler "
   "<font name='Mono'>st.fragment(run_every=1)</font> ile her saniye yalnız kendini yeniler. Sayfalar: Genel bakış, "
   "Dersler, Kayıt Modu, Ders Yoklama, Sınav, Dosyalar ve raporlar (CSV + Excel indirme).")
@@ -586,7 +587,7 @@ hikaye.append(PageBreak())
 
 # 7 -------------------------------------------------------------------------
 h1("7. Test ve simülasyon")
-p("Donanım gelmeden önce tüm sistem üç katmanda sınandı. (1) <b>C++ birim testleri</b>: çekirdek modüller Mac'te "
+p("Yazılım, devre kurulmadan önce üç katmanda sınandı. (1) <b>C++ birim testleri</b>: çekirdek modüller bilgisayarda "
   "derlenir (<font name='Mono'>pio test -e native</font>). (2) <b>Sanal ESP32</b>: aynı çekirdek + sahte sensör + "
   "diske yazan depo; toplu deneyler binlerce sentetik okutma üretir, sonuçlar Python'da bağımsız olarak yeniden "
   "hesaplanıp karşılaştırılır. (3) <b>Uçtan uca</b>: sanal cihazın HTTP sunucusu + Python istemci + Streamlit "
@@ -597,7 +598,7 @@ ADLAR = {"0_Iskelet": "0 İskelet", "1_ParmakIziOkuma": "1 Parmak izi okuma", "2
          "7_Haberlesme": "7 Haberleşme", "8_Site": "8 Site"}
 DENEY = {"1_ParmakIziOkuma": "5 × 500 sentetik okutma", "2_KayitModu": "2 ders × 50 kayıt, 8 dosya kontrolü × 20 tohum",
          "3_Karsilastirma": "200 okutma, %100 doğru", "4_GeriBildirim": "4 gürültü × 400 okutma, geri bildirim %100",
-         "5_DersYoklama": "5 haftalık oturum, 9 bağımsız kontrol", "6a_OturmaAlgoritmasi": "4 senaryo × 8 sınav × 100 tohum",
+         "5_DersYoklama": "5 haftalık oturum, 10 bağımsız kontrol", "6a_OturmaAlgoritmasi": "4 senaryo × 8 sınav × 100 tohum",
          "6b_SinavModu": "4 ardışık sınav, 10 bağımsız kontrol", "7_Haberlesme": "2000 istek, okutma→site ≤ 1,4 sn",
          "8_Site": "uçtan uca senaryo + 6 ekran görüntüsü", "0_Iskelet": "11 ortam derlemesi"}
 sat = [["Adım", "Birim testleri (C++)", "Python testleri", "Simülasyon / deney"]]
@@ -613,39 +614,43 @@ p("<b>Testlerin yakaladığı hatalar:</b> yeniden başlatmada yoklama tablosunu
 p("Her adımın ayrıntılı raporu, tabloları ve görselleri <font name='Mono'>Testler/Çıktılar/&lt;adım&gt;/RAPOR.md</font> "
   "altındadır; betikler yeniden çalıştırılınca aynı sonuçları üretir (sabit tohumlar).")
 
+p("<b>Gerçek devre:</b> Önce her parça kendi test programıyla, sonra sistemin tamamı siteyle birlikte denendi. Parmak "
+  "kaydı, giriş ve çıkış okutması, erken bitirme, yalnız çıkış, sınav, Excel işlemleri ve elektrik kesintisinden sonra "
+  "devam etme çalıştı. Ayrıntılar <font name='Mono'>Devre/DEVRE.md</font> §3'tedir.")
+
 # 8 -------------------------------------------------------------------------
-h1("8. Çalıştırma kılavuzu (Mac)")
-p("Windows ve gerçek devre için: <font name='Mono'>WindowsKurulum/WINDOWS_KURULUM.md</font>.")
+h1("8. Çalıştırma kılavuzu")
+p("Aşağıdaki komutlar macOS içindir. Windows için: <font name='Mono'>WindowsKurulum/WINDOWS_KURULUM.md</font>.")
 h3("Bir kez: ortam")
-kod("""brew install platformio                 # (kurulu)   python3.13 -m venv .venv
-.venv/bin/pip install streamlit pandas openpyxl requests matplotlib reportlab pytest playwright""")
+kod("""brew install platformio
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt""")
 h3("Testler")
 kod("""cd Kodlar/firmware && pio test -e native                # C++ birim testleri
 pio run -e sim                                           # sanal cihaz (pio test bu derlemeyi siler)
 cd ../.. && .venv/bin/python -m pytest Testler/python -v  # istemci + site
 .venv/bin/python Testler/adim6a_oturma.py                # bir adımın raporunu yeniden üretmek""")
-h3("Sanal cihaz + site (donanımsız demo)")
+h3("Sanal cihaz + site (donanım olmadan)")
 kod("""Kodlar/firmware/.pio/build/sim/program --hazir Testler/veri/sentetik_ogrenciler.csv \\
                                        --saat "2026-12-04 09:50"
 .venv/bin/streamlit run Kodlar/site/app.py     # yan panel: Parmağı okut, +5 dk""")
-h3("Gerçek cihaz (Adım 10)")
+h3("Gerçek cihaz")
 kod("""cd Kodlar/firmware
 pio run -e ornek_02_i2c_tarama -t upload && pio device monitor    # modül testleri: examples/01..08
 pio run -e esp32dev -t upload                                       # ana program
-Mac → Wi-Fi "Yoklama-D1" (şifre config.h) → site adresi http://192.168.4.1 → "Saati eşitle"
+Bilgisayar → Wi-Fi "Yoklama-D1" (şifre config.h) → site adresi http://192.168.4.1
+Cihazın saati yanlışsa sitede "Saati eşitle"
 macOS "Yerel Ağ" izni sorarsa izin verin.""")
 
 # 9 -------------------------------------------------------------------------
-h1("9. Sınırlar ve donanımda doğrulanacaklar")
+h1("9. Sınırlar")
 maddeler([
-    "Sahte sensörün komut süreleri (GenImg 200, Img2Tz 100, Search 150 ms) varsayımdır; gerçek AS608'de ölçülecek "
-    "(hedef: parmaktan ekrana < 1,5 sn).",
+    "Sahte sensörün komut süreleri (GenImg 200, Img2Tz 100, Search 150 ms) varsayımdır; bu yüzden "
+    "simülasyondaki okutma süreleri gerçek cihazın ölçümü değildir.",
     "Yanlış red / yanlış kabul oranları gerçek parmaklarla ölçülmedi; deneyler sistemin her sonucu doğru işlediğini "
     "gösterir, sensörün doğruluğunu değil.",
-    "Devir teslim testinde (30.11.2026) ölçülenler: OLED 0x3C, RTC 0x68, buzzer HIGH ile öter, sensör kapasitesi 150, "
-    "T-OUT parmak varken 0. Ana program T-OUT'u kullanmaz (FP_TOUCH_VAR 0). Butonlar devreden çıkarıldı. "
-    "Bu sürüm gerçek kartta henüz denenmedi (<font name='Mono'>Planlama/DONANIM_ICIN.md</font>).",
-    "Wi-Fi üzerinden API süreleri ve 2 saatlik kesintisiz çalışma gerçek cihazda ölçülecek.",
+    "Sensör en çok 150 parmak izi saklar.",
+    "Gerçek cihazda çalışma denendi; Wi-Fi gecikmesi ve uzun süreli çalışma için sayısal ölçüm yapılmadı.",
     "Salon tek kişilik koltuk ızgarasıdır; çapraz komşuluk sayılmaz (istenirse oturma modülünde tek değişiklik).",
 ])
 

@@ -2,7 +2,7 @@
 
 ## Ne yapıldı
 - PlatformIO projesi (`Kodlar/firmware`): `esp32dev`, `esp32_sahte`, `native` (birim testleri), `sim` (sanal cihaz), 8 donanım modül test programı (`ornek_*`).
-- `src/config.h`: pinler `DEVRE_YAPISI.md` §3 ile birebir.
+- `src/config.h`: pinler [Devre/DEVRE.md](../../../Devre/DEVRE.md) §1 ile aynı.
 - Çekirdek arayüzler: `ISensor` (AS608 komutları), `IGeriBildirim`, `IDepo`; yardımcılar: zaman, CSV, rastgele, RAM deposu.
 - `SahteSensor`: AS608 gibi şablonları kendi içinde tutar; kötü görüntü / yanlış red / yanlış kabul oranları ayarlanabilir.
 

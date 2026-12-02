@@ -1,4 +1,4 @@
-"""eklenenler_donanim_v1.py — DonanımV1 dalı: 30. dk'dan sonra erken bitirme (15 dk çıkış), çıkış saati girişi, yalnız çıkış.
+"""eklenenler_donanim_v1.py — son yoklama kuralları: 30. dk'dan sonra erken bitirme (15 dk çıkış), çıkış saati girişi, yalnız çıkış.
 Çalıştırma (macOS, proje kökünde): .venv/bin/python Testler/eklenenler_donanim_v1.py
 1) Tüm C++ ve Python testleri
 2) 40 rastgele derslik simülasyon: cihazın her kararı, burada bağımsız yazılmış kurallarla karşılaştırılır
@@ -363,7 +363,8 @@ cs, ps = sum(t[1] == "GEÇTİ" for t in cpp), sum(py.values())
 rapor.rapor_yaz(K, "DonanımV1", [
     f"Testler: C++ **{cs}/{len(cpp)}**, Python **{ps}/{len(py)}**. Simülasyon kontrolleri: "
     f"**{sum(x[1] == 'GEÇTİ' for x in kontroller)}/{len(kontroller)}**. Uçtan uca: "
-    f"**{sum(x[1] == 'GEÇTİ' for x in adimlar)}/{len(adimlar)}**. Gerçek kartta denenmedi.",
+    f"**{sum(x[1] == 'GEÇTİ' for x in adimlar)}/{len(adimlar)}**. Bu sayılar bilgisayardaki testlerdendir. "
+    "Gerçek devre denemeleri: [Devre/DEVRE.md](../../../../Devre/DEVRE.md).",
     "## Ne değişti\n"
     "1. **Erken bitirme:** en erken 30. dakikada (eskiden 50). Çıkış hemen açılır ve **15 dk** açık kalır (eskiden 10).\n"
     "2. **50 dk kuralı** yalnız dersi başlatırken geçerlidir. Siteden süre yerine **çıkış saati** girilir; aradaki süreyi "
